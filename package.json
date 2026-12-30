@@ -1,0 +1,26 @@
+{
+  "name": "com.galenchu.biochembitcodec",
+  "version": "0.1.0",
+  "displayName": "BioChemBitCodec",
+  "description": "6-bit isomorphic engine bridging DNA/RNA codons, I Ching 64 hexagrams, Human Design Rave Mandala, Sigil Circuits, and generative Kaleidoscope Mandalas.",
+  "unity": "2021.3",
+  "keywords": [
+    "dna",
+    "codon",
+    "iching",
+    "hexagram",
+    "human-design",
+    "mandala",
+    "sigil-circuits",
+    "puzzle"
+  ],
+  "author": {
+    "name": "Galen Chu",
+    "url": "https://github.com/Galen-Chu"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Galen-Chu/BioChemBitCodec.git"
+  }
+}
