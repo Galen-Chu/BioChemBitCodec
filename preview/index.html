@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BioChemBitCodec · 卦碼曼陀羅互動原型</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Standalone Copperplate theme tokens when opened outside Antigravity */
+    :root {
+      --background: #141210;
+      --foreground: #ece5d8;
+      --card: #1d1a16;
+      --card-foreground: #ece5d8;
+      --muted: #28231d;
+      --muted-foreground: #a89f91;
+      --border: #3a3228;
+      --primary: #d4a459;
+      --primary-foreground: #141210;
+      --secondary: #2a241d;
+      --secondary-foreground: #ece5d8;
+      --accent: #332a1f;
+      --accent-foreground: #f2cf8d;
+      --destructive: #c45447;
+      --ring: #d4a459;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --background: #f6f1e7;
+        --foreground: #1c1814;
+        --card: #fffdf9;
+        --card-foreground: #1c1814;
+        --muted: #ebe3d3;
+        --muted-foreground: #665c4f;
+        --border: #d5c8b2;
+        --primary: #8c5a1b;
+        --primary-foreground: #fffdf9;
+        --secondary: #efe7d8;
+        --secondary-foreground: #1c1814;
+        --accent: #e7dbc5;
+        --accent-foreground: #5c3a0f;
+        --destructive: #a83328;
+        --ring: #8c5a1b;
+      }
+    }
+  </style>
+
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-6xl mx-auto px-4 py-5 space-y-4 min-w-0">
+    <!-- Header -->
+    <header class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--border)]">
+      <div class="min-w-0">
+        <h1 class="text-lg font-semibold tracking-tight flex items-center gap-2">
+          <span>🧬 BioChemBitCodec</span>
+          <span class="text-xs font-normal px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">
+            6-bit 符陣電路 × 易經 64 卦 × 萬花筒曼陀羅
+          </span>
+        </h1>
+        <p class="text-xs text-[var(--muted-foreground)] mt-1">
+          Purine × Keto 嚴格同構（G=11, A=10, U=01, C=00）｜錯卦 NOT = DNA 互補鏈｜上爻動 = Wobble 轉換突變
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <button id="btnAudio" class="px-3 py-1.5 rounded border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] transition">
+          🔔 五聲音效：關
+        </button>
+        <button id="btnPause" class="px-3 py-1.5 rounded border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] transition">
+          ⏸ 暫停旋轉
+        </button>
+        <button id="btnExport" class="px-3 py-1.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-medium hover:opacity-90 transition">
+          ⬇ 匯出圖騰 PNG
+        </button>
+      </div>
+    </header>
+
+    <!-- Mode Tabs -->
+    <div class="flex items-center gap-2 overflow-x-auto whitespace-nowrap text-xs">
+      <button data-tab="loom" class="tab-btn px-3 py-1.5 rounded border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium">
+        🕸️ 自由符陣 × 萬花筒織機
+      </button>
+      <button data-tab="puzzle" class="tab-btn px-3 py-1.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]">
+        🧩 8 關試煉（Circuit Trials）
+      </button>
+      <button data-tab="table" class="tab-btn px-3 py-1.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]">
+        📜 64 卦碼同構表
+      </button>
+    </div>
+
+    <!-- Main Grid (Loom + Puzzle share live canvas) -->
+    <div id="mainWorkspace" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+      <!-- Left: Kaleidoscope Mandala Canvas -->
+      <section class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 space-y-3 min-w-0">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2">
+            <span id="canvasBadge" class="font-mono px-2 py-0.5 rounded bg-[var(--background)] border border-[var(--border)]">
+              #25 ䷘ 天雷無妄 · AUG · Met
+            </span>
+            <span id="channelBadge" class="font-mono text-[var(--muted-foreground)]">
+              通道：0
+            </span>
+          </div>
+          <div class="flex items-center gap-3 text-[var(--muted-foreground)]">
+            <label class="flex items-center gap-1.5">
+              折數
+              <select id="foldSelect" class="bg-[var(--background)] border border-[var(--border)] rounded px-1.5 py-0.5 text-[var(--foreground)]">
+                <option value="4">4 折</option>
+                <option value="6">6 折</option>
+                <option value="8">8 折</option>
+                <option value="12" selected>12 折</option>
+                <option value="16">16 折</option>
+              </select>
+            </label>
+            <label class="flex items-center gap-1.5">
+              轉速
+              <input id="speedRange" type="range" min="0" max="40" value="10" class="w-16 accent-[var(--primary)]" />
+            </label>
+          </div>
+        </div>
+
+        <div class="relative w-full aspect-square max-w-[540px] mx-auto rounded-lg overflow-hidden border border-[var(--border)]">
+          <canvas id="mandalaCanvas" width="720" height="720" class="w-full h-full block"></canvas>
+        </div>
+
+        <!-- Live Hexagram 6-line Bit Bar -->
+        <div id="bitBar" class="grid grid-cols-6 gap-1.5 text-center text-xs font-mono"></div>
+      </section>
+
+      <!-- Right: Controls Panel -->
+      <section class="lg:col-span-5 space-y-3 min-w-0">
+        <!-- Loom Controls -->
+        <div id="loomPanel" class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-semibold">① 選擇起始密碼子（主股 A / 輔助股 B）</h2>
+            <select id="codecSelect" class="text-xs bg-[var(--background)] border border-[var(--border)] rounded px-2 py-1">
+              <option value="biochem">BiochemBitCodec (模型 A)</option>
+              <option value="rave">RaveMandalaCodec (模型 B)</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <label class="space-y-1">
+              <span class="text-[var(--muted-foreground)] block">輸入股 A（3 鹼基）</span>
+              <div class="flex gap-1">
+                <input id="inputCodonA" maxlength="3" value="AUG" class="w-full font-mono uppercase px-2 py-1 rounded bg-[var(--background)] border border-[var(--border)]" />
+                <button id="btnRandA" class="px-2 py-1 rounded border border-[var(--border)] hover:border-[var(--primary)]" title="隨機">🎲</button>
+              </div>
+            </label>
+            <label class="space-y-1">
+              <span class="text-[var(--muted-foreground)] block">相位股 B（雙輸入閘用）</span>
+              <div class="flex gap-1">
+                <input id="inputCodonB" maxlength="3" value="UAC" class="w-full font-mono uppercase px-2 py-1 rounded bg-[var(--background)] border border-[var(--border)]" />
+                <button id="btnCompB" class="px-2 py-1 rounded border border-[var(--border)] hover:border-[var(--primary)]" title="設為 A 的互補股">↔</button>
+              </div>
+            </label>
+          </div>
+
+          <!-- Operator Palette -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold">② 串接符陣運算閘（點擊加入演化鏈）</span>
+              <button id="btnClearChain" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] underline">清空</button>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 text-xs">
+              <button data-op="CUO" class="op-btn px-2 py-1.5 rounded border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]">錯卦 NOT<br><span class="text-[var(--muted-foreground)]">DNA 互補</span></button>
+              <button data-op="ZONG" class="op-btn px-2 py-1.5 rounded border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]">綜卦 REV<br><span class="text-[var(--muted-foreground)]">上下顛倒</span></button>
+              <button data-op="HU" class="op-btn px-2 py-1.5 rounded border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]">互卦 HU<br><span class="text-[var(--muted-foreground)]">中四爻抽核</span></button>
+              <button data-op="FLIP6" class="op-btn px-2 py-1.5 rounded border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]">上爻動 F6<br><span class="text-[var(--muted-foreground)]">Wobble 轉換</span></button>
+              <button data-op="FLIP3" class="op-btn px-2 py-1.5 rounded border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]">三爻動 F3<br><span class="text-[var(--muted-foreground)]">極性核心</span></button>
+              <button data-op="FLIP1" class="op-btn px-2 py-1.5 rounded border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]">初爻動 F1<br><span class="text-[var(--muted-foreground)]">首鹼基突變</span></button>
+              <button data-op="XOR" class="op-btn px-2 py-1.5 rounded border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]">對相 180°<br><span class="text-[var(--muted-foreground)]">XOR 股 B</span></button>
+              <button data-op="AND" class="op-btn px-2 py-1.5 rounded border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]">合相 0°<br><span class="text-[var(--muted-foreground)]">AND 股 B</span></button>
+              <button data-op="OR" class="op-btn px-2 py-1.5 rounded border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]">三分 120°<br><span class="text-[var(--muted-foreground)]">OR 股 B</span></button>
+            </div>
+          </div>
+
+          <!-- Active Circuit Pipeline -->
+          <div class="space-y-1.5">
+            <div class="text-xs font-semibold">③ 演化鏈（每步即時織入曼陀羅環）</div>
+            <div id="chainList" class="space-y-1.5 text-xs"></div>
+          </div>
+        </div>
+
+        <!-- Puzzle Panel (hidden by default) -->
+        <div id="puzzlePanel" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-semibold">🧩 8 關符陣試煉</h2>
+            <span id="puzzleStatus" class="text-xs px-2 py-0.5 rounded bg-[var(--background)] border border-[var(--border)]">選擇關卡</span>
+          </div>
+          <div id="puzzleButtons" class="grid grid-cols-2 gap-1.5 text-xs"></div>
+          <div id="puzzlePrompt" class="p-2.5 rounded bg-[var(--background)] border border-[var(--border)] text-xs leading-relaxed"></div>
+          <div class="flex gap-2 text-xs">
+            <button id="btnSolvePuzzle" class="flex-1 px-3 py-1.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-medium hover:opacity-90">
+              ▶ 載入標準解法並織圖
+            </button>
+          </div>
+        </div>
+
+        <!-- Human Design Channel & Center Readout -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5 space-y-2 text-xs">
+          <div class="flex items-center justify-between">
+            <h3 class="font-semibold">⚡ 人類圖通道與能量中心共振</h3>
+            <span id="mutationSummary" class="font-mono text-[var(--muted-foreground)]">—</span>
+          </div>
+          <div id="hdReadout" class="text-[var(--muted-foreground)] leading-relaxed"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 64 Table Tab (hidden by default) -->
+    <section id="tablePanel" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <h2 class="text-sm font-semibold">64 DNA 密碼子 ↔ 6-bit ↔ 易經 64 卦 ↔ 胺基酸總表</h2>
+        <input id="tableFilter" placeholder="篩選 AUG / 乾為天 / Met / 57..." class="px-2.5 py-1 rounded bg-[var(--background)] border border-[var(--border)] text-xs w-56" />
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left border-collapse">
+          <thead>
+            <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+              <th class="py-1.5 px-2">卦號</th>
+              <th class="py-1.5 px-2">卦象</th>
+              <th class="py-1.5 px-2">6-bit (初→上)</th>
+              <th class="py-1.5 px-2">RNA 密碼子</th>
+              <th class="py-1.5 px-2">胺基酸</th>
+              <th class="py-1.5 px-2">極性</th>
+              <th class="py-1.5 px-2">人類圖中心</th>
+              <th class="py-1.5 px-2">錯卦互補</th>
+            </tr>
+          </thead>
+          <tbody id="codonTableBody" class="font-mono divide-y divide-[var(--border)]"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+<script>
+(() => {
+  // ---- Canonical Data matching Runtime/Core/*.cs 100% ----
+  const BASE_TO_BITS = { C: 0, U: 1, T: 1, A: 2, G: 3 };
+  const BITS_TO_BASE = ['C', 'U', 'A', 'G'];
+  const TRIGRAMS = {
+    Kun: 0, Zhen: 1, Kan: 2, Dui: 3, Gen: 4, Li: 5, Xun: 6, Qian: 7
+  };
+  const HEX_SPECS = [
+    [1,'Qian','Qian','乾為天','創造表達'], [2,'Kun','Kun','坤為地','方向包容'],
+    [3,'Kan','Zhen','水雷屯','開創秩序'], [4,'Gen','Kan','山水蒙','公式啟蒙'],
+    [5,'Kan','Qian','水天需','等待時機'], [6,'Qian','Kan','天水訟','衝突調解'],
+    [7,'Kun','Kan','地水師','領導統御'], [8,'Kan','Kun','水地比','貢獻凝聚'],
+    [9,'Xun','Qian','風天小畜','專注聚焦'], [10,'Qian','Dui','天澤履','自處行為'],
+    [11,'Kun','Qian','地天泰','理想平衡'], [12,'Qian','Kun','天地否','靜止緘默'],
+    [13,'Qian','Li','天火同人','聆聽見證'], [14,'Li','Qian','火天大有','掌握資源'],
+    [15,'Kun','Gen','地山謙','謙遜節律'], [16,'Zhen','Kun','雷地豫','熱情豫樂'],
+    [17,'Dui','Zhen','澤雷隨','順勢跟隨'], [18,'Gen','Xun','山風蠱','修正除弊'],
+    [19,'Kun','Dui','地澤臨','需求感知'], [20,'Xun','Kun','風地觀','觀察當下'],
+    [21,'Li','Zhen','火雷噬嗑','決斷掌控'], [22,'Gen','Li','山火賁','裝飾賁美'],
+    [23,'Gen','Kun','山地剝','剝落放手'], [24,'Kun','Zhen','地雷復','復始更新'],
+    [25,'Qian','Zhen','天雷無妄','無妄天真'], [26,'Gen','Qian','山天大畜','蓄積大能'],
+    [27,'Gen','Zhen','山雷頤','頤養滋養'], [28,'Dui','Xun','澤風大過','承重過載'],
+    [29,'Kan','Kan','坎為水','險難習坎'], [30,'Li','Li','離為火','光明依附'],
+    [31,'Dui','Gen','澤山咸','感應影響'], [32,'Zhen','Xun','雷風恆','恆常持續'],
+    [33,'Qian','Gen','天山遯','退避遯世'], [34,'Zhen','Qian','雷天大壯','威力大壯'],
+    [35,'Li','Kun','火地晉','晉升前進'], [36,'Kun','Li','地火明夷','晦明養晦'],
+    [37,'Xun','Li','風火家人','家人內治'], [38,'Li','Dui','火澤睽','睽異分歧'],
+    [39,'Kan','Gen','水山蹇','蹇難知止'], [40,'Zhen','Kan','雷水解','解脫赦免'],
+    [41,'Gen','Dui','山澤損','損減收縮'], [42,'Xun','Zhen','風雷益','增益豐盛'],
+    [43,'Dui','Qian','澤天夬','決斷清除'], [44,'Qian','Xun','天風姤','姤遇警覺'],
+    [45,'Dui','Kun','澤地萃','萃聚集結'], [46,'Kun','Xun','地風升','升進紮根'],
+    [47,'Dui','Kan','澤水困','困窘自處'], [48,'Kan','Xun','水風井','井源不竭'],
+    [49,'Dui','Li','澤火革','革變重塑'], [50,'Li','Xun','火風鼎','鼎新養賢'],
+    [51,'Zhen','Zhen','震為雷','震動驚蟄'], [52,'Gen','Gen','艮為山','艮止安定'],
+    [53,'Xun','Gen','風山漸','漸進啟程'], [54,'Zhen','Dui','雷澤歸妹','歸妹終始'],
+    [55,'Zhen','Li','雷火豐','豐盛覺醒'], [56,'Li','Gen','火山旅','旅居歷練'],
+    [57,'Xun','Xun','巽為風','巽順滲透'], [58,'Dui','Dui','兌為澤','兌悅活力'],
+    [59,'Xun','Kan','風水渙','渙散離聚'], [60,'Kan','Dui','水澤節','節制守分'],
+    [61,'Xun','Dui','風澤中孚','中孚誠信'], [62,'Zhen','Gen','雷山小過','小過細行'],
+    [63,'Kan','Li','水火既濟','既濟完成'], [64,'Li','Kan','火水未濟','未濟轉化']
+  ];
+  const HEX_BY_NUM = {}, HEX_BY_BITS = {};
+  HEX_SPECS.forEach(([num, u, l, name, theme]) => {
+    const bits = (TRIGRAMS[u] << 3) | TRIGRAMS[l];
+    const glyph = String.fromCodePoint(0x4DC0 + num - 1);
+    const obj = { num, bits, name, theme, glyph, upper: u, lower: l };
+    HEX_BY_NUM[num] = obj;
+    HEX_BY_BITS[bits] = obj;
+  });
+
+  const AA = {
+    UUU:['Phe','F','疏水'], UUC:['Phe','F','疏水'], UUA:['Leu','L','疏水'], UUG:['Leu','L','疏水'],
+    CUU:['Leu','L','疏水'], CUC:['Leu','L','疏水'], CUA:['Leu','L','疏水'], CUG:['Leu','L','疏水'],
+    AUU:['Ile','I','疏水'], AUC:['Ile','I','疏水'], AUA:['Ile','I','疏水'], AUG:['Met','M','起始'],
+    GUU:['Val','V','疏水'], GUC:['Val','V','疏水'], GUA:['Val','V','疏水'], GUG:['Val','V','疏水'],
+    UCU:['Ser','S','極性'], UCC:['Ser','S','極性'], UCA:['Ser','S','極性'], UCG:['Ser','S','極性'],
+    CCU:['Pro','P','特殊'], CCC:['Pro','P','特殊'], CCA:['Pro','P','特殊'], CCG:['Pro','P','特殊'],
+    ACU:['Thr','T','極性'], ACC:['Thr','T','極性'], ACA:['Thr','T','極性'], ACG:['Thr','T','極性'],
+    GCU:['Ala','A','疏水'], GCC:['Ala','A','疏水'], GCA:['Ala','A','疏水'], GCG:['Ala','A','疏水'],
+    UAU:['Tyr','Y','極性'], UAC:['Tyr','Y','極性'], UAA:['STOP','*','終止'], UAG:['STOP','*','終止'],
+    CAU:['His','H','正電'], CAC:['His','H','正電'], CAA:['Gln','Q','極性'], CAG:['Gln','Q','極性'],
+    AAU:['Asn','N','極性'], AAC:['Asn','N','極性'], AAA:['Lys','K','正電'], AAG:['Lys','K','正電'],
+    GAU:['Asp','D','負電'], GAC:['Asp','D','負電'], GAA:['Glu','E','負電'], GAG:['Glu','E','負電'],
+    UGU:['Cys','C','特殊'], UGC:['Cys','C','特殊'], UGA:['STOP','*','終止'], UGG:['Trp','W','疏水'],
+    CGU:['Arg','R','正電'], CGC:['Arg','R','正電'], CGA:['Arg','R','正電'], CGG:['Arg','R','正電'],
+    AGU:['Ser','S','極性'], AGC:['Ser','S','極性'], AGA:['Arg','R','正電'], AGG:['Arg','R','正電'],
+    GGU:['Gly','G','特殊'], GGC:['Gly','G','特殊'], GGA:['Gly','G','特殊'], GGG:['Gly','G','特殊']
+  };
+
+  const RAVE_ORDER = [
+    41,19,13,49,30,55,37,63,22,36,25,17,21,51,42,3,
+    27,24,2,23,8,20,16,35,45,12,15,52,39,53,62,56,
+    31,33,7,4,29,59,40,64,47,6,46,18,48,57,32,50,
+    28,44,1,43,14,34,9,5,26,11,10,58,38,54,61,60
+  ];
+  const WHEEL_IDX = {}; RAVE_ORDER.forEach((g, i) => WHEEL_IDX[g] = i);
+  const CENTER_GATES = {
+    '頂輪 Head':[64,61,63], '邏輯 Ajna':[47,24,4,17,43,11],
+    '喉嚨 Throat':[62,23,56,35,12,45,33,8,31,20,16], 'G 中心':[7,1,13,25,46,2,15,10],
+    '意志 Heart':[21,40,26,51], '薦骨 Sacral':[34,5,14,29,59,9,3,42,27],
+    '情緒 Solar':[36,22,37,6,49,55,30], '直覺 Spleen':[48,57,44,50,32,28,18],
+    '根部 Root':[53,60,52,19,39,41,58,38,54]
+  };
+  const GATE_CENTER = {};
+  Object.entries(CENTER_GATES).forEach(([c, gs]) => gs.forEach(g => GATE_CENTER[g] = c));
+  const CHANNELS = [
+    [1,8],[2,14],[3,60],[4,63],[5,15],[6,59],[7,31],[9,52],[10,20],[10,34],[10,57],[11,56],
+    [12,22],[13,33],[16,48],[17,62],[18,58],[19,49],[20,34],[20,57],[21,45],[23,43],[24,61],
+    [25,51],[26,44],[27,50],[28,38],[29,46],[30,41],[32,54],[34,57],[35,36],[37,40],[39,55],[42,53],[47,64]
+  ];
+
+  // BiochemBitCodec encode/decode
+  function encodeCodonBiochem(s) {
+    s = (s || 'AUG').toUpperCase().replace(/T/g, 'U');
+    if (s.length !== 3 || ![...s].every(c => c in BASE_TO_BITS)) return encodeCodonBiochem('AUG');
+    const n1 = BASE_TO_BITS[s[0]], n2 = BASE_TO_BITS[s[1]], n3 = BASE_TO_BITS[s[2]];
+    const b0 = (n1 >> 1) & 1, b1 = n1 & 1;
+    const b2 = (n2 >> 1) & 1, b3 = n2 & 1;
+    const b4 = (n3 >> 1) & 1, b5 = n3 & 1;
+    return b0 | (b1 << 1) | (b2 << 2) | (b3 << 3) | (b4 << 4) | (b5 << 5);
+  }
+  function decodeBitsBiochem(bits) {
+    const v = bits & 63;
+    const n1 = ((v & 1) << 1) | ((v >> 1) & 1);
+    const n2 = (((v >> 2) & 1) << 1) | ((v >> 3) & 1);
+    const n3 = (((v >> 4) & 1) << 1) | ((v >> 5) & 1);
+    return BITS_TO_BASE[n1] + BITS_TO_BASE[n2] + BITS_TO_BASE[n3];
+  }
+  const AUG_BITS = encodeCodonBiochem('AUG');
+  const RAVE_BITS_TO_GATE = {}, RAVE_GATE_TO_BITS = {};
+  for (let i = 0; i < 64; i++) {
+    const b = (AUG_BITS + i) & 63;
+    RAVE_BITS_TO_GATE[b] = RAVE_ORDER[i];
+    RAVE_GATE_TO_BITS[RAVE_ORDER[i]] = b;
+  }
+
+  function encodeCodon(s, mode) {
+    const bio = encodeCodonBiochem(s);
+    return mode === 'rave' ? HEX_BY_NUM[RAVE_BITS_TO_GATE[bio]].bits : bio;
+  }
+  function decodeBits(bits, mode) {
+    if (mode === 'rave') {
+      const gate = HEX_BY_BITS[bits & 63].num;
+      return decodeBitsBiochem(RAVE_GATE_TO_BITS[gate]);
+    }
+    return decodeBitsBiochem(bits);
+  }
+
+  // Operators
+  const OPS = {
+    CUO:   { label: '錯卦 NOT', fn: (a) => (~a) & 63 },
+    ZONG:  { label: '綜卦 REV', fn: (a) => { let r = 0; for (let i = 0; i < 6; i++) if ((a >> i) & 1) r |= (1 << (5 - i)); return r; } },
+    HU:    { label: '互卦 HU',  fn: (a) => (((a >> 2) & 7) << 3) | ((a >> 1) & 7) },
+    FLIP6: { label: '上爻動 F6', fn: (a) => (a ^ 32) & 63 },
+    FLIP3: { label: '三爻動 F3', fn: (a) => (a ^ 4) & 63 },
+    FLIP1: { label: '初爻動 F1', fn: (a) => (a ^ 1) & 63 },
+    XOR:   { label: '對相 XOR', fn: (a, b) => (a ^ b) & 63 },
+    AND:   { label: '合相 AND', fn: (a, b) => (a & b) & 63 },
+    OR:    { label: '三分 OR',  fn: (a, b) => (a | b) & 63 }
+  };
+
+  function classifyMutation(cA, cB) {
+    if (cA === cB) return '無變化';
+    const a1 = AA[cA][0], a2 = AA[cB][0];
+    if (cA === 'AUG' && cB !== 'AUG') return a2 === 'STOP' ? '無義突變 STOP' : '起始喪失';
+    if (a1 !== 'STOP' && a2 === 'STOP') return '⚠ 無義突變 STOP';
+    if (a1 === 'STOP' && a2 !== 'STOP') return '✨ 讀穿救援';
+    return a1 === a2 ? '✦ 同義突變 (Wobble)' : '錯義突變';
+  }
+
+  const PUZZLES = [
+    { id:1, title:'1. 錯卦互補鏈', prompt:'將起始碼 AUG（#25 天雷無妄）透過錯卦（NOT）化為互補股 UAC（#46 地風升，Tyr）。', a:'AUG', b:'UAC', ops:['CUO'] },
+    { id:2, title:'2. 上爻擺動・同義捷徑', prompt:'對 UUU（Phe）翻轉上爻（F6），觀察卦象與曼陀羅紋路變化，但胺基酸維持 Phe 不變。', a:'UUU', b:'UAC', ops:['FLIP6'] },
+    { id:3, title:'3. 一爻回生・逃離 STOP', prompt:'UGA 是終止密碼子（STOP），翻轉上爻（F6）一爻救回色胺酸 Trp（UGG）！', a:'UGA', b:'UAC', ops:['FLIP6'] },
+    { id:4, title:'4. 互卦抽核', prompt:'從 AUG（#25 天雷無妄）抽取互卦（HU），揭露潛藏核卦 #53 風山漸。', a:'AUG', b:'UAC', ops:['HU'] },
+    { id:5, title:'5. 對相 180° 乾坤融合', prompt:'以對相閘（XOR）融合互補雙股 AUG 與 UAC，激發出純陽 #1 乾為天（GGG，Gly）。', a:'AUG', b:'UAC', ops:['XOR'] },
+    { id:6, title:'6. 綜卦顛倒・泰否反轉', prompt:'對 #11 地天泰（GCU）施作綜卦（REV），反轉成 #12 天地否。', a:decodeBitsBiochem(HEX_BY_NUM[11].bits), b:'UAC', ops:['ZONG'] },
+    { id:7, title:'7. 點亮力量通道 34-57', prompt:'從 #34 雷天大壯出發，與互補密鑰進行對相（XOR）生成 #57 巽為風，點亮人類圖 34-57 力量通道！', a:decodeBitsBiochem(HEX_BY_NUM[34].bits), b:decodeBitsBiochem(HEX_BY_NUM[34].bits ^ HEX_BY_NUM[57].bits), ops:['XOR'] },
+    { id:8, title:'8. 三股共鳴・腦波 20-57', prompt:'AUG（#25）經互卦得 #53，翻轉三爻（F3）成 #20，再與錯卦 #46 三分相（OR）點亮 #57，接通 20-57 腦波通道！', a:'AUG', b:decodeBitsBiochem(HEX_BY_NUM[46].bits), ops:['HU','FLIP3','OR'] }
+  ];
+
+  // State
+  let codecMode = 'biochem';
+  let chain = ['HU', 'FLIP3', 'OR'];
+  let folds = 12;
+  let rotSpeed = 10;
+  let paused = false;
+  let angle = 0;
+  let audioOn = false;
+  let audioCtx = null;
+
+  function playNote(bits) {
+    if (!audioOn) return;
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      const penta = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25];
+      const freq = penta[bits & 7] * (1 + ((bits >> 3) & 1) * 0.5);
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.35);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(); osc.stop(audioCtx.currentTime + 0.36);
+    } catch (_) {}
+  }
+
+  function simulateChain() {
+    const aText = document.getElementById('inputCodonA').value || 'AUG';
+    const bText = document.getElementById('inputCodonB').value || 'UAC';
+    const bitsA = encodeCodon(aText, codecMode);
+    const bitsB = encodeCodon(bText, codecMode);
+    const steps = [];
+    const pushStep = (op, bits, prevCodon) => {
+      const codon = decodeBits(bits, codecMode);
+      const hex = HEX_BY_BITS[bits & 63];
+      const aa = AA[codon];
+      const mut = prevCodon ? classifyMutation(prevCodon, codon) : '輸入種子';
+      steps.push({ op, bits, codon, hex, aa, mut });
+    };
+    pushStep('INPUT A', bitsA, null);
+    let cur = bitsA;
+    for (const opKey of chain) {
+      const prevCodon = decodeBits(cur, codecMode);
+      cur = OPS[opKey].fn(cur, bitsB);
+      pushStep(OPS[opKey].label, cur, prevCodon);
+    }
+    const activeGates = new Set(steps.map(s => s.hex.num));
+    const channels = CHANNELS.filter(([g1, g2]) => activeGates.has(g1) && activeGates.has(g2));
+    const centers = [...new Set(channels.flatMap(([g1, g2]) => [GATE_CENTER[g1], GATE_CENTER[g2]]))];
+    return { steps, channels, centers, bitsB };
+  }
+
+  // Render UI
+  let lastSim = null;
+  function refresh() {
+    lastSim = simulateChain();
+    const last = lastSim.steps[lastSim.steps.length - 1];
+    document.getElementById('canvasBadge').textContent =
+      `#${last.hex.num} ${last.hex.glyph} ${last.hex.name} · ${last.codon} · ${last.aa[0]} (${last.aa[2]})`;
+    document.getElementById('channelBadge').textContent =
+      `接通通道：${lastSim.channels.length}`;
+    document.getElementById('mutationSummary').textContent = last.mut;
+
+    // 6-line Bit Bar (click any line to flip it via live toggle!)
+    const lineNames = ['初爻 B1-嘌', '二爻 B1-酮', '三爻 B2-嘌', '四爻 B2-酮', '五爻 B3-嘌', '上爻 B3-酮'];
+    const bitBar = document.getElementById('bitBar');
+    bitBar.innerHTML = '';
+    for (let i = 0; i < 6; i++) {
+      const v = (last.bits >> i) & 1;
+      const cell = document.createElement('div');
+      cell.className = 'p-1.5 rounded border border-[var(--border)] bg-[var(--background)]';
+      cell.innerHTML = `<div class="text-[var(--muted-foreground)]">${lineNames[i]}</div>
+        <div class="mt-1 font-bold ${v ? 'text-[var(--primary)]' : 'text-[var(--muted-foreground)]'}">${v ? '━━━ 1' : '━ ━ 0'}</div>`;
+      bitBar.appendChild(cell);
+    }
+
+    // Chain list
+    const cl = document.getElementById('chainList');
+    cl.innerHTML = '';
+    lastSim.steps.forEach((st, idx) => {
+      const row = document.createElement('div');
+      row.className = 'flex items-center justify-between gap-2 px-2.5 py-1.5 rounded bg-[var(--background)] border border-[var(--border)]';
+      row.innerHTML = `
+        <div class="min-w-0 truncate">
+          <span class="font-mono text-[var(--muted-foreground)] mr-1">${idx}.</span>
+          <span class="font-medium">${st.op}</span>
+          <span class="mx-1 text-[var(--muted-foreground)]">→</span>
+          <span class="font-mono">#${st.hex.num} ${st.hex.glyph} ${st.hex.name}</span>
+          <span class="ml-1 font-mono text-[var(--primary)]">${st.codon}</span>
+          <span class="ml-1 text-[var(--muted-foreground)]">(${st.aa[0]})</span>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <span class="text-[var(--muted-foreground)]">${st.mut}</span>
+          ${idx > 0 ? `<button data-rm="${idx - 1}" class="px-1.5 rounded hover:bg-[var(--card)] text-[var(--muted-foreground)]">✕</button>` : ''}
+        </div>`;
+      cl.appendChild(row);
+    });
+    cl.querySelectorAll('button[data-rm]').forEach(btn => {
+      btn.onclick = () => { chain.splice(Number(btn.dataset.rm), 1); refresh(); };
+    });
+
+    // Human Design readout
+    const hd = document.getElementById('hdReadout');
+    if (lastSim.channels.length) {
+      hd.innerHTML = `<div>已點亮通道：<span class="font-mono text-[var(--primary)]">${lastSim.channels.map(c => c.join('-')).join('、')}</span></div>
+        <div class="mt-1">已定義能量中心：${lastSim.centers.join('、')}</div>`;
+    } else {
+      const gates = [...new Set(lastSim.steps.map(s => `#${s.hex.num}(${GATE_CENTER[s.hex.num].split(' ')[0]})`))];
+      hd.textContent = `目前活化閘門：${gates.join(' → ')}（尚未成對接通 36 通道；試著載入第 7 或第 8 關體驗通道點火！）`;
+    }
+  }
+
+  // Canvas Kaleidoscope Copperplate Renderer
+  const canvas = document.getElementById('mandalaCanvas');
+  const ctx = canvas.getContext('2d');
+
+  function getThemeColors() {
+    const isLight = document.documentElement.classList.contains('light');
+    return isLight
+      ? { bg: '#f6f2e9', ink: '#1d242b', sub: 'rgba(29,36,43,0.22)', gold: '#b56e0a', accent: '#0e7c86' }
+      : { bg: '#0b0d11', ink: '#e6d6b3', sub: 'rgba(230,214,179,0.20)', gold: '#f5b83d', accent: '#48c6d1' };
+  }
+
+  function drawMandala() {
+    if (!lastSim) return;
+    const W = canvas.width, H = canvas.height, cx = W / 2, cy = H / 2, R = W * 0.45;
+    const pal = getThemeColors();
+
+    ctx.fillStyle = pal.bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Outer 64-gate Rave Mandala astrolabe ring
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.strokeStyle = pal.sub;
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, R * 0.88, 0, Math.PI * 2); ctx.stroke();
+
+    const activeSet = new Set(lastSim.steps.map(s => s.hex.num));
+    for (let i = 0; i < 64; i++) {
+      const gate = RAVE_ORDER[i];
+      const a = (i / 64) * Math.PI * 2 - Math.PI / 2;
+      const isActive = activeSet.has(gate);
+      ctx.strokeStyle = isActive ? pal.gold : pal.sub;
+      ctx.lineWidth = isActive ? 2.6 : 0.9;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * R * 0.88, Math.sin(a) * R * 0.88);
+      ctx.lineTo(Math.cos(a) * R, Math.sin(a) * R);
+      ctx.stroke();
+      if (isActive || i % 4 === 0) {
+        ctx.fillStyle = isActive ? pal.gold : pal.sub;
+        ctx.font = isActive ? 'bold 12px monospace' : '10px monospace';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(String(gate), Math.cos(a) * R * 1.055, Math.sin(a) * R * 1.055);
+      }
+    }
+
+    // Inner Kaleidoscope Mirror Folds
+    const sector = (Math.PI * 2) / folds;
+    const steps = lastSim.steps;
+    const nSteps = Math.max(1, steps.length);
+
+    for (let f = 0; f < folds; f++) {
+      ctx.save();
+      ctx.rotate(angle + f * sector);
+      if (f % 2 === 1) ctx.scale(1, -1);
+
+      steps.forEach((st, idx) => {
+        const t = (idx + 1) / (nSteps + 0.5);
+        const rad = R * (0.16 + 0.66 * t);
+        const yang = [0,1,2,3,4,5].reduce((acc, b) => acc + ((st.bits >> b) & 1), 0);
+        const isLast = idx === steps.length - 1;
+
+        // Polar bezier copperplate petal driven by 6-bit pattern
+        ctx.strokeStyle = isLast ? pal.gold : (st.aa[2] === '疏水' ? pal.accent : pal.ink);
+        ctx.lineWidth = isLast ? 2.0 : 1.15;
+        ctx.globalAlpha = isLast ? 0.95 : 0.58;
+
+        const ctrlR = rad * (0.68 + 0.08 * yang);
+        const span = sector * (0.45 + 0.09 * ((st.bits & 7) / 7));
+        ctx.beginPath();
+        ctx.moveTo(rad * 0.32, 0);
+        ctx.bezierCurveTo(
+          Math.cos(span * 0.4) * ctrlR, Math.sin(span * 0.4) * ctrlR,
+          Math.cos(span) * rad, Math.sin(span) * rad,
+          Math.cos(sector * 0.5) * rad, Math.sin(sector * 0.5) * rad
+        );
+        ctx.stroke();
+
+        // 6-bit dashed/solid concentric engraving arc
+        for (let b = 0; b < 6; b++) {
+          const bit = (st.bits >> b) & 1;
+          const rBit = rad * (0.85 + b * 0.032);
+          ctx.beginPath();
+          if (bit) {
+            ctx.arc(0, 0, rBit, 0, sector * 0.48);
+          } else {
+            ctx.arc(0, 0, rBit, 0, sector * 0.19);
+            ctx.moveTo(Math.cos(sector * 0.29) * rBit, Math.sin(sector * 0.29) * rBit);
+            ctx.arc(0, 0, rBit, sector * 0.29, sector * 0.48);
+          }
+          ctx.lineWidth = isLast ? 1.1 : 0.55;
+          ctx.stroke();
+        }
+      });
+      ctx.restore();
+    }
+
+    // Channel Ignition Chords across Rave Wheel
+    ctx.globalAlpha = 0.9;
+    lastSim.channels.forEach(([g1, g2]) => {
+      const a1 = (WHEEL_IDX[g1] / 64) * Math.PI * 2 - Math.PI / 2;
+      const a2 = (WHEEL_IDX[g2] / 64) * Math.PI * 2 - Math.PI / 2;
+      ctx.strokeStyle = pal.gold;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a1) * R * 0.88, Math.sin(a1) * R * 0.88);
+      ctx.quadraticCurveTo(0, 0, Math.cos(a2) * R * 0.88, Math.sin(a2) * R * 0.88);
+      ctx.stroke();
+    });
+
+    // Center Glyph Medallion
+    const final = steps[steps.length - 1];
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = pal.bg;
+    ctx.beginPath(); ctx.arc(0, 0, R * 0.14, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = pal.gold; ctx.lineWidth = 1.6; ctx.stroke();
+    ctx.fillStyle = pal.gold;
+    ctx.font = '36px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(final.hex.glyph, 0, -4);
+    ctx.font = 'bold 12px monospace';
+    ctx.fillText(final.codon, 0, 22);
+
+    ctx.restore();
+  }
+
+  function animate() {
+    if (!paused) angle += (rotSpeed * 0.00045);
+    drawMandala();
+    requestAnimationFrame(animate);
+  }
+
+  // Build 64-row reference table
+  function renderTable(filter = '') {
+    const q = filter.trim().toLowerCase();
+    const tbody = document.getElementById('codonTableBody');
+    tbody.innerHTML = '';
+    for (let num = 1; num <= 64; num++) {
+      const h = HEX_BY_NUM[num];
+      const codon = decodeBitsBiochem(h.bits);
+      const aa = AA[codon];
+      const cuoHex = HEX_BY_BITS[(~h.bits) & 63];
+      const cuoCodon = decodeBitsBiochem(cuoHex.bits);
+      const center = GATE_CENTER[num];
+      const bin = [0,1,2,3,4,5].map(b => (h.bits >> b) & 1).join('');
+      const hay = `${num} ${h.name} ${codon} ${aa[0]} ${aa[2]} ${center}`.toLowerCase();
+      if (q && !hay.includes(q)) continue;
+      const tr = document.createElement('tr');
+      tr.className = 'hover:bg-[var(--background)] cursor-pointer';
+      tr.onclick = () => {
+        document.getElementById('inputCodonA').value = codon;
+        switchTab('loom');
+        refresh();
+        playNote(h.bits);
+      };
+      tr.innerHTML = `
+        <td class="py-1.5 px-2">#${num}</td>
+        <td class="py-1.5 px-2 font-sans">${h.glyph} ${h.name}</td>
+        <td class="py-1.5 px-2">${bin}</td>
+        <td class="py-1.5 px-2 text-[var(--primary)] font-semibold">${codon}</td>
+        <td class="py-1.5 px-2">${aa[0]} (${aa[1]})</td>
+        <td class="py-1.5 px-2 font-sans text-[var(--muted-foreground)]">${aa[2]}</td>
+        <td class="py-1.5 px-2 font-sans text-[var(--muted-foreground)]">${center}</td>
+        <td class="py-1.5 px-2">${cuoCodon} → #${cuoHex.num} ${cuoHex.name}</td>`;
+      tbody.appendChild(tr);
+    }
+  }
+
+  // Puzzle buttons
+  let activePuzzle = PUZZLES[7];
+  function initPuzzles() {
+    const wrap = document.getElementById('puzzleButtons');
+    PUZZLES.forEach(pz => {
+      const b = document.createElement('button');
+      b.className = 'px-2.5 py-1.5 text-left rounded border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] truncate';
+      b.textContent = pz.title;
+      b.onclick = () => {
+        activePuzzle = pz;
+        document.getElementById('puzzlePrompt').textContent = pz.prompt;
+        document.getElementById('puzzleStatus').textContent = `關卡 ${pz.id} / 8`;
+      };
+      wrap.appendChild(b);
+    });
+    document.getElementById('puzzlePrompt').textContent = activePuzzle.prompt;
+    document.getElementById('puzzleStatus').textContent = `關卡 ${activePuzzle.id} / 8`;
+    document.getElementById('btnSolvePuzzle').onclick = () => {
+      codecMode = 'biochem';
+      document.getElementById('codecSelect').value = 'biochem';
+      document.getElementById('inputCodonA').value = activePuzzle.a;
+      document.getElementById('inputCodonB').value = activePuzzle.b;
+      chain = [...activePuzzle.ops];
+      refresh();
+      playNote(lastSim.steps[lastSim.steps.length - 1].bits);
+    };
+  }
+
+  // Tabs
+  function switchTab(name) {
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      const active = btn.dataset.tab === name;
+      btn.className = active
+        ? 'tab-btn px-3 py-1.5 rounded border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium'
+        : 'tab-btn px-3 py-1.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]';
+    });
+    document.getElementById('mainWorkspace').classList.toggle('hidden', name === 'table');
+    document.getElementById('loomPanel').classList.toggle('hidden', name !== 'loom');
+    document.getElementById('puzzlePanel').classList.toggle('hidden', name !== 'puzzle');
+    document.getElementById('tablePanel').classList.toggle('hidden', name !== 'table');
+  }
+  document.querySelectorAll('.tab-btn').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+
+  // Event bindings
+  document.querySelectorAll('.op-btn').forEach(b => {
+    b.onclick = () => {
+      if (chain.length < 10) chain.push(b.dataset.op);
+      refresh();
+      playNote(lastSim.steps[lastSim.steps.length - 1].bits);
+    };
+  });
+  document.getElementById('btnClearChain').onclick = () => { chain = []; refresh(); };
+  document.getElementById('inputCodonA').oninput = refresh;
+  document.getElementById('inputCodonB').oninput = refresh;
+  document.getElementById('codecSelect').onchange = e => { codecMode = e.target.value; refresh(); };
+  document.getElementById('foldSelect').onchange = e => { folds = Number(e.target.value); };
+  document.getElementById('speedRange').oninput = e => { rotSpeed = Number(e.target.value); };
+  document.getElementById('btnRandA').onclick = () => {
+    const c = decodeBitsBiochem(Math.floor(Math.random() * 64));
+    document.getElementById('inputCodonA').value = c;
+    refresh(); playNote(encodeCodon(c, codecMode));
+  };
+  document.getElementById('btnCompB').onclick = () => {
+    const a = encodeCodonBiochem(document.getElementById('inputCodonA').value);
+    document.getElementById('inputCodonB').value = decodeBitsBiochem((~a) & 63);
+    refresh();
+  };
+  document.getElementById('btnPause').onclick = e => {
+    paused = !paused;
+    e.target.textContent = paused ? '▶ 繼續旋轉' : '⏸ 暫停旋轉';
+  };
+  document.getElementById('btnAudio').onclick = e => {
+    audioOn = !audioOn;
+    e.target.textContent = audioOn ? '🔔 五聲音效：開' : '🔔 五聲音效：關';
+    if (audioOn && lastSim) playNote(lastSim.steps[lastSim.steps.length - 1].bits);
+  };
+  document.getElementById('btnExport').onclick = () => {
+    const link = document.createElement('a');
+    link.download = `codon-mandala-${lastSim.steps[lastSim.steps.length - 1].codon}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  };
+  document.getElementById('tableFilter').oninput = e => renderTable(e.target.value);
+  window.addEventListener('themechange', drawMandala);
+
+  initPuzzles();
+  renderTable();
+  refresh();
+  requestAnimationFrame(animate);
+})();
+</script>
+</body>
+</html>
