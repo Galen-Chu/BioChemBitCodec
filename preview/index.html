@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BioChemBitCodec · 卦碼曼陀羅互動原型</title>
+  <title>BioChemBitCodec · 卦碼曼陀羅 × 節點編輯器 × DNA 織布機</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     /* Standalone Copperplate theme tokens when opened outside Antigravity */
@@ -51,14 +51,14 @@
     <!-- Header -->
     <header class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--border)]">
       <div class="min-w-0">
-        <h1 class="text-lg font-semibold tracking-tight flex items-center gap-2">
+        <h1 class="text-lg font-semibold tracking-tight flex flex-wrap items-center gap-2">
           <span>🧬 BioChemBitCodec</span>
           <span class="text-xs font-normal px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">
-            6-bit 符陣電路 × 易經 64 卦 × 萬花筒曼陀羅
+            6-bit 符陣電路 × 節點編輯器 × DNA/FASTA 萬花筒織布機
           </span>
         </h1>
         <p class="text-xs text-[var(--muted-foreground)] mt-1">
-          Purine × Keto 嚴格同構（G=11, A=10, U=01, C=00）｜錯卦 NOT = DNA 互補鏈｜上爻動 = Wobble 轉換突變
+          Purine × Keto 嚴格同構（G=11, A=10, U=01, C=00）｜JSON 雙向相容 Unity UPM｜支援水生基因 FASTA 驅動動畫
         </p>
       </div>
       <div class="flex flex-wrap items-center gap-2 text-xs">
@@ -75,29 +75,35 @@
     </header>
 
     <!-- Mode Tabs -->
-    <div class="flex items-center gap-2 overflow-x-auto whitespace-nowrap text-xs">
+    <div class="flex items-center gap-2 overflow-x-auto whitespace-nowrap text-xs pb-0.5">
       <button data-tab="loom" class="tab-btn px-3 py-1.5 rounded border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium">
-        🕸️ 自由符陣 × 萬花筒織機
+        🕸️ 自由符陣織機
+      </button>
+      <button data-tab="nodeEditor" class="tab-btn px-3 py-1.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]">
+        🎛️ 節點編輯器 (Unity JSON)
+      </button>
+      <button data-tab="fastaLoom" class="tab-btn px-3 py-1.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]">
+        🧬 DNA / FASTA 織布機
       </button>
       <button data-tab="puzzle" class="tab-btn px-3 py-1.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]">
-        🧩 8 關試煉（Circuit Trials）
+        🧩 8 關試煉
       </button>
       <button data-tab="table" class="tab-btn px-3 py-1.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]">
-        📜 64 卦碼同構表
+        📜 64 卦碼總表
       </button>
     </div>
 
-    <!-- Main Grid (Loom + Puzzle share live canvas) -->
+    <!-- Main Grid (Loom / Node Editor / FASTA / Puzzle share live Mandala Canvas) -->
     <div id="mainWorkspace" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
       <!-- Left: Kaleidoscope Mandala Canvas -->
-      <section class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 space-y-3 min-w-0">
+      <section class="lg:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 space-y-3 min-w-0">
         <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div class="flex items-center gap-2">
-            <span id="canvasBadge" class="font-mono px-2 py-0.5 rounded bg-[var(--background)] border border-[var(--border)]">
+          <div class="flex flex-wrap items-center gap-2 min-w-0">
+            <span id="canvasBadge" class="font-mono px-2 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] truncate">
               #25 ䷘ 天雷無妄 · AUG · Met
             </span>
             <span id="channelBadge" class="font-mono text-[var(--muted-foreground)]">
-              通道：0
+              接通通道：0
             </span>
           </div>
           <div class="flex items-center gap-3 text-[var(--muted-foreground)]">
@@ -118,19 +124,28 @@
           </div>
         </div>
 
-        <div class="relative w-full aspect-square max-w-[540px] mx-auto rounded-lg overflow-hidden border border-[var(--border)]">
+        <div class="relative w-full aspect-square max-w-[520px] mx-auto rounded-lg overflow-hidden border border-[var(--border)]">
           <canvas id="mandalaCanvas" width="720" height="720" class="w-full h-full block"></canvas>
         </div>
 
         <!-- Live Hexagram 6-line Bit Bar -->
         <div id="bitBar" class="grid grid-cols-6 gap-1.5 text-center text-xs font-mono"></div>
+
+        <!-- Human Design Channel & Center Readout -->
+        <div class="p-2.5 rounded bg-[var(--background)] border border-[var(--border)] space-y-1 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-semibold">⚡ 人類圖通道與能量中心共振</span>
+            <span id="mutationSummary" class="font-mono text-[var(--muted-foreground)]">—</span>
+          </div>
+          <div id="hdReadout" class="text-[var(--muted-foreground)] leading-relaxed"></div>
+        </div>
       </section>
 
-      <!-- Right: Controls Panel -->
-      <section class="lg:col-span-5 space-y-3 min-w-0">
-        <!-- Loom Controls -->
+      <!-- Right: Contextual Control Panel -->
+      <section class="lg:col-span-6 space-y-3 min-w-0">
+        <!-- TAB 1: Loom Controls -->
         <div id="loomPanel" class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5 space-y-3">
-          <div class="flex items-center justify-between">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <h2 class="text-sm font-semibold">① 選擇起始密碼子（主股 A / 輔助股 B）</h2>
             <select id="codecSelect" class="text-xs bg-[var(--background)] border border-[var(--border)] rounded px-2 py-1">
               <option value="biochem">BiochemBitCodec (模型 A)</option>
@@ -155,7 +170,6 @@
             </label>
           </div>
 
-          <!-- Operator Palette -->
           <div class="space-y-1.5">
             <div class="flex items-center justify-between text-xs">
               <span class="font-semibold">② 串接符陣運算閘（點擊加入演化鏈）</span>
@@ -174,14 +188,209 @@
             </div>
           </div>
 
-          <!-- Active Circuit Pipeline -->
           <div class="space-y-1.5">
             <div class="text-xs font-semibold">③ 演化鏈（每步即時織入曼陀羅環）</div>
             <div id="chainList" class="space-y-1.5 text-xs"></div>
           </div>
         </div>
 
-        <!-- Puzzle Panel (hidden by default) -->
+        <!-- TAB 2: Interactive Visual Node Editor (Feature A) -->
+        <div id="nodeEditorPanel" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="min-w-0">
+              <h2 class="text-sm font-semibold">🎛️ 符陣拖拉節點編輯器</h2>
+              <p class="text-[11px] text-[var(--muted-foreground)]">拖曳節點排版｜點右側 <span class="font-mono text-[var(--primary)]">●OUT</span> 再點目標 <span class="font-mono">A/B</span> 接線｜點擊連線即可移除</p>
+            </div>
+            <span id="neStatusBadge" class="text-xs font-mono px-2 py-0.5 rounded bg-[var(--background)] border border-[var(--border)]">已同步</span>
+          </div>
+
+          <!-- Palette & Preset Loader -->
+          <div class="flex flex-wrap items-center gap-1.5 text-xs">
+            <button data-add-node="Input" class="ne-add px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]">+ 輸入</button>
+            <button data-add-node="CuoNot" class="ne-add px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]">+ 錯卦 NOT</button>
+            <button data-add-node="ZongRev" class="ne-add px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]">+ 綜卦 REV</button>
+            <button data-add-node="HuNuclear" class="ne-add px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]">+ 互卦 HU</button>
+            <button data-add-node="FlipLine" class="ne-add px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]">+ 動爻</button>
+            <button data-add-node="OppositionXor" class="ne-add px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]">+ XOR</button>
+            <button data-add-node="TrineOr" class="ne-add px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]">+ OR</button>
+            <button data-add-node="ConjunctionAnd" class="ne-add px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]">+ AND</button>
+            <button data-add-node="Output" class="ne-add px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]">+ 輸出</button>
+            <select id="nePresetSelect" class="ml-auto bg-[var(--background)] border border-[var(--border)] rounded px-2 py-1 text-xs">
+              <option value="">載入範本…</option>
+              <option value="p8">關卡 #8：腦波通道 20-57</option>
+              <option value="p7">關卡 #7：力量通道 34-57</option>
+              <option value="p5">關卡 #5：對相乾坤融合</option>
+              <option value="p1">關卡 #1：錯卦互補鏈</option>
+              <option value="osc">回饋振盪迴路 (無窮織紋)</option>
+            </select>
+          </div>
+
+          <!-- Interactive SVG Graph Canvas -->
+          <div class="relative rounded-lg border border-[var(--border)] bg-[var(--background)] overflow-hidden select-none">
+            <svg id="nodeGraphSvg" viewBox="0 0 600 330" class="w-full h-[320px] block touch-none"></svg>
+            <div id="neWireHint" class="hidden absolute bottom-2 left-2 text-[11px] font-mono px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--primary)] text-[var(--primary)]"></div>
+          </div>
+
+          <!-- Selected Node Inspector -->
+          <div id="neInspector" class="p-2.5 rounded bg-[var(--background)] border border-[var(--border)] space-y-2 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-semibold">節點屬性檢查器</span>
+              <button id="neDeleteNode" class="px-2 py-0.5 rounded border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">🗑 刪除選取節點</button>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <label class="space-y-0.5">
+                <span class="text-[var(--muted-foreground)] block">節點 ID</span>
+                <input id="neNodeId" class="w-full font-mono px-2 py-1 rounded bg-[var(--card)] border border-[var(--border)]" />
+              </label>
+              <label class="space-y-0.5">
+                <span class="text-[var(--muted-foreground)] block">類型 Kind</span>
+                <select id="neNodeKind" class="w-full px-1.5 py-1 rounded bg-[var(--card)] border border-[var(--border)]">
+                  <option value="Input">Input (輸入)</option>
+                  <option value="CuoNot">CuoNot (錯卦)</option>
+                  <option value="ZongRev">ZongRev (綜卦)</option>
+                  <option value="HuNuclear">HuNuclear (互卦)</option>
+                  <option value="FlipLine">FlipLine (動爻)</option>
+                  <option value="ConjunctionAnd">ConjunctionAnd (合相 AND)</option>
+                  <option value="OppositionXor">OppositionXor (對相 XOR)</option>
+                  <option value="TrineOr">TrineOr (三分 OR)</option>
+                  <option value="SquareNand">SquareNand (四分 NAND)</option>
+                  <option value="SextileXnor">SextileXnor (六分 XNOR)</option>
+                  <option value="Output">Output (輸出)</option>
+                </select>
+              </label>
+              <label class="space-y-0.5">
+                <span class="text-[var(--muted-foreground)] block">密碼子 / 爻位</span>
+                <div class="flex gap-1">
+                  <input id="neNodeCodon" maxlength="3" placeholder="AUG" class="w-1/2 font-mono uppercase px-1.5 py-1 rounded bg-[var(--card)] border border-[var(--border)]" />
+                  <input id="neNodeLine" type="number" min="1" max="6" value="6" title="FlipLine 爻位 (1..6)" class="w-1/2 font-mono px-1.5 py-1 rounded bg-[var(--card)] border border-[var(--border)]" />
+                </div>
+              </label>
+              <label class="flex items-end pb-1 gap-1.5 cursor-pointer">
+                <input id="neNodeStartActive" type="checkbox" class="accent-[var(--primary)]" />
+                <span>初始啟動 (振盪栓鎖)</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Level Meta & Victory Target -->
+          <div class="p-2.5 rounded bg-[var(--background)] border border-[var(--border)] space-y-2 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-semibold">關卡勝出條件 &amp; Unity JSON 匯出入</span>
+              <span id="neVictoryBadge" class="font-mono text-[var(--primary)]">—</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <label class="space-y-0.5">
+                <span class="text-[var(--muted-foreground)] block">關卡名稱</span>
+                <input id="neTitle" value="自訂符陣 · 腦波通道" class="w-full px-2 py-1 rounded bg-[var(--card)] border border-[var(--border)]" />
+              </label>
+              <label class="space-y-0.5">
+                <span class="text-[var(--muted-foreground)] block">目標卦號 (選填)</span>
+                <input id="neTargetHex" type="number" min="1" max="64" placeholder="如 57" value="57" class="w-full font-mono px-2 py-1 rounded bg-[var(--card)] border border-[var(--border)]" />
+              </label>
+              <label class="space-y-0.5">
+                <span class="text-[var(--muted-foreground)] block">必亮通道 (選填)</span>
+                <input id="neTargetChan" placeholder="如 20-57" value="20-57" class="w-full font-mono px-2 py-1 rounded bg-[var(--card)] border border-[var(--border)]" />
+              </label>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button id="neBtnDownloadJson" class="px-3 py-1.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-medium hover:opacity-90">
+                ⬇ 匯出 Unity JSON
+              </button>
+              <button id="neBtnCopyJson" class="px-2.5 py-1.5 rounded border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)]">
+                📋 複製 JSON
+              </button>
+              <label class="px-2.5 py-1.5 rounded border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] cursor-pointer">
+                ⬆ 載入 .json 檔
+                <input id="neFileImport" type="file" accept=".json,application/json" class="hidden" />
+              </label>
+              <button id="neBtnToggleJsonBox" class="px-2.5 py-1.5 rounded border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)]">
+                { } 檢視 / 貼上 JSON
+              </button>
+            </div>
+            <div id="neJsonDrawer" class="hidden space-y-1.5 pt-1">
+              <textarea id="neJsonText" rows="7" class="w-full font-mono text-[11px] p-2 rounded bg-[var(--card)] border border-[var(--border)]"></textarea>
+              <div class="flex justify-end gap-2">
+                <button id="neBtnApplyJson" class="px-2.5 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-medium">套用貼上的 JSON</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: DNA / FASTA Sequence Loom (Feature B) -->
+        <div id="fastaPanel" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-semibold">🧬 DNA / FASTA 基因序列曼陀羅織布機</h2>
+              <p class="text-[11px] text-[var(--muted-foreground)]">貼上任意 DNA / RNA / FASTA 序列或選用水生生物基因，逐密碼子織出圖騰並匯出 Unity 動畫軌</p>
+            </div>
+            <button id="fastaBtnExportAnim" class="px-2.5 py-1.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium hover:opacity-90">
+              ⬇ 匯出 Unity 動畫 JSON
+            </button>
+          </div>
+
+          <!-- Curated Aquatic Biology Gene Presets -->
+          <div id="fastaPresetButtons" class="grid grid-cols-2 gap-1.5 text-xs"></div>
+
+          <!-- FASTA Input -->
+          <div class="space-y-1 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-[var(--muted-foreground)]">FASTA 或純鹼基序列（自動忽略空白、數字並轉 T→U）</span>
+              <span id="fastaMetaBadge" class="font-mono text-[var(--primary)]">—</span>
+            </div>
+            <textarea id="fastaInput" rows="4" class="w-full font-mono text-[11px] p-2 rounded bg-[var(--background)] border border-[var(--border)]"></textarea>
+          </div>
+
+          <!-- Parsing & Playback Controls -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+            <label class="space-y-0.5">
+              <span class="text-[var(--muted-foreground)] block">讀碼框 Frame</span>
+              <select id="fastaFrame" class="w-full bg-[var(--background)] border border-[var(--border)] rounded px-2 py-1">
+                <option value="0">+1 (Offset 0)</option>
+                <option value="1">+2 (Offset 1)</option>
+                <option value="2">+3 (Offset 2)</option>
+              </select>
+            </label>
+            <label class="space-y-0.5">
+              <span class="text-[var(--muted-foreground)] block">通道共振視窗</span>
+              <select id="fastaWindow" class="w-full bg-[var(--background)] border border-[var(--border)] rounded px-2 py-1">
+                <option value="3">3 密碼子</option>
+                <option value="4" selected>4 密碼子</option>
+                <option value="6">6 密碼子</option>
+                <option value="8">8 密碼子</option>
+              </select>
+            </label>
+            <label class="space-y-0.5">
+              <span class="text-[var(--muted-foreground)] block">速度 (<span id="fastaSpeedLabel">2.5</span>/s)</span>
+              <input id="fastaSpeed" type="range" min="0.5" max="8" step="0.5" value="2.5" class="w-full accent-[var(--primary)] mt-1.5" />
+            </label>
+            <label class="flex items-end pb-1 gap-1.5 cursor-pointer">
+              <input id="fastaAutoOrf" type="checkbox" checked class="accent-[var(--primary)]" />
+              <span>Auto-ORF (AUG)</span>
+            </label>
+          </div>
+
+          <!-- Timeline Transport & Scrubber -->
+          <div class="p-2.5 rounded bg-[var(--background)] border border-[var(--border)] space-y-2 text-xs">
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="fastaBtnPlay" class="px-3 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-medium">▶ 播放基因織紋</button>
+              <button id="fastaBtnReset" class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)]">⏮ 重頭</button>
+              <span id="fastaStepCaption" class="font-mono text-[var(--muted-foreground)] ml-auto truncate">—</span>
+            </div>
+            <input id="fastaScrubber" type="range" min="0" max="1" value="0" class="w-full accent-[var(--primary)]" />
+            <div id="fastaStatsGrid" class="grid grid-cols-4 gap-1.5 text-center font-mono text-[11px]"></div>
+          </div>
+
+          <!-- Peptide Amino-Acid Ribbon -->
+          <div class="space-y-1 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-semibold">轉譯胜肽帶（點擊任一胺基酸跳至該密碼子幀）</span>
+              <span id="fastaChannelsSummary" class="font-mono text-[var(--primary)]">通道：0</span>
+            </div>
+            <div id="fastaPeptideRibbon" class="flex flex-wrap gap-1 max-h-36 overflow-y-auto p-2 rounded bg-[var(--background)] border border-[var(--border)] font-mono text-[11px]"></div>
+          </div>
+        </div>
+
+        <!-- TAB 4: Puzzle Panel -->
         <div id="puzzlePanel" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5 space-y-3">
           <div class="flex items-center justify-between">
             <h2 class="text-sm font-semibold">🧩 8 關符陣試煉</h2>
@@ -189,25 +398,19 @@
           </div>
           <div id="puzzleButtons" class="grid grid-cols-2 gap-1.5 text-xs"></div>
           <div id="puzzlePrompt" class="p-2.5 rounded bg-[var(--background)] border border-[var(--border)] text-xs leading-relaxed"></div>
-          <div class="flex gap-2 text-xs">
+          <div class="flex flex-wrap gap-2 text-xs">
             <button id="btnSolvePuzzle" class="flex-1 px-3 py-1.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-medium hover:opacity-90">
               ▶ 載入標準解法並織圖
             </button>
+            <button id="btnOpenPuzzleInEditor" class="px-3 py-1.5 rounded border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]">
+              🎛️ 在節點編輯器打開
+            </button>
           </div>
-        </div>
-
-        <!-- Human Design Channel & Center Readout -->
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5 space-y-2 text-xs">
-          <div class="flex items-center justify-between">
-            <h3 class="font-semibold">⚡ 人類圖通道與能量中心共振</h3>
-            <span id="mutationSummary" class="font-mono text-[var(--muted-foreground)]">—</span>
-          </div>
-          <div id="hdReadout" class="text-[var(--muted-foreground)] leading-relaxed"></div>
         </div>
       </section>
     </div>
 
-    <!-- 64 Table Tab (hidden by default) -->
+    <!-- TAB 5: 64 Table Panel -->
     <section id="tablePanel" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
         <h2 class="text-sm font-semibold">64 DNA 密碼子 ↔ 6-bit ↔ 易經 64 卦 ↔ 胺基酸總表</h2>
@@ -235,12 +438,12 @@
 
 <script>
 (() => {
-  // ---- Canonical Data matching Runtime/Core/*.cs 100% ----
+  // =========================================================================
+  // 1. Canonical Data (100% Parity with Runtime/Core/*.cs & Runtime/Bio/*.cs)
+  // =========================================================================
   const BASE_TO_BITS = { C: 0, U: 1, T: 1, A: 2, G: 3 };
   const BITS_TO_BASE = ['C', 'U', 'A', 'G'];
-  const TRIGRAMS = {
-    Kun: 0, Zhen: 1, Kan: 2, Dui: 3, Gen: 4, Li: 5, Xun: 6, Qian: 7
-  };
+  const TRIGRAMS = { Kun: 0, Zhen: 1, Kan: 2, Dui: 3, Gen: 4, Li: 5, Xun: 6, Qian: 7 };
   const HEX_SPECS = [
     [1,'Qian','Qian','乾為天','創造表達'], [2,'Kun','Kun','坤為地','方向包容'],
     [3,'Kan','Zhen','水雷屯','開創秩序'], [4,'Gen','Kan','山水蒙','公式啟蒙'],
@@ -325,15 +528,11 @@
     [25,51],[26,44],[27,50],[28,38],[29,46],[30,41],[32,54],[34,57],[35,36],[37,40],[39,55],[42,53],[47,64]
   ];
 
-  // BiochemBitCodec encode/decode
   function encodeCodonBiochem(s) {
     s = (s || 'AUG').toUpperCase().replace(/T/g, 'U');
     if (s.length !== 3 || ![...s].every(c => c in BASE_TO_BITS)) return encodeCodonBiochem('AUG');
     const n1 = BASE_TO_BITS[s[0]], n2 = BASE_TO_BITS[s[1]], n3 = BASE_TO_BITS[s[2]];
-    const b0 = (n1 >> 1) & 1, b1 = n1 & 1;
-    const b2 = (n2 >> 1) & 1, b3 = n2 & 1;
-    const b4 = (n3 >> 1) & 1, b5 = n3 & 1;
-    return b0 | (b1 << 1) | (b2 << 2) | (b3 << 3) | (b4 << 4) | (b5 << 5);
+    return ((n1 >> 1) & 1) | ((n1 & 1) << 1) | (((n2 >> 1) & 1) << 2) | ((n2 & 1) << 3) | (((n3 >> 1) & 1) << 4) | ((n3 & 1) << 5);
   }
   function decodeBitsBiochem(bits) {
     const v = bits & 63;
@@ -349,7 +548,6 @@
     RAVE_BITS_TO_GATE[b] = RAVE_ORDER[i];
     RAVE_GATE_TO_BITS[RAVE_ORDER[i]] = b;
   }
-
   function encodeCodon(s, mode) {
     const bio = encodeCodonBiochem(s);
     return mode === 'rave' ? HEX_BY_NUM[RAVE_BITS_TO_GATE[bio]].bits : bio;
@@ -362,10 +560,36 @@
     return decodeBitsBiochem(bits);
   }
 
-  // Operators
+  function reverse6(a) {
+    let r = 0;
+    for (let i = 0; i < 6; i++) if ((a >> i) & 1) r |= (1 << (5 - i));
+    return r;
+  }
+  function evalGateKind(kind, a, b, lineParam = 6) {
+    switch (kind) {
+      case 'Input': case 'Output': return a & 63;
+      case 'CuoNot': return (~a) & 63;
+      case 'ZongRev': return reverse6(a);
+      case 'HuNuclear': return (((a >> 2) & 7) << 3) | ((a >> 1) & 7);
+      case 'FlipLine': return (a ^ (1 << (Math.max(1, Math.min(6, lineParam)) - 1))) & 63;
+      case 'ConjunctionAnd': return (a & b) & 63;
+      case 'OppositionXor': return (a ^ b) & 63;
+      case 'TrineOr': return (a | b) & 63;
+      case 'SquareNand': return (~(a & b)) & 63;
+      case 'SextileXnor': return (~(a ^ b)) & 63;
+      default: return a & 63;
+    }
+  }
+  const BINARY_KINDS = new Set(['ConjunctionAnd','OppositionXor','TrineOr','SquareNand','SextileXnor']);
+  const KIND_SHORT = {
+    Input:'INPUT', Output:'OUT', CuoNot:'錯卦 NOT', ZongRev:'綜卦 REV',
+    HuNuclear:'互卦 HU', FlipLine:'動爻 FLIP', ConjunctionAnd:'合相 AND',
+    OppositionXor:'對相 XOR', TrineOr:'三分 OR', SquareNand:'四分 NAND', SextileXnor:'六分 XNOR'
+  };
+
   const OPS = {
     CUO:   { label: '錯卦 NOT', fn: (a) => (~a) & 63 },
-    ZONG:  { label: '綜卦 REV', fn: (a) => { let r = 0; for (let i = 0; i < 6; i++) if ((a >> i) & 1) r |= (1 << (5 - i)); return r; } },
+    ZONG:  { label: '綜卦 REV', fn: (a) => reverse6(a) },
     HU:    { label: '互卦 HU',  fn: (a) => (((a >> 2) & 7) << 3) | ((a >> 1) & 7) },
     FLIP6: { label: '上爻動 F6', fn: (a) => (a ^ 32) & 63 },
     FLIP3: { label: '三爻動 F3', fn: (a) => (a ^ 4) & 63 },
@@ -385,17 +609,40 @@
   }
 
   const PUZZLES = [
-    { id:1, title:'1. 錯卦互補鏈', prompt:'將起始碼 AUG（#25 天雷無妄）透過錯卦（NOT）化為互補股 UAC（#46 地風升，Tyr）。', a:'AUG', b:'UAC', ops:['CUO'] },
-    { id:2, title:'2. 上爻擺動・同義捷徑', prompt:'對 UUU（Phe）翻轉上爻（F6），觀察卦象與曼陀羅紋路變化，但胺基酸維持 Phe 不變。', a:'UUU', b:'UAC', ops:['FLIP6'] },
-    { id:3, title:'3. 一爻回生・逃離 STOP', prompt:'UGA 是終止密碼子（STOP），翻轉上爻（F6）一爻救回色胺酸 Trp（UGG）！', a:'UGA', b:'UAC', ops:['FLIP6'] },
-    { id:4, title:'4. 互卦抽核', prompt:'從 AUG（#25 天雷無妄）抽取互卦（HU），揭露潛藏核卦 #53 風山漸。', a:'AUG', b:'UAC', ops:['HU'] },
-    { id:5, title:'5. 對相 180° 乾坤融合', prompt:'以對相閘（XOR）融合互補雙股 AUG 與 UAC，激發出純陽 #1 乾為天（GGG，Gly）。', a:'AUG', b:'UAC', ops:['XOR'] },
-    { id:6, title:'6. 綜卦顛倒・泰否反轉', prompt:'對 #11 地天泰（GCU）施作綜卦（REV），反轉成 #12 天地否。', a:decodeBitsBiochem(HEX_BY_NUM[11].bits), b:'UAC', ops:['ZONG'] },
-    { id:7, title:'7. 點亮力量通道 34-57', prompt:'從 #34 雷天大壯出發，與互補密鑰進行對相（XOR）生成 #57 巽為風，點亮人類圖 34-57 力量通道！', a:decodeBitsBiochem(HEX_BY_NUM[34].bits), b:decodeBitsBiochem(HEX_BY_NUM[34].bits ^ HEX_BY_NUM[57].bits), ops:['XOR'] },
-    { id:8, title:'8. 三股共鳴・腦波 20-57', prompt:'AUG（#25）經互卦得 #53，翻轉三爻（F3）成 #20，再與錯卦 #46 三分相（OR）點亮 #57，接通 20-57 腦波通道！', a:'AUG', b:decodeBitsBiochem(HEX_BY_NUM[46].bits), ops:['HU','FLIP3','OR'] }
+    { id:1, title:'1. 錯卦互補鏈', prompt:'將起始碼 AUG（#25 天雷無妄）透過錯卦（NOT）化為互補股 UAC（#46 地風升，Tyr）。', a:'AUG', b:'UAC', ops:['CUO'], targetHex:46, targetChan:'' },
+    { id:2, title:'2. 上爻擺動・同義捷徑', prompt:'對 UUU（Phe）翻轉上爻（F6），觀察卦象與曼陀羅紋路變化，但胺基酸維持 Phe 不變。', a:'UUU', b:'UAC', ops:['FLIP6'], targetHex:null, targetChan:'' },
+    { id:3, title:'3. 一爻回生・逃離 STOP', prompt:'UGA 是終止密碼子（STOP），翻轉上爻（F6）一爻救回色胺酸 Trp（UGG）！', a:'UGA', b:'UAC', ops:['FLIP6'], targetHex:null, targetChan:'' },
+    { id:4, title:'4. 互卦抽核', prompt:'從 AUG（#25 天雷無妄）抽取互卦（HU），揭露潛藏核卦 #53 風山漸。', a:'AUG', b:'UAC', ops:['HU'], targetHex:53, targetChan:'' },
+    { id:5, title:'5. 對相 180° 乾坤融合', prompt:'以對相閘（XOR）融合互補雙股 AUG 與 UAC，激發出純陽 #1 乾為天（GGG，Gly）。', a:'AUG', b:'UAC', ops:['XOR'], targetHex:1, targetChan:'' },
+    { id:6, title:'6. 綜卦顛倒・泰否反轉', prompt:'對 #11 地天泰施作綜卦（REV），反轉成 #12 天地否。', a:decodeBitsBiochem(HEX_BY_NUM[11].bits), b:'UAC', ops:['ZONG'], targetHex:12, targetChan:'' },
+    { id:7, title:'7. 點亮力量通道 34-57', prompt:'從 #34 雷天大壯出發，與互補密鑰進行對相（XOR）生成 #57 巽為風，點亮人類圖 34-57 力量通道！', a:decodeBitsBiochem(HEX_BY_NUM[34].bits), b:decodeBitsBiochem(HEX_BY_NUM[34].bits ^ HEX_BY_NUM[57].bits), ops:['XOR'], targetHex:57, targetChan:'34-57' },
+    { id:8, title:'8. 三股共鳴・腦波 20-57', prompt:'AUG（#25）經互卦得 #53，翻轉三爻（F3）成 #20，再與錯卦 #46 三分相（OR）點亮 #57，接通 20-57 腦波通道！', a:'AUG', b:decodeBitsBiochem(HEX_BY_NUM[46].bits), ops:['HU','FLIP3','OR'], targetHex:57, targetChan:'20-57' }
   ];
 
-  // State
+  // Curated Aquatic Biology Gene Presets (100% parity with Runtime/Bio/FastaParser.cs)
+  const AQUATIC_PRESETS = [
+    {
+      id:'gfp-chromophore', label:'🪼 水母 GFP 發光團', species:'Aequorea victoria',
+      fasta:'>Aequorea_victoria_GFP_chromophore_region\nATGAGTAAAGGAGAAGAACTTTTCACTGGAGTTGTCCCAATTCTTGTTGAATTAGATGGT\nGATGTTAATGGGCACAAATTTTCTGTCAGTGGAGAGGGTGAAGGTGATGCAACATACGGA\nAAACTTACCCTTAAATTTATTTGCACTACTGGAAAACTACCTGTTCCATGGCCAACACTT\nGTCACTACTTTCACTTATGGTGTTCAATGCTTTTCAAGATACCCAGATCATATGAAATAA'
+    },
+    {
+      id:'zebrafish-coi', label:'🐟 斑馬魚 COI 條碼', species:'Danio rerio',
+      fasta:'>Danio_rerio_COI_barcode_fragment\nATGACAATTACCCGATGATTCTTTTCTACCAATCACAAAGATATCGGCACCCTTTATCTA\nGTATTTGGTGCCTGAGCCGGAATAGTAGGAACCGCCCTAAGCCTCCTCATTCGAGCTGAA\nCTTAGCCAACCCGGAGCACTTCTAGGAGATGATCAAATTTATAATGTAATCGTCACTGCC\nCACGCCTTCGTAATAATTTTCTTTATAGTAATACCAATTATGATTGGAGGCTTTGGATGA'
+    },
+    {
+      id:'clownfish-rh1', label:'🐠 小丑魚視紫質 RH1', species:'Amphiprion ocellaris',
+      fasta:'>Amphiprion_ocellaris_RH1_opsin_motif\nATGAACGGCACAGAGGGCCCATACTTCTACGTGCCCATGTCCAATGCCACTGGGGTGGTG\nAGGAGCCCCTACGAGTACCCCCAGTACTACCTGGTCAACCCTGCAGCCTACGCCTTCATG\nGGCGCCTTCATGTTCTTCCTCATCATCACAGGCTTCCCCATCAACTTCATCACCCTCTAC\nGTCACCATCGAGCACAAGAAGCTGCGCACCCCCCTCAACTACATCCTGCTCAACCTGTAG'
+    },
+    {
+      id:'aquatic-channel-motif', label:'⚡ 多通道共振基因', species:'Synthetic BioChemBitCodec',
+      fasta:'>BioChemBitCodec_Harmonic_Channel_Motif\nATGCGTCAGATGTACGTAGGTTGGCCGAAATTTGGCAGTCAGATGCTACGTCAGGCTATG\nCGTACTAGTCGATACGTTAGCCTGGACCGTTATGACAGCTTCGAGCGTTAATAA'
+    }
+  ];
+
+  // =========================================================================
+  // 2. Shared State, Web Audio, & Live Mandala Canvas Renderer
+  // =========================================================================
+  let activeTab = 'loom';
   let codecMode = 'biochem';
   let chain = ['HU', 'FLIP3', 'OR'];
   let folds = 12;
@@ -404,6 +651,7 @@
   let angle = 0;
   let audioOn = false;
   let audioCtx = null;
+  let lastSim = null;
 
   function playNote(bits) {
     if (!audioOn) return;
@@ -415,13 +663,166 @@
       const gain = audioCtx.createGain();
       osc.type = 'triangle';
       osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.35);
+      gain.gain.setValueAtTime(0.11, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.30);
       osc.connect(gain); gain.connect(audioCtx.destination);
-      osc.start(); osc.stop(audioCtx.currentTime + 0.36);
+      osc.start(); osc.stop(audioCtx.currentTime + 0.32);
     } catch (_) {}
   }
 
+  function applySimToMandalaReadout(sim, summaryText) {
+    lastSim = sim;
+    if (!sim || !sim.steps.length) return;
+    const last = sim.steps[sim.steps.length - 1];
+    document.getElementById('canvasBadge').textContent =
+      `#${last.hex.num} ${last.hex.glyph} ${last.hex.name} · ${last.codon} · ${last.aa[0]} (${last.aa[2]})`;
+    document.getElementById('channelBadge').textContent = `接通通道：${sim.channels.length}`;
+    document.getElementById('mutationSummary').textContent = summaryText || last.mut || '—';
+
+    const lineNames = ['初爻 B1-嘌', '二爻 B1-酮', '三爻 B2-嘌', '四爻 B2-酮', '五爻 B3-嘌', '上爻 B3-酮'];
+    const bitBar = document.getElementById('bitBar');
+    bitBar.innerHTML = '';
+    for (let i = 0; i < 6; i++) {
+      const v = (last.bits >> i) & 1;
+      const cell = document.createElement('div');
+      cell.className = 'p-1.5 rounded border border-[var(--border)] bg-[var(--background)]';
+      cell.innerHTML = `<div class="text-[var(--muted-foreground)] text-[10px]">${lineNames[i]}</div>
+        <div class="mt-0.5 font-bold ${v ? 'text-[var(--primary)]' : 'text-[var(--muted-foreground)]'}">${v ? '━━━ 1' : '━ ━ 0'}</div>`;
+      bitBar.appendChild(cell);
+    }
+
+    const hd = document.getElementById('hdReadout');
+    if (sim.channels.length) {
+      hd.innerHTML = `<div>已點亮通道：<span class="font-mono text-[var(--primary)]">${sim.channels.map(c => c.join('-')).join('、')}</span></div>
+        <div class="mt-0.5">已定義能量中心：${sim.centers.join('、')}</div>`;
+    } else {
+      const gates = [...new Set(sim.steps.map(s => `#${s.hex.num}(${GATE_CENTER[s.hex.num].split(' ')[0]})`))].slice(-8);
+      hd.textContent = `目前活化閘門：${gates.join(' → ')}（尚未成對接通 36 通道）`;
+    }
+  }
+
+  const canvas = document.getElementById('mandalaCanvas');
+  const ctx = canvas.getContext('2d');
+  function getThemeColors() {
+    const isLight = document.documentElement.classList.contains('light');
+    return isLight
+      ? { bg: '#f6f2e9', ink: '#1d242b', sub: 'rgba(29,36,43,0.22)', gold: '#b56e0a', accent: '#0e7c86' }
+      : { bg: '#0b0d11', ink: '#e6d6b3', sub: 'rgba(230,214,179,0.20)', gold: '#f5b83d', accent: '#48c6d1' };
+  }
+
+  function drawMandala() {
+    if (!lastSim || !lastSim.steps.length) return;
+    const W = canvas.width, H = canvas.height, cx = W / 2, cy = H / 2, R = W * 0.45;
+    const pal = getThemeColors();
+    ctx.fillStyle = pal.bg;
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.strokeStyle = pal.sub; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, R * 0.88, 0, Math.PI * 2); ctx.stroke();
+
+    const activeSet = new Set(lastSim.steps.map(s => s.hex.num));
+    for (let i = 0; i < 64; i++) {
+      const gate = RAVE_ORDER[i];
+      const a = (i / 64) * Math.PI * 2 - Math.PI / 2;
+      const isActive = activeSet.has(gate);
+      ctx.strokeStyle = isActive ? pal.gold : pal.sub;
+      ctx.lineWidth = isActive ? 2.6 : 0.9;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * R * 0.88, Math.sin(a) * R * 0.88);
+      ctx.lineTo(Math.cos(a) * R, Math.sin(a) * R);
+      ctx.stroke();
+      if (isActive || i % 4 === 0) {
+        ctx.fillStyle = isActive ? pal.gold : pal.sub;
+        ctx.font = isActive ? 'bold 12px monospace' : '10px monospace';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(String(gate), Math.cos(a) * R * 1.055, Math.sin(a) * R * 1.055);
+      }
+    }
+
+    const sector = (Math.PI * 2) / folds;
+    const steps = lastSim.steps;
+    const nSteps = Math.max(1, steps.length);
+
+    for (let f = 0; f < folds; f++) {
+      ctx.save();
+      ctx.rotate(angle + f * sector);
+      if (f % 2 === 1) ctx.scale(1, -1);
+
+      steps.forEach((st, idx) => {
+        const t = (idx + 1) / (nSteps + 0.5);
+        const rad = R * (0.16 + 0.66 * t);
+        const yang = [0,1,2,3,4,5].reduce((acc, b) => acc + ((st.bits >> b) & 1), 0);
+        const isLast = idx === steps.length - 1;
+
+        ctx.strokeStyle = isLast ? pal.gold : (st.aa[2] === '疏水' ? pal.accent : pal.ink);
+        ctx.lineWidth = isLast ? 2.0 : 1.1;
+        ctx.globalAlpha = isLast ? 0.95 : 0.55;
+
+        const ctrlR = rad * (0.68 + 0.08 * yang);
+        const span = sector * (0.45 + 0.09 * ((st.bits & 7) / 7));
+        ctx.beginPath();
+        ctx.moveTo(rad * 0.32, 0);
+        ctx.bezierCurveTo(
+          Math.cos(span * 0.4) * ctrlR, Math.sin(span * 0.4) * ctrlR,
+          Math.cos(span) * rad, Math.sin(span) * rad,
+          Math.cos(sector * 0.5) * rad, Math.sin(sector * 0.5) * rad
+        );
+        ctx.stroke();
+
+        for (let b = 0; b < 6; b++) {
+          const bit = (st.bits >> b) & 1;
+          const rBit = rad * (0.85 + b * 0.032);
+          ctx.beginPath();
+          if (bit) {
+            ctx.arc(0, 0, rBit, 0, sector * 0.48);
+          } else {
+            ctx.arc(0, 0, rBit, 0, sector * 0.19);
+            ctx.moveTo(Math.cos(sector * 0.29) * rBit, Math.sin(sector * 0.29) * rBit);
+            ctx.arc(0, 0, rBit, sector * 0.29, sector * 0.48);
+          }
+          ctx.lineWidth = isLast ? 1.1 : 0.5;
+          ctx.stroke();
+        }
+      });
+      ctx.restore();
+    }
+
+    ctx.globalAlpha = 0.9;
+    lastSim.channels.forEach(([g1, g2]) => {
+      const a1 = (WHEEL_IDX[g1] / 64) * Math.PI * 2 - Math.PI / 2;
+      const a2 = (WHEEL_IDX[g2] / 64) * Math.PI * 2 - Math.PI / 2;
+      ctx.strokeStyle = pal.gold; ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a1) * R * 0.88, Math.sin(a1) * R * 0.88);
+      ctx.quadraticCurveTo(0, 0, Math.cos(a2) * R * 0.88, Math.sin(a2) * R * 0.88);
+      ctx.stroke();
+    });
+
+    const final = steps[steps.length - 1];
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = pal.bg;
+    ctx.beginPath(); ctx.arc(0, 0, R * 0.14, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = pal.gold; ctx.lineWidth = 1.6; ctx.stroke();
+    ctx.fillStyle = pal.gold;
+    ctx.font = '36px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(final.hex.glyph, 0, -4);
+    ctx.font = 'bold 12px monospace';
+    ctx.fillText(final.codon, 0, 22);
+    ctx.restore();
+  }
+
+  function animate() {
+    if (!paused) angle += (rotSpeed * 0.00045);
+    drawMandala();
+    requestAnimationFrame(animate);
+  }
+
+  // =========================================================================
+  // 3. TAB 1: Free Sigil Loom
+  // =========================================================================
   function simulateChain() {
     const aText = document.getElementById('inputCodonA').value || 'AUG';
     const bText = document.getElementById('inputCodonB').value || 'UAC';
@@ -445,37 +846,15 @@
     const activeGates = new Set(steps.map(s => s.hex.num));
     const channels = CHANNELS.filter(([g1, g2]) => activeGates.has(g1) && activeGates.has(g2));
     const centers = [...new Set(channels.flatMap(([g1, g2]) => [GATE_CENTER[g1], GATE_CENTER[g2]]))];
-    return { steps, channels, centers, bitsB };
+    return { steps, channels, centers };
   }
 
-  // Render UI
-  let lastSim = null;
-  function refresh() {
-    lastSim = simulateChain();
-    const last = lastSim.steps[lastSim.steps.length - 1];
-    document.getElementById('canvasBadge').textContent =
-      `#${last.hex.num} ${last.hex.glyph} ${last.hex.name} · ${last.codon} · ${last.aa[0]} (${last.aa[2]})`;
-    document.getElementById('channelBadge').textContent =
-      `接通通道：${lastSim.channels.length}`;
-    document.getElementById('mutationSummary').textContent = last.mut;
-
-    // 6-line Bit Bar (click any line to flip it via live toggle!)
-    const lineNames = ['初爻 B1-嘌', '二爻 B1-酮', '三爻 B2-嘌', '四爻 B2-酮', '五爻 B3-嘌', '上爻 B3-酮'];
-    const bitBar = document.getElementById('bitBar');
-    bitBar.innerHTML = '';
-    for (let i = 0; i < 6; i++) {
-      const v = (last.bits >> i) & 1;
-      const cell = document.createElement('div');
-      cell.className = 'p-1.5 rounded border border-[var(--border)] bg-[var(--background)]';
-      cell.innerHTML = `<div class="text-[var(--muted-foreground)]">${lineNames[i]}</div>
-        <div class="mt-1 font-bold ${v ? 'text-[var(--primary)]' : 'text-[var(--muted-foreground)]'}">${v ? '━━━ 1' : '━ ━ 0'}</div>`;
-      bitBar.appendChild(cell);
-    }
-
-    // Chain list
+  function refreshLoom() {
+    const sim = simulateChain();
+    applySimToMandalaReadout(sim);
     const cl = document.getElementById('chainList');
     cl.innerHTML = '';
-    lastSim.steps.forEach((st, idx) => {
+    sim.steps.forEach((st, idx) => {
       const row = document.createElement('div');
       row.className = 'flex items-center justify-between gap-2 px-2.5 py-1.5 rounded bg-[var(--background)] border border-[var(--border)]';
       row.innerHTML = `
@@ -494,188 +873,795 @@
       cl.appendChild(row);
     });
     cl.querySelectorAll('button[data-rm]').forEach(btn => {
-      btn.onclick = () => { chain.splice(Number(btn.dataset.rm), 1); refresh(); };
+      btn.onclick = () => { chain.splice(Number(btn.dataset.rm), 1); refreshLoom(); };
+    });
+  }
+
+  // =========================================================================
+  // 4. TAB 2: Interactive Visual Node Editor (Feature A — Unity JSON 1.0)
+  // =========================================================================
+  const NODE_W = 114, NODE_H = 54;
+  let neDoc = {
+    schemaVersion: '1.0',
+    id: 'brainwave-20-57',
+    title: '關卡 #8：三股共鳴・腦波 20-57',
+    codec: 'biochem',
+    maxTicks: 12,
+    foldSymmetry: 12,
+    nodes: [
+      { id:'inA', kind:'Input', codon:'AUG', bits:encodeCodonBiochem('AUG'), lineParam:6, startActive:true, x:24, y:44 },
+      { id:'inB', kind:'Input', codon:decodeBitsBiochem(HEX_BY_NUM[46].bits), bits:HEX_BY_NUM[46].bits, lineParam:6, startActive:true, x:24, y:214 },
+      { id:'g1', kind:'HuNuclear', codon:null, bits:0, lineParam:6, startActive:false, x:180, y:44 },
+      { id:'g2', kind:'FlipLine', codon:null, bits:0, lineParam:3, startActive:false, x:334, y:44 },
+      { id:'g3', kind:'TrineOr', codon:null, bits:0, lineParam:6, startActive:false, x:334, y:186 },
+      { id:'out', kind:'Output', codon:null, bits:0, lineParam:6, startActive:false, x:476, y:186 }
+    ],
+    wires: [
+      { from:'inA', to:'g1', slot:0 },
+      { from:'g1', to:'g2', slot:0 },
+      { from:'g2', to:'g3', slot:0 },
+      { from:'inB', to:'g3', slot:1 },
+      { from:'g3', to:'out', slot:0 }
+    ],
+    victory: { targetOutputNode:'out', targetHexagram:57, requiredChannel:'20-57' }
+  };
+
+  let neSelectedId = 'g3';
+  let neConnectingFrom = null;
+  let neDrag = null;
+  let neNodeStates = {};
+
+  function buildNodeDocFromPuzzle(pz) {
+    const nodes = [
+      { id:'inA', kind:'Input', codon:pz.a, bits:encodeCodonBiochem(pz.a), lineParam:6, startActive:true, x:22, y:56 }
+    ];
+    const usesB = pz.ops.some(op => op === 'XOR' || op === 'AND' || op === 'OR');
+    if (usesB) {
+      nodes.push({ id:'inB', kind:'Input', codon:pz.b, bits:encodeCodonBiochem(pz.b), lineParam:6, startActive:true, x:22, y:200 });
+    }
+    const wires = [];
+    let prev = 'inA';
+    const opMap = { CUO:['CuoNot',6], ZONG:['ZongRev',6], HU:['HuNuclear',6], FLIP6:['FlipLine',6], FLIP3:['FlipLine',3], FLIP1:['FlipLine',1], XOR:['OppositionXor',6], AND:['ConjunctionAnd',6], OR:['TrineOr',6] };
+    pz.ops.forEach((op, idx) => {
+      const [kind, line] = opMap[op];
+      const id = `g${idx + 1}`;
+      const isBin = BINARY_KINDS.has(kind);
+      nodes.push({ id, kind, codon:null, bits:0, lineParam:line, startActive:false, x:176 + idx * 140, y: isBin ? 168 : 56 });
+      wires.push({ from: prev, to: id, slot: 0 });
+      if (isBin) wires.push({ from: 'inB', to: id, slot: 1 });
+      prev = id;
+    });
+    nodes.push({ id:'out', kind:'Output', codon:null, bits:0, lineParam:6, startActive:false, x:Math.min(478, 176 + pz.ops.length * 140), y: usesB ? 168 : 56 });
+    wires.push({ from: prev, to: 'out', slot: 0 });
+    return {
+      schemaVersion:'1.0', id:`puzzle-${pz.id}`, title:pz.title, codec:'biochem', maxTicks:12, foldSymmetry:folds,
+      nodes, wires,
+      victory: (pz.targetHex || pz.targetChan) ? { targetOutputNode:'out', targetHexagram:pz.targetHex || null, requiredChannel:pz.targetChan || null } : null
+    };
+  }
+
+  function simulateNodeDoc(doc) {
+    const mode = doc.codec === 'rave' ? 'rave' : 'biochem';
+    const nodeMap = {};
+    const curBits = {};
+    const active = new Set();
+    doc.nodes.forEach(n => {
+      nodeMap[n.id] = n;
+      const b = (n.kind === 'Input' && n.codon) ? encodeCodon(n.codon, mode) : (n.bits & 63);
+      n.bits = b;
+      curBits[n.id] = b;
+      if (n.kind === 'Input' || n.startActive) active.add(n.id);
     });
 
-    // Human Design readout
-    const hd = document.getElementById('hdReadout');
-    if (lastSim.channels.length) {
-      hd.innerHTML = `<div>已點亮通道：<span class="font-mono text-[var(--primary)]">${lastSim.channels.map(c => c.join('-')).join('、')}</span></div>
-        <div class="mt-1">已定義能量中心：${lastSim.centers.join('、')}</div>`;
-    } else {
-      const gates = [...new Set(lastSim.steps.map(s => `#${s.hex.num}(${GATE_CENTER[s.hex.num].split(' ')[0]})`))];
-      hd.textContent = `目前活化閘門：${gates.join(' → ')}（尚未成對接通 36 通道；試著載入第 7 或第 8 關體驗通道點火！）`;
-    }
-  }
+    const maxTicks = Math.max(1, doc.maxTicks || 12);
+    let converged = false;
+    const timelineSteps = [];
+    const seenGates = new Set();
 
-  // Canvas Kaleidoscope Copperplate Renderer
-  const canvas = document.getElementById('mandalaCanvas');
-  const ctx = canvas.getContext('2d');
-
-  function getThemeColors() {
-    const isLight = document.documentElement.classList.contains('light');
-    return isLight
-      ? { bg: '#f6f2e9', ink: '#1d242b', sub: 'rgba(29,36,43,0.22)', gold: '#b56e0a', accent: '#0e7c86' }
-      : { bg: '#0b0d11', ink: '#e6d6b3', sub: 'rgba(230,214,179,0.20)', gold: '#f5b83d', accent: '#48c6d1' };
-  }
-
-  function drawMandala() {
-    if (!lastSim) return;
-    const W = canvas.width, H = canvas.height, cx = W / 2, cy = H / 2, R = W * 0.45;
-    const pal = getThemeColors();
-
-    ctx.fillStyle = pal.bg;
-    ctx.fillRect(0, 0, W, H);
-
-    // Outer 64-gate Rave Mandala astrolabe ring
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.strokeStyle = pal.sub;
-    ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.stroke();
-    ctx.beginPath(); ctx.arc(0, 0, R * 0.88, 0, Math.PI * 2); ctx.stroke();
-
-    const activeSet = new Set(lastSim.steps.map(s => s.hex.num));
-    for (let i = 0; i < 64; i++) {
-      const gate = RAVE_ORDER[i];
-      const a = (i / 64) * Math.PI * 2 - Math.PI / 2;
-      const isActive = activeSet.has(gate);
-      ctx.strokeStyle = isActive ? pal.gold : pal.sub;
-      ctx.lineWidth = isActive ? 2.6 : 0.9;
-      ctx.beginPath();
-      ctx.moveTo(Math.cos(a) * R * 0.88, Math.sin(a) * R * 0.88);
-      ctx.lineTo(Math.cos(a) * R, Math.sin(a) * R);
-      ctx.stroke();
-      if (isActive || i % 4 === 0) {
-        ctx.fillStyle = isActive ? pal.gold : pal.sub;
-        ctx.font = isActive ? 'bold 12px monospace' : '10px monospace';
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(String(gate), Math.cos(a) * R * 1.055, Math.sin(a) * R * 1.055);
-      }
-    }
-
-    // Inner Kaleidoscope Mirror Folds
-    const sector = (Math.PI * 2) / folds;
-    const steps = lastSim.steps;
-    const nSteps = Math.max(1, steps.length);
-
-    for (let f = 0; f < folds; f++) {
-      ctx.save();
-      ctx.rotate(angle + f * sector);
-      if (f % 2 === 1) ctx.scale(1, -1);
-
-      steps.forEach((st, idx) => {
-        const t = (idx + 1) / (nSteps + 0.5);
-        const rad = R * (0.16 + 0.66 * t);
-        const yang = [0,1,2,3,4,5].reduce((acc, b) => acc + ((st.bits >> b) & 1), 0);
-        const isLast = idx === steps.length - 1;
-
-        // Polar bezier copperplate petal driven by 6-bit pattern
-        ctx.strokeStyle = isLast ? pal.gold : (st.aa[2] === '疏水' ? pal.accent : pal.ink);
-        ctx.lineWidth = isLast ? 2.0 : 1.15;
-        ctx.globalAlpha = isLast ? 0.95 : 0.58;
-
-        const ctrlR = rad * (0.68 + 0.08 * yang);
-        const span = sector * (0.45 + 0.09 * ((st.bits & 7) / 7));
-        ctx.beginPath();
-        ctx.moveTo(rad * 0.32, 0);
-        ctx.bezierCurveTo(
-          Math.cos(span * 0.4) * ctrlR, Math.sin(span * 0.4) * ctrlR,
-          Math.cos(span) * rad, Math.sin(span) * rad,
-          Math.cos(sector * 0.5) * rad, Math.sin(sector * 0.5) * rad
-        );
-        ctx.stroke();
-
-        // 6-bit dashed/solid concentric engraving arc
-        for (let b = 0; b < 6; b++) {
-          const bit = (st.bits >> b) & 1;
-          const rBit = rad * (0.85 + b * 0.032);
-          ctx.beginPath();
-          if (bit) {
-            ctx.arc(0, 0, rBit, 0, sector * 0.48);
-          } else {
-            ctx.arc(0, 0, rBit, 0, sector * 0.19);
-            ctx.moveTo(Math.cos(sector * 0.29) * rBit, Math.sin(sector * 0.29) * rBit);
-            ctx.arc(0, 0, rBit, sector * 0.29, sector * 0.48);
-          }
-          ctx.lineWidth = isLast ? 1.1 : 0.55;
-          ctx.stroke();
+    const recordSnap = (tick) => {
+      doc.nodes.forEach(n => {
+        if (!active.has(n.id)) return;
+        const bits = curBits[n.id] & 63;
+        const codon = decodeBits(bits, mode);
+        const hex = HEX_BY_BITS[bits];
+        seenGates.add(hex.num);
+        if (tick === 0 || n.kind !== 'Input') {
+          timelineSteps.push({ op:`${n.id}(T${tick})`, bits, codon, hex, aa:AA[codon], mut:KIND_SHORT[n.kind] });
         }
       });
-      ctx.restore();
+    };
+    recordSnap(0);
+
+    for (let tick = 1; tick <= maxTicks; tick++) {
+      const nextBits = { ...curBits };
+      const nextActive = new Set(active);
+      let changed = false;
+
+      doc.nodes.forEach(n => {
+        if (n.kind === 'Input') return;
+        let hasA = false, hasB = false, valA = 0, valB = 0;
+        doc.wires.forEach(w => {
+          if (w.to !== n.id || !active.has(w.from)) return;
+          if (w.slot === 0 && !hasA) { valA = curBits[w.from]; hasA = true; }
+          if (w.slot === 1 && !hasB) { valB = curBits[w.from]; hasB = true; }
+        });
+        const ready = BINARY_KINDS.has(n.kind) ? (hasA && hasB) : hasA;
+        if (!ready) return;
+        const out = evalGateKind(n.kind, valA, valB, n.lineParam || 6);
+        if (!active.has(n.id) || nextBits[n.id] !== out) changed = true;
+        nextBits[n.id] = out;
+        nextActive.add(n.id);
+      });
+
+      Object.assign(curBits, nextBits);
+      nextActive.forEach(id => active.add(id));
+      if (!changed) { converged = true; break; }
+      recordSnap(tick);
     }
 
-    // Channel Ignition Chords across Rave Wheel
-    ctx.globalAlpha = 0.9;
-    lastSim.channels.forEach(([g1, g2]) => {
-      const a1 = (WHEEL_IDX[g1] / 64) * Math.PI * 2 - Math.PI / 2;
-      const a2 = (WHEEL_IDX[g2] / 64) * Math.PI * 2 - Math.PI / 2;
-      ctx.strokeStyle = pal.gold;
-      ctx.lineWidth = 2.4;
-      ctx.beginPath();
-      ctx.moveTo(Math.cos(a1) * R * 0.88, Math.sin(a1) * R * 0.88);
-      ctx.quadraticCurveTo(0, 0, Math.cos(a2) * R * 0.88, Math.sin(a2) * R * 0.88);
-      ctx.stroke();
+    // Build final node state map & Mandala steps (prefer out node last)
+    neNodeStates = {};
+    const finalActiveGates = new Set();
+    doc.nodes.forEach(n => {
+      if (!active.has(n.id)) return;
+      const bits = curBits[n.id] & 63;
+      const codon = decodeBits(bits, mode);
+      const hex = HEX_BY_BITS[bits];
+      neNodeStates[n.id] = { bits, codon, hex, aa:AA[codon] };
+      finalActiveGates.add(hex.num);
     });
 
-    // Center Glyph Medallion
-    const final = steps[steps.length - 1];
-    ctx.globalAlpha = 1;
-    ctx.fillStyle = pal.bg;
-    ctx.beginPath(); ctx.arc(0, 0, R * 0.14, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = pal.gold; ctx.lineWidth = 1.6; ctx.stroke();
-    ctx.fillStyle = pal.gold;
-    ctx.font = '36px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(final.hex.glyph, 0, -4);
-    ctx.font = 'bold 12px monospace';
-    ctx.fillText(final.codon, 0, 22);
-
-    ctx.restore();
+    const orderedSteps = [];
+    doc.nodes.filter(n => n.kind !== 'Output' && neNodeStates[n.id]).forEach(n => {
+      const s = neNodeStates[n.id];
+      orderedSteps.push({ op:n.id, bits:s.bits, codon:s.codon, hex:s.hex, aa:s.aa, mut:KIND_SHORT[n.kind] });
+    });
+    doc.nodes.filter(n => n.kind === 'Output' && neNodeStates[n.id]).forEach(n => {
+      const s = neNodeStates[n.id];
+      orderedSteps.push({ op:n.id, bits:s.bits, codon:s.codon, hex:s.hex, aa:s.aa, mut:'輸出結果' });
+    });
+    const steps = orderedSteps.length ? orderedSteps : timelineSteps.slice(-8);
+    const channels = CHANNELS.filter(([g1, g2]) => finalActiveGates.has(g1) && finalActiveGates.has(g2));
+    const centers = [...new Set(channels.flatMap(([g1, g2]) => [GATE_CENTER[g1], GATE_CENTER[g2]]))];
+    return { steps, channels, centers, converged };
   }
 
-  function animate() {
-    if (!paused) angle += (rotSpeed * 0.00045);
-    drawMandala();
-    requestAnimationFrame(animate);
+  function exportCleanCircuitJson(doc) {
+    const out = {
+      schemaVersion: '1.0',
+      id: doc.id || 'custom-circuit',
+      title: document.getElementById('neTitle').value || doc.title || 'Custom Sigil Circuit',
+      description: '',
+      codec: codecMode,
+      maxTicks: doc.maxTicks || 12,
+      foldSymmetry: folds,
+      nodes: doc.nodes.map(n => {
+        const o = { id:n.id, kind:n.kind, bits:n.bits & 63, lineParam:n.lineParam || 6, startActive:!!(n.startActive || n.kind === 'Input'), x:Math.round(n.x), y:Math.round(n.y) };
+        if (n.kind === 'Input' && n.codon) o.codon = n.codon.toUpperCase();
+        return o;
+      }),
+      wires: doc.wires.map(w => ({ from:w.from, to:w.to, slot:w.slot || 0 }))
+    };
+    const tHex = Number(document.getElementById('neTargetHex').value);
+    const tChan = document.getElementById('neTargetChan').value.trim();
+    if ((tHex >= 1 && tHex <= 64) || tChan) {
+      out.victory = { targetOutputNode: 'out' };
+      if (tHex >= 1 && tHex <= 64) out.victory.targetHexagram = tHex;
+      if (tChan) out.victory.requiredChannel = tChan;
+    }
+    return JSON.stringify(out, null, 2);
   }
 
-  // Build 64-row reference table
-  function renderTable(filter = '') {
-    const q = filter.trim().toLowerCase();
-    const tbody = document.getElementById('codonTableBody');
-    tbody.innerHTML = '';
-    for (let num = 1; num <= 64; num++) {
-      const h = HEX_BY_NUM[num];
-      const codon = decodeBitsBiochem(h.bits);
-      const aa = AA[codon];
-      const cuoHex = HEX_BY_BITS[(~h.bits) & 63];
-      const cuoCodon = decodeBitsBiochem(cuoHex.bits);
-      const center = GATE_CENTER[num];
-      const bin = [0,1,2,3,4,5].map(b => (h.bits >> b) & 1).join('');
-      const hay = `${num} ${h.name} ${codon} ${aa[0]} ${aa[2]} ${center}`.toLowerCase();
-      if (q && !hay.includes(q)) continue;
-      const tr = document.createElement('tr');
-      tr.className = 'hover:bg-[var(--background)] cursor-pointer';
-      tr.onclick = () => {
-        document.getElementById('inputCodonA').value = codon;
-        switchTab('loom');
-        refresh();
-        playNote(h.bits);
+  function renderNodeGraph() {
+    const sim = simulateNodeDoc(neDoc);
+    if (activeTab === 'nodeEditor') {
+      applySimToMandalaReadout(sim, sim.converged ? '✓ 電路收斂' : '∞ 振盪織紋');
+    }
+
+    // Evaluate victory badge
+    const tHex = Number(document.getElementById('neTargetHex').value);
+    const tChan = document.getElementById('neTargetChan').value.trim();
+    const outSt = neNodeStates['out'];
+    const hexOk = !(tHex >= 1 && tHex <= 64) || (outSt && outSt.hex.num === tHex);
+    const chanOk = !tChan || sim.channels.some(c => c.join('-') === tChan);
+    const vBadge = document.getElementById('neVictoryBadge');
+    if ((tHex >= 1 && tHex <= 64) || tChan) {
+      vBadge.textContent = (hexOk && chanOk) ? '✓ 條件達成 (PASS)' : '… 等待達成目標';
+    } else {
+      vBadge.textContent = sim.converged ? '自由模式（已收斂）' : '自由模式（回饋振盪中）';
+    }
+
+    document.getElementById('neStatusBadge').textContent = `${neDoc.nodes.length} 節點 · ${neDoc.wires.length} 連線`;
+    const wireHint = document.getElementById('neWireHint');
+    if (neConnectingFrom) {
+      wireHint.classList.remove('hidden');
+      wireHint.textContent = `接線中：從 [${neConnectingFrom}] 點擊目標節點的輸入點 A 或 B（點空白處取消）`;
+    } else {
+      wireHint.classList.add('hidden');
+    }
+
+    // Update Inspector
+    const sel = neDoc.nodes.find(n => n.id === neSelectedId) || neDoc.nodes[0];
+    if (sel) {
+      neSelectedId = sel.id;
+      document.getElementById('neNodeId').value = sel.id;
+      document.getElementById('neNodeKind').value = sel.kind;
+      document.getElementById('neNodeCodon').value = sel.codon || '';
+      document.getElementById('neNodeCodon').disabled = sel.kind !== 'Input';
+      document.getElementById('neNodeLine').value = sel.lineParam || 6;
+      document.getElementById('neNodeLine').disabled = sel.kind !== 'FlipLine';
+      document.getElementById('neNodeStartActive').checked = !!(sel.startActive || sel.kind === 'Input');
+    }
+
+    // Sync JSON preview drawer if visible
+    if (!document.getElementById('neJsonDrawer').classList.contains('hidden')) {
+      document.getElementById('neJsonText').value = exportCleanCircuitJson(neDoc);
+    }
+
+    // Draw SVG
+    const svg = document.getElementById('nodeGraphSvg');
+    const pal = getThemeColors();
+    const ns = 'http://www.w3.org/2000/svg';
+    svg.innerHTML = '';
+
+    // Subtle dot grid
+    const defs = document.createElementNS(ns, 'defs');
+    const pat = document.createElementNS(ns, 'pattern');
+    pat.setAttribute('id', 'dotGrid'); pat.setAttribute('width', '20'); pat.setAttribute('height', '20');
+    pat.setAttribute('patternUnits', 'userSpaceOnUse');
+    const dot = document.createElementNS(ns, 'circle');
+    dot.setAttribute('cx', '2'); dot.setAttribute('cy', '2'); dot.setAttribute('r', '0.9');
+    dot.setAttribute('fill', pal.sub);
+    pat.appendChild(dot); defs.appendChild(pat); svg.appendChild(defs);
+
+    const bgRect = document.createElementNS(ns, 'rect');
+    bgRect.setAttribute('width', '600'); bgRect.setAttribute('height', '330');
+    bgRect.setAttribute('fill', 'url(#dotGrid)');
+    bgRect.addEventListener('pointerdown', () => { neConnectingFrom = null; renderNodeGraph(); });
+    svg.appendChild(bgRect);
+
+    const nodeById = {};
+    neDoc.nodes.forEach(n => nodeById[n.id] = n);
+
+    // Wires
+    neDoc.wires.forEach((w, idx) => {
+      const a = nodeById[w.from], b = nodeById[w.to];
+      if (!a || !b) return;
+      const x1 = a.x + NODE_W, y1 = a.y + NODE_H / 2;
+      const isBin = BINARY_KINDS.has(b.kind);
+      const x2 = b.x, y2 = b.y + (isBin ? (w.slot === 1 ? NODE_H * 0.72 : NODE_H * 0.28) : NODE_H / 2);
+      const dx = Math.max(40, Math.abs(x2 - x1) * 0.48);
+      const path = document.createElementNS(ns, 'path');
+      path.setAttribute('d', `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`);
+      path.setAttribute('fill', 'none');
+      path.setAttribute('stroke', neNodeStates[w.from] ? pal.gold : pal.sub);
+      path.setAttribute('stroke-width', '2.2');
+      path.style.cursor = 'pointer';
+      const title = document.createElementNS(ns, 'title');
+      title.textContent = `${w.from} → ${w.to} (slot ${w.slot}) — 點擊刪除連線`;
+      path.appendChild(title);
+      path.addEventListener('click', (e) => {
+        e.stopPropagation();
+        neDoc.wires.splice(idx, 1);
+        renderNodeGraph();
+      });
+      svg.appendChild(path);
+    });
+
+    // Nodes
+    neDoc.nodes.forEach(n => {
+      const g = document.createElementNS(ns, 'g');
+      g.setAttribute('transform', `translate(${n.x}, ${n.y})`);
+      g.style.cursor = 'grab';
+
+      const isSel = n.id === neSelectedId;
+      const st = neNodeStates[n.id];
+
+      const rect = document.createElementNS(ns, 'rect');
+      rect.setAttribute('width', NODE_W); rect.setAttribute('height', NODE_H); rect.setAttribute('rx', '7');
+      rect.setAttribute('fill', pal.bg);
+      rect.setAttribute('stroke', isSel ? pal.gold : (st ? pal.accent : pal.sub));
+      rect.setAttribute('stroke-width', isSel ? '2.2' : '1.3');
+      g.appendChild(rect);
+
+      const t1 = document.createElementNS(ns, 'text');
+      t1.setAttribute('x', '10'); t1.setAttribute('y', '18');
+      t1.setAttribute('fill', pal.gold); t1.setAttribute('font-size', '10.5');
+      t1.setAttribute('font-family', 'monospace'); t1.setAttribute('font-weight', 'bold');
+      t1.textContent = `${n.id} · ${KIND_SHORT[n.kind] || n.kind}${n.kind === 'FlipLine' ? ' F' + (n.lineParam || 6) : ''}`;
+      g.appendChild(t1);
+
+      const t2 = document.createElementNS(ns, 'text');
+      t2.setAttribute('x', '10'); t2.setAttribute('y', '39');
+      t2.setAttribute('fill', pal.ink); t2.setAttribute('font-size', '11');
+      t2.setAttribute('font-family', 'monospace');
+      t2.textContent = st ? `#${st.hex.num} ${st.hex.glyph} ${st.codon} ${st.aa[0]}` : '(等待輸入)';
+      g.appendChild(t2);
+
+      // Drag behavior on node body
+      rect.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        neSelectedId = n.id;
+        const pt = svgPoint(svg, e);
+        neDrag = { node: n, ox: pt.x - n.x, oy: pt.y - n.y };
+        renderNodeGraph();
+      });
+
+      // Input ports (if not Input)
+      if (n.kind !== 'Input') {
+        const slots = BINARY_KINDS.has(n.kind) ? [0, 1] : [0];
+        slots.forEach(slot => {
+          const py = slots.length === 2 ? (slot === 0 ? NODE_H * 0.28 : NODE_H * 0.72) : NODE_H / 2;
+          const c = document.createElementNS(ns, 'circle');
+          c.setAttribute('cx', '0'); c.setAttribute('cy', String(py)); c.setAttribute('r', neConnectingFrom ? '7' : '5.5');
+          c.setAttribute('fill', neConnectingFrom ? pal.gold : pal.accent);
+          c.setAttribute('stroke', pal.bg); c.setAttribute('stroke-width', '1.5');
+          c.style.cursor = 'crosshair';
+          c.addEventListener('pointerdown', (e) => {
+            e.stopPropagation();
+            if (neConnectingFrom && neConnectingFrom !== n.id) {
+              // Replace any existing wire into the same (to, slot)
+              neDoc.wires = neDoc.wires.filter(w => !(w.to === n.id && w.slot === slot));
+              neDoc.wires.push({ from: neConnectingFrom, to: n.id, slot });
+              neConnectingFrom = null;
+              renderNodeGraph();
+              if (neNodeStates[n.id]) playNote(neNodeStates[n.id].bits);
+            }
+          });
+          g.appendChild(c);
+
+          if (slots.length === 2) {
+            const lbl = document.createElementNS(ns, 'text');
+            lbl.setAttribute('x', '-11'); lbl.setAttribute('y', String(py + 3));
+            lbl.setAttribute('fill', pal.sub); lbl.setAttribute('font-size', '9'); lbl.setAttribute('font-family', 'monospace');
+            lbl.textContent = slot === 0 ? 'A' : 'B';
+            g.appendChild(lbl);
+          }
+        });
+      }
+
+      // Output port (if not Output)
+      if (n.kind !== 'Output') {
+        const outC = document.createElementNS(ns, 'circle');
+        outC.setAttribute('cx', String(NODE_W)); outC.setAttribute('cy', String(NODE_H / 2));
+        outC.setAttribute('r', neConnectingFrom === n.id ? '7.5' : '6');
+        outC.setAttribute('fill', neConnectingFrom === n.id ? pal.gold : pal.ink);
+        outC.setAttribute('stroke', pal.bg); outC.setAttribute('stroke-width', '1.5');
+        outC.style.cursor = 'crosshair';
+        outC.addEventListener('pointerdown', (e) => {
+          e.stopPropagation();
+          neConnectingFrom = (neConnectingFrom === n.id) ? null : n.id;
+          renderNodeGraph();
+        });
+        g.appendChild(outC);
+      }
+
+      svg.appendChild(g);
+    });
+  }
+
+  function svgPoint(svg, e) {
+    const pt = svg.createSVGPoint();
+    pt.x = e.clientX; pt.y = e.clientY;
+    return pt.matrixTransform(svg.getScreenCTM().inverse());
+  }
+
+  const neSvg = document.getElementById('nodeGraphSvg');
+  window.addEventListener('pointermove', (e) => {
+    if (!neDrag) return;
+    const pt = svgPoint(neSvg, e);
+    neDrag.node.x = Math.max(8, Math.min(600 - NODE_W - 8, pt.x - neDrag.ox));
+    neDrag.node.y = Math.max(8, Math.min(330 - NODE_H - 8, pt.y - neDrag.oy));
+    renderNodeGraph();
+  });
+  window.addEventListener('pointerup', () => { neDrag = null; });
+
+  // Node Editor toolbar events
+  document.querySelectorAll('.ne-add').forEach(btn => {
+    btn.onclick = () => {
+      const kind = btn.dataset.addNode;
+      let idx = neDoc.nodes.length + 1;
+      let id = (kind === 'Input' ? 'in' : kind === 'Output' ? 'out' : 'g') + idx;
+      while (neDoc.nodes.some(n => n.id === id)) { idx++; id = 'n' + idx; }
+      const x = 40 + ((neDoc.nodes.length * 75) % 420);
+      const y = 36 + ((neDoc.nodes.length * 52) % 210);
+      neDoc.nodes.push({
+        id, kind,
+        codon: kind === 'Input' ? 'AUG' : null,
+        bits: kind === 'Input' ? encodeCodonBiochem('AUG') : 0,
+        lineParam: 6,
+        startActive: kind === 'Input',
+        x, y
+      });
+      neSelectedId = id;
+      renderNodeGraph();
+    };
+  });
+
+  document.getElementById('nePresetSelect').onchange = (e) => {
+    const v = e.target.value;
+    if (!v) return;
+    if (v === 'osc') {
+      neDoc = {
+        schemaVersion:'1.0', id:'feedback-oscillator', title:'回饋振盪曼陀羅織機', codec:'biochem', maxTicks:10, foldSymmetry:12,
+        nodes: [
+          { id:'seed', kind:'Input', codon:'AUG', bits:encodeCodonBiochem('AUG'), lineParam:6, startActive:true, x:28, y:60 },
+          { id:'xor', kind:'OppositionXor', codon:null, bits:0, lineParam:6, startActive:false, x:215, y:60 },
+          { id:'cuo', kind:'CuoNot', codon:null, bits:0, lineParam:6, startActive:true, x:215, y:205 },
+          { id:'out', kind:'Output', codon:null, bits:0, lineParam:6, startActive:false, x:430, y:125 }
+        ],
+        wires: [
+          { from:'seed', to:'xor', slot:0 },
+          { from:'cuo', to:'xor', slot:1 },
+          { from:'xor', to:'cuo', slot:0 },
+          { from:'xor', to:'out', slot:0 }
+        ],
+        victory: null
       };
-      tr.innerHTML = `
-        <td class="py-1.5 px-2">#${num}</td>
-        <td class="py-1.5 px-2 font-sans">${h.glyph} ${h.name}</td>
-        <td class="py-1.5 px-2">${bin}</td>
-        <td class="py-1.5 px-2 text-[var(--primary)] font-semibold">${codon}</td>
-        <td class="py-1.5 px-2">${aa[0]} (${aa[1]})</td>
-        <td class="py-1.5 px-2 font-sans text-[var(--muted-foreground)]">${aa[2]}</td>
-        <td class="py-1.5 px-2 font-sans text-[var(--muted-foreground)]">${center}</td>
-        <td class="py-1.5 px-2">${cuoCodon} → #${cuoHex.num} ${cuoHex.name}</td>`;
-      tbody.appendChild(tr);
+    } else {
+      const pIdx = Number(v.slice(1)) - 1;
+      neDoc = buildNodeDocFromPuzzle(PUZZLES[pIdx]);
+    }
+    document.getElementById('neTitle').value = neDoc.title;
+    document.getElementById('neTargetHex').value = neDoc.victory?.targetHexagram || '';
+    document.getElementById('neTargetChan').value = neDoc.victory?.requiredChannel || '';
+    neSelectedId = neDoc.nodes[0].id;
+    neConnectingFrom = null;
+    e.target.value = '';
+    renderNodeGraph();
+  };
+
+  function bindInspectorChange() {
+    const sel = neDoc.nodes.find(n => n.id === neSelectedId);
+    if (!sel) return;
+    const oldId = sel.id;
+    const newId = document.getElementById('neNodeId').value.trim() || oldId;
+    if (newId !== oldId && !neDoc.nodes.some(n => n.id === newId)) {
+      sel.id = newId;
+      neSelectedId = newId;
+      neDoc.wires.forEach(w => { if (w.from === oldId) w.from = newId; if (w.to === oldId) w.to = newId; });
+    }
+    sel.kind = document.getElementById('neNodeKind').value;
+    const cVal = document.getElementById('neNodeCodon').value.toUpperCase().replace(/T/g, 'U');
+    if (sel.kind === 'Input' && cVal.length === 3 && [...cVal].every(ch => ch in BASE_TO_BITS)) {
+      sel.codon = cVal;
+      sel.bits = encodeCodon(cVal, codecMode);
+    }
+    sel.lineParam = Math.max(1, Math.min(6, Number(document.getElementById('neNodeLine').value) || 6));
+    sel.startActive = document.getElementById('neNodeStartActive').checked;
+    renderNodeGraph();
+  }
+  ['neNodeId','neNodeKind','neNodeCodon','neNodeLine','neNodeStartActive','neTargetHex','neTargetChan','neTitle'].forEach(id => {
+    document.getElementById(id).addEventListener('change', bindInspectorChange);
+  });
+  document.getElementById('neDeleteNode').onclick = () => {
+    if (neDoc.nodes.length <= 1) return;
+    neDoc.nodes = neDoc.nodes.filter(n => n.id !== neSelectedId);
+    neDoc.wires = neDoc.wires.filter(w => w.from !== neSelectedId && w.to !== neSelectedId);
+    neSelectedId = neDoc.nodes[0].id;
+    neConnectingFrom = null;
+    renderNodeGraph();
+  };
+
+  function downloadText(filename, text) {
+    const blob = new Blob([text], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename; a.click();
+    URL.revokeObjectURL(url);
+  }
+  document.getElementById('neBtnDownloadJson').onclick = () => {
+    downloadText(`circuit-${neDoc.id || 'custom'}.json`, exportCleanCircuitJson(neDoc));
+  };
+  document.getElementById('neBtnCopyJson').onclick = async (e) => {
+    try {
+      await navigator.clipboard.writeText(exportCleanCircuitJson(neDoc));
+      e.target.textContent = '✓ 已複製';
+      setTimeout(() => e.target.textContent = '📋 複製 JSON', 1500);
+    } catch (_) {
+      document.getElementById('neJsonDrawer').classList.remove('hidden');
+      document.getElementById('neJsonText').value = exportCleanCircuitJson(neDoc);
+    }
+  };
+  document.getElementById('neBtnToggleJsonBox').onclick = () => {
+    const box = document.getElementById('neJsonDrawer');
+    box.classList.toggle('hidden');
+    if (!box.classList.contains('hidden')) {
+      document.getElementById('neJsonText').value = exportCleanCircuitJson(neDoc);
+    }
+  };
+  function loadCircuitJsonString(text) {
+    try {
+      const parsed = JSON.parse(text);
+      if (!Array.isArray(parsed.nodes) || !Array.isArray(parsed.wires)) throw new Error('缺少 nodes 或 wires 陣列');
+      neDoc = {
+        schemaVersion: parsed.schemaVersion || '1.0',
+        id: parsed.id || 'imported-circuit',
+        title: parsed.title || '匯入的符陣關卡',
+        codec: parsed.codec || 'biochem',
+        maxTicks: parsed.maxTicks || 12,
+        foldSymmetry: parsed.foldSymmetry || 12,
+        nodes: parsed.nodes.map((n, i) => ({
+          id: n.id || `n${i}`, kind: n.kind || 'Output', codon: n.codon || null,
+          bits: n.bits || 0, lineParam: n.lineParam || 6, startActive: !!n.startActive,
+          x: typeof n.x === 'number' ? n.x : 40 + (i % 4) * 130,
+          y: typeof n.y === 'number' ? n.y : 50 + Math.floor(i / 4) * 110
+        })),
+        wires: parsed.wires.map(w => ({ from:w.from, to:w.to, slot:w.slot || 0 })),
+        victory: parsed.victory || null
+      };
+      document.getElementById('neTitle').value = neDoc.title;
+      document.getElementById('neTargetHex').value = neDoc.victory?.targetHexagram || '';
+      document.getElementById('neTargetChan').value = neDoc.victory?.requiredChannel || '';
+      neSelectedId = neDoc.nodes[0]?.id || null;
+      renderNodeGraph();
+    } catch (err) {
+      alert('JSON 格式錯誤：' + err.message);
     }
   }
+  document.getElementById('neBtnApplyJson').onclick = () => loadCircuitJsonString(document.getElementById('neJsonText').value);
+  document.getElementById('neFileImport').onchange = (e) => {
+    const f = e.target.files?.[0]; if (!f) return;
+    const reader = new FileReader();
+    reader.onload = () => loadCircuitJsonString(String(reader.result || ''));
+    reader.readAsText(f);
+  };
 
-  // Puzzle buttons
+  // =========================================================================
+  // 5. TAB 3: DNA / FASTA Sequence Mandala Loom (Feature B)
+  // =========================================================================
+  let fastaTimeline = null;
+  let fastaCursor = 0;
+  let fastaPlaying = false;
+  let fastaTimer = null;
+
+  function compileFastaText() {
+    const raw = document.getElementById('fastaInput').value || '';
+    const lines = raw.replace(/\r\n/g, '\n').split('\n');
+    let header = 'Custom DNA Sequence';
+    let rna = '';
+    for (const line of lines) {
+      const t = line.trim();
+      if (!t || t.startsWith(';')) continue;
+      if (t.startsWith('>')) { if (!rna) header = t.slice(1).trim(); continue; }
+      for (const ch of t.toUpperCase()) {
+        if (ch === 'A' || ch === 'C' || ch === 'G') rna += ch;
+        else if (ch === 'T' || ch === 'U') rna += 'U';
+      }
+    }
+    const frame = Number(document.getElementById('fastaFrame').value) || 0;
+    const autoOrf = document.getElementById('fastaAutoOrf').checked;
+    const winSize = Number(document.getElementById('fastaWindow').value) || 4;
+    const cps = Number(document.getElementById('fastaSpeed').value) || 2.5;
+
+    let start = frame;
+    if (autoOrf) {
+      const aug = rna.indexOf('AUG', frame);
+      if (aug >= 0) start = aug;
+    }
+
+    const steps = [];
+    let gcBases = 0, totalBases = 0, synCount = 0, stopCount = 0;
+    const uniqueHex = new Set();
+    const ignitedMap = new Map();
+    const winQueue = [];
+    let prevCodon = null;
+
+    for (let i = start; i + 2 < rna.length; i += 3) {
+      const codon = rna.slice(i, i + 3);
+      const bits = encodeCodon(codon, codecMode);
+      const hex = HEX_BY_BITS[bits];
+      const aa = AA[codon];
+      uniqueHex.add(hex.num);
+      if (aa[0] === 'STOP') stopCount++;
+      for (const b of codon) { totalBases++; if (b === 'G' || b === 'C') gcBases++; }
+      const mut = prevCodon ? classifyMutation(prevCodon, codon) : '起始讀框';
+      if (prevCodon && mut.includes('同義')) synCount++;
+
+      winQueue.push(hex.num);
+      if (winQueue.length > winSize) winQueue.shift();
+      const wSet = new Set(winQueue);
+      const windowChannels = CHANNELS.filter(([g1, g2]) => wSet.has(g1) && wSet.has(g2));
+      windowChannels.forEach(ch => ignitedMap.set(ch.join('-'), ch));
+
+      const yang = [0,1,2,3,4,5].reduce((acc, b) => acc + ((bits >> b) & 1), 0);
+      const cumGc = totalBases ? gcBases / totalBases : 0;
+      const energy = Math.min(1, 0.35 + (yang / 6) * 0.45 + (windowChannels.length ? 0.2 : 0));
+      const allowed = [4,6,8,12,16];
+      const fBase = allowed[Math.min(4, Math.floor(cumGc * 5))];
+      const stepFolds = windowChannels.length ? Math.max(12, fBase) : fBase;
+      const gateAngleDeg = (302.0 + WHEEL_IDX[hex.num] * 5.625) % 360;
+
+      steps.push({
+        index: steps.length,
+        timeSec: steps.length / cps,
+        op: `#${steps.length + 1}`,
+        codon, bits, hex, aa, mut,
+        windowChannels,
+        foldSymmetry: stepFolds,
+        energy,
+        gateAngleDeg
+      });
+      prevCodon = codon;
+    }
+
+    fastaTimeline = {
+      header, rnaLen: rna.length, gcRatio: totalBases ? gcBases / totalBases : 0,
+      uniqueHexCount: uniqueHex.size, synCount, stopCount,
+      distinctChannels: [...ignitedMap.values()],
+      codonsPerSecond: cps, readingFrame: frame, slidingWindowSize: winSize,
+      steps
+    };
+
+    const scrub = document.getElementById('fastaScrubber');
+    scrub.max = Math.max(0, steps.length - 1);
+    if (fastaCursor >= steps.length) fastaCursor = 0;
+    scrub.value = fastaCursor;
+
+    document.getElementById('fastaMetaBadge').textContent = `${rna.length} nt → ${steps.length} codons`;
+    document.getElementById('fastaChannelsSummary').textContent =
+      fastaTimeline.distinctChannels.length
+        ? `通道：${fastaTimeline.distinctChannels.map(c => c.join('-')).join('、')}`
+        : '通道：0（可調大視窗）';
+
+    document.getElementById('fastaStatsGrid').innerHTML = `
+      <div class="p-1.5 rounded bg-[var(--card)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">GC%</div><div class="text-[var(--primary)] font-bold">${(fastaTimeline.gcRatio * 100).toFixed(1)}%</div></div>
+      <div class="p-1.5 rounded bg-[var(--card)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">走訪卦象</div><div class="font-bold">${fastaTimeline.uniqueHexCount}/64</div></div>
+      <div class="p-1.5 rounded bg-[var(--card)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">同義轉移</div><div class="font-bold">${fastaTimeline.synCount}</div></div>
+      <div class="p-1.5 rounded bg-[var(--card)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">終止碼</div><div class="font-bold">${fastaTimeline.stopCount}</div></div>`;
+
+    renderFastaPeptideRibbon();
+    renderFastaAtCursor(false);
+  }
+
+  function renderFastaPeptideRibbon() {
+    const wrap = document.getElementById('fastaPeptideRibbon');
+    wrap.innerHTML = '';
+    if (!fastaTimeline) return;
+    fastaTimeline.steps.forEach((st, idx) => {
+      const chip = document.createElement('button');
+      const isCur = idx === fastaCursor;
+      const isStop = st.aa[0] === 'STOP';
+      const isStart = st.codon === 'AUG';
+      chip.className = isCur
+        ? 'px-1.5 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-bold'
+        : isStop
+          ? 'px-1.5 py-0.5 rounded border border-[var(--primary)] text-[var(--primary)]'
+          : isStart
+            ? 'px-1.5 py-0.5 rounded border border-[var(--border)] font-bold text-[var(--foreground)]'
+            : 'px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] hover:border-[var(--primary)]';
+      chip.title = `#${idx + 1} ${st.codon} → ${st.aa[0]} (${st.aa[2]}) · #${st.hex.num} ${st.hex.name}`;
+      chip.textContent = st.aa[1];
+      chip.onclick = () => {
+        fastaCursor = idx;
+        document.getElementById('fastaScrubber').value = idx;
+        renderFastaAtCursor(true);
+      };
+      wrap.appendChild(chip);
+    });
+  }
+
+  function renderFastaAtCursor(playSound) {
+    if (!fastaTimeline || !fastaTimeline.steps.length) return;
+    const st = fastaTimeline.steps[fastaCursor];
+    const startIdx = Math.max(0, fastaCursor - 7);
+    const windowSteps = fastaTimeline.steps.slice(startIdx, fastaCursor + 1);
+    const centers = [...new Set(st.windowChannels.flatMap(([g1, g2]) => [GATE_CENTER[g1], GATE_CENTER[g2]]))];
+
+    document.getElementById('fastaStepCaption').textContent =
+      `幀 ${fastaCursor + 1}/${fastaTimeline.steps.length} · ${st.codon} (${st.aa[0]}) · #${st.hex.num} ${st.hex.glyph} ${st.hex.name}`;
+
+    // Highlight active chip in peptide ribbon without full rebuild
+    const chips = document.getElementById('fastaPeptideRibbon').children;
+    for (let i = 0; i < chips.length; i++) {
+      if (i === fastaCursor) chips[i].classList.add('ring-1', 'ring-[var(--primary)]', 'bg-[var(--primary)]', 'text-[var(--primary-foreground)]');
+      else chips[i].classList.remove('ring-1', 'ring-[var(--primary)]', 'bg-[var(--primary)]', 'text-[var(--primary-foreground)]');
+    }
+
+    if (activeTab === 'fastaLoom') {
+      applySimToMandalaReadout({ steps: windowSteps, channels: st.windowChannels, centers }, `${st.mut} · t=${st.timeSec.toFixed(1)}s`);
+    }
+    if (playSound) playNote(st.bits);
+  }
+
+  function stopFastaPlayback() {
+    fastaPlaying = false;
+    if (fastaTimer) { clearInterval(fastaTimer); fastaTimer = null; }
+    document.getElementById('fastaBtnPlay').textContent = '▶ 播放基因織紋';
+  }
+  function startFastaPlayback() {
+    if (!fastaTimeline || !fastaTimeline.steps.length) compileFastaText();
+    stopFastaPlayback();
+    fastaPlaying = true;
+    document.getElementById('fastaBtnPlay').textContent = '⏸ 暫停播放';
+    const ms = Math.max(120, Math.round(1000 / (fastaTimeline.codonsPerSecond || 2.5)));
+    fastaTimer = setInterval(() => {
+      fastaCursor = (fastaCursor + 1) % fastaTimeline.steps.length;
+      document.getElementById('fastaScrubber').value = fastaCursor;
+      renderFastaAtCursor(true);
+    }, ms);
+  }
+
+  function initFastaPanel() {
+    const wrap = document.getElementById('fastaPresetButtons');
+    AQUATIC_PRESETS.forEach((p, idx) => {
+      const b = document.createElement('button');
+      b.className = 'px-2.5 py-1.5 text-left rounded border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]';
+      b.innerHTML = `<div class="font-medium truncate">${p.label}</div><div class="text-[10px] italic text-[var(--muted-foreground)] truncate">${p.species}</div>`;
+      b.onclick = () => {
+        stopFastaPlayback();
+        document.getElementById('fastaInput').value = p.fasta;
+        fastaCursor = 0;
+        compileFastaText();
+      };
+      wrap.appendChild(b);
+      if (idx === 0) document.getElementById('fastaInput').value = p.fasta;
+    });
+
+    document.getElementById('fastaInput').oninput = () => { stopFastaPlayback(); fastaCursor = 0; compileFastaText(); };
+    document.getElementById('fastaFrame').onchange = () => { stopFastaPlayback(); fastaCursor = 0; compileFastaText(); };
+    document.getElementById('fastaWindow').onchange = () => compileFastaText();
+    document.getElementById('fastaAutoOrf').onchange = () => { stopFastaPlayback(); fastaCursor = 0; compileFastaText(); };
+    document.getElementById('fastaSpeed').oninput = (e) => {
+      document.getElementById('fastaSpeedLabel').textContent = e.target.value;
+      const wasPlaying = fastaPlaying;
+      compileFastaText();
+      if (wasPlaying) startFastaPlayback();
+    };
+    document.getElementById('fastaScrubber').oninput = (e) => {
+      fastaCursor = Number(e.target.value);
+      renderFastaAtCursor(false);
+    };
+    document.getElementById('fastaBtnPlay').onclick = () => fastaPlaying ? stopFastaPlayback() : startFastaPlayback();
+    document.getElementById('fastaBtnReset').onclick = () => {
+      stopFastaPlayback(); fastaCursor = 0;
+      document.getElementById('fastaScrubber').value = 0;
+      renderFastaAtCursor(false);
+    };
+    document.getElementById('fastaBtnExportAnim').onclick = () => {
+      if (!fastaTimeline) compileFastaText();
+      const payload = {
+        schemaVersion: '1.0',
+        kind: 'FastaMandalaAnimationTrack',
+        header: fastaTimeline.header,
+        codec: codecMode,
+        readingFrame: fastaTimeline.readingFrame,
+        slidingWindowSize: fastaTimeline.slidingWindowSize,
+        codonsPerSecond: fastaTimeline.codonsPerSecond,
+        totalDurationSec: Number((fastaTimeline.steps.length / fastaTimeline.codonsPerSecond).toFixed(3)),
+        totalGcRatio: Number(fastaTimeline.gcRatio.toFixed(4)),
+        peptide: fastaTimeline.steps.map(s => s.aa[1]).join(''),
+        uniqueHexagrams: fastaTimeline.uniqueHexCount,
+        synonymousTransitions: fastaTimeline.synCount,
+        stopCodons: fastaTimeline.stopCount,
+        channelsIgnited: fastaTimeline.distinctChannels.map(c => c.join('-')),
+        keyframes: fastaTimeline.steps.map(s => ({
+          index: s.index,
+          timeSec: Number(s.timeSec.toFixed(4)),
+          codon: s.codon,
+          bits: s.bits,
+          hexagram: s.hex.num,
+          hexagramName: s.hex.name,
+          aminoAcid: s.aa[0],
+          polarity: s.aa[2],
+          transition: s.mut,
+          windowChannels: s.windowChannels.map(c => c.join('-')),
+          shader: {
+            _Folds: s.foldSymmetry,
+            _Energy: Number(s.energy.toFixed(4)),
+            _AngleOffset: Number((s.gateAngleDeg * Math.PI / 180).toFixed(5)),
+            _ActiveBits: s.bits,
+            _ChannelCount: s.windowChannels.length
+          }
+        }))
+      };
+      downloadText(`fasta-mandala-${fastaTimeline.header.replace(/[^a-zA-Z0-9_-]+/g, '_').slice(0, 32)}.json`, JSON.stringify(payload, null, 2));
+    };
+  }
+
+  // =========================================================================
+  // 6. TAB 4 & TAB 5: Puzzles + 64 Reference Table + Global Bindings
+  // =========================================================================
   let activePuzzle = PUZZLES[7];
   function initPuzzles() {
     const wrap = document.getElementById('puzzleButtons');
@@ -698,13 +1684,57 @@
       document.getElementById('inputCodonA').value = activePuzzle.a;
       document.getElementById('inputCodonB').value = activePuzzle.b;
       chain = [...activePuzzle.ops];
-      refresh();
+      refreshLoom();
       playNote(lastSim.steps[lastSim.steps.length - 1].bits);
+    };
+    document.getElementById('btnOpenPuzzleInEditor').onclick = () => {
+      neDoc = buildNodeDocFromPuzzle(activePuzzle);
+      document.getElementById('neTitle').value = neDoc.title;
+      document.getElementById('neTargetHex').value = neDoc.victory?.targetHexagram || '';
+      document.getElementById('neTargetChan').value = neDoc.victory?.requiredChannel || '';
+      neSelectedId = neDoc.nodes[0].id;
+      switchTab('nodeEditor');
     };
   }
 
-  // Tabs
+  function renderTable(filter = '') {
+    const q = filter.trim().toLowerCase();
+    const tbody = document.getElementById('codonTableBody');
+    tbody.innerHTML = '';
+    for (let num = 1; num <= 64; num++) {
+      const h = HEX_BY_NUM[num];
+      const codon = decodeBitsBiochem(h.bits);
+      const aa = AA[codon];
+      const cuoHex = HEX_BY_BITS[(~h.bits) & 63];
+      const cuoCodon = decodeBitsBiochem(cuoHex.bits);
+      const center = GATE_CENTER[num];
+      const bin = [0,1,2,3,4,5].map(b => (h.bits >> b) & 1).join('');
+      const hay = `${num} ${h.name} ${codon} ${aa[0]} ${aa[2]} ${center}`.toLowerCase();
+      if (q && !hay.includes(q)) continue;
+      const tr = document.createElement('tr');
+      tr.className = 'hover:bg-[var(--background)] cursor-pointer';
+      tr.onclick = () => {
+        document.getElementById('inputCodonA').value = codon;
+        switchTab('loom');
+        refreshLoom();
+        playNote(h.bits);
+      };
+      tr.innerHTML = `
+        <td class="py-1.5 px-2">#${num}</td>
+        <td class="py-1.5 px-2 font-sans">${h.glyph} ${h.name}</td>
+        <td class="py-1.5 px-2">${bin}</td>
+        <td class="py-1.5 px-2 text-[var(--primary)] font-semibold">${codon}</td>
+        <td class="py-1.5 px-2">${aa[0]} (${aa[1]})</td>
+        <td class="py-1.5 px-2 font-sans text-[var(--muted-foreground)]">${aa[2]}</td>
+        <td class="py-1.5 px-2 font-sans text-[var(--muted-foreground)]">${center}</td>
+        <td class="py-1.5 px-2">${cuoCodon} → #${cuoHex.num} ${cuoHex.name}</td>`;
+      tbody.appendChild(tr);
+    }
+  }
+
   function switchTab(name) {
+    activeTab = name;
+    if (name !== 'fastaLoom') stopFastaPlayback();
     document.querySelectorAll('.tab-btn').forEach(btn => {
       const active = btn.dataset.tab === name;
       btn.className = active
@@ -713,34 +1743,39 @@
     });
     document.getElementById('mainWorkspace').classList.toggle('hidden', name === 'table');
     document.getElementById('loomPanel').classList.toggle('hidden', name !== 'loom');
+    document.getElementById('nodeEditorPanel').classList.toggle('hidden', name !== 'nodeEditor');
+    document.getElementById('fastaPanel').classList.toggle('hidden', name !== 'fastaLoom');
     document.getElementById('puzzlePanel').classList.toggle('hidden', name !== 'puzzle');
     document.getElementById('tablePanel').classList.toggle('hidden', name !== 'table');
+
+    if (name === 'loom') refreshLoom();
+    else if (name === 'nodeEditor') renderNodeGraph();
+    else if (name === 'fastaLoom') { if (!fastaTimeline) compileFastaText(); else renderFastaAtCursor(false); }
   }
   document.querySelectorAll('.tab-btn').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
 
-  // Event bindings
   document.querySelectorAll('.op-btn').forEach(b => {
     b.onclick = () => {
       if (chain.length < 10) chain.push(b.dataset.op);
-      refresh();
+      refreshLoom();
       playNote(lastSim.steps[lastSim.steps.length - 1].bits);
     };
   });
-  document.getElementById('btnClearChain').onclick = () => { chain = []; refresh(); };
-  document.getElementById('inputCodonA').oninput = refresh;
-  document.getElementById('inputCodonB').oninput = refresh;
-  document.getElementById('codecSelect').onchange = e => { codecMode = e.target.value; refresh(); };
+  document.getElementById('btnClearChain').onclick = () => { chain = []; refreshLoom(); };
+  document.getElementById('inputCodonA').oninput = refreshLoom;
+  document.getElementById('inputCodonB').oninput = refreshLoom;
+  document.getElementById('codecSelect').onchange = e => { codecMode = e.target.value; refreshLoom(); if (fastaTimeline) compileFastaText(); };
   document.getElementById('foldSelect').onchange = e => { folds = Number(e.target.value); };
   document.getElementById('speedRange').oninput = e => { rotSpeed = Number(e.target.value); };
   document.getElementById('btnRandA').onclick = () => {
     const c = decodeBitsBiochem(Math.floor(Math.random() * 64));
     document.getElementById('inputCodonA').value = c;
-    refresh(); playNote(encodeCodon(c, codecMode));
+    refreshLoom(); playNote(encodeCodon(c, codecMode));
   };
   document.getElementById('btnCompB').onclick = () => {
     const a = encodeCodonBiochem(document.getElementById('inputCodonA').value);
     document.getElementById('inputCodonB').value = decodeBitsBiochem((~a) & 63);
-    refresh();
+    refreshLoom();
   };
   document.getElementById('btnPause').onclick = e => {
     paused = !paused;
@@ -758,11 +1793,12 @@
     link.click();
   };
   document.getElementById('tableFilter').oninput = e => renderTable(e.target.value);
-  window.addEventListener('themechange', drawMandala);
+  window.addEventListener('themechange', () => { drawMandala(); if (activeTab === 'nodeEditor') renderNodeGraph(); });
 
   initPuzzles();
+  initFastaPanel();
   renderTable();
-  refresh();
+  refreshLoom();
   requestAnimationFrame(animate);
 })();
 </script>

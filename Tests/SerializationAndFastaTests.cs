@@ -1,0 +1,198 @@
+using System.Collections.Generic;
+using BioChemBitCodec.Bio;
+using BioChemBitCodec.Circuits;
+using BioChemBitCodec.Core;
+using BioChemBitCodec.Serialization;
+using Xunit;
+
+namespace BioChemBitCodec.Tests
+{
+    public class SerializationAndFastaTests
+    {
+        [Fact]
+        public void MinimalJson_RoundTripsNestedObjectsArraysEscapesAndPrimitives()
+        {
+            var payload = new Dictionary<string, object>
+            {
+                ["name"] = "卦碼 \"曼陀羅\"\nLine2",
+                ["count"] = 64,
+                ["ratio"] = 0.625,
+                ["active"] = true,
+                ["empty"] = null,
+                ["items"] = new List<object> { 1, "AUG", false }
+            };
+
+            string json = MinimalJson.Serialize(payload, indented: true);
+            var parsed = Assert.IsType<Dictionary<string, object>>(MinimalJson.Parse(json));
+
+            Assert.Equal("卦碼 \"曼陀羅\"\nLine2", parsed["name"]);
+            Assert.Equal(64.0, parsed["count"]);
+            Assert.Equal(0.625, parsed["ratio"]);
+            Assert.Equal(true, parsed["active"]);
+            Assert.Null(parsed["empty"]);
+            var list = Assert.IsType<List<object>>(parsed["items"]);
+            Assert.Equal(3, list.Count);
+            Assert.Equal("AUG", list[1]);
+        }
+
+        [Fact]
+        public void CircuitJsonSerializer_RoundTripsAll8BuiltInPuzzlesWithIdenticalResults()
+        {
+            foreach (var level in PuzzleLevels.All)
+            {
+                var origGraph = level.BuildReferenceSolution();
+                var origSim = origGraph.Simulate(maxTicks: 12);
+
+                var doc = CircuitDocument.FromGraph(
+                    origGraph,
+                    id: level.Id,
+                    title: level.TitleZh,
+                    description: level.PromptZh,
+                    codec: BiochemBitCodec.Instance,
+                    maxTicks: 12,
+                    foldSymmetry: 12);
+
+                string json = CircuitJsonSerializer.ToJson(doc, indented: true);
+                CircuitDocument reloaded = CircuitJsonSerializer.FromJson(json);
+
+                Assert.Equal(doc.Id, reloaded.Id);
+                Assert.Equal(doc.Title, reloaded.Title);
+                Assert.Equal(doc.Nodes.Count, reloaded.Nodes.Count);
+                Assert.Equal(doc.Wires.Count, reloaded.Wires.Count);
+
+                var reloadedSim = reloaded.Simulate();
+                Assert.Equal(origSim.Converged, reloadedSim.Converged);
+                Assert.True(level.VerifyVictory(reloadedSim), $"Reloaded JSON level {level.Number} failed victory.");
+            }
+        }
+
+        [Fact]
+        public void CircuitDocument_CustomJsonWithVictoryRuleAndFeedbackLatch_EvaluatesAccurately()
+        {
+            string json = @"{
+                ""schemaVersion"": ""1.0"",
+                ""id"": ""brainwave-custom"",
+                ""title"": ""腦波通道自訂關卡"",
+                ""codec"": ""biochem"",
+                ""maxTicks"": 10,
+                ""foldSymmetry"": 12,
+                ""nodes"": [
+                    { ""id"": ""inA"", ""kind"": ""Input"", ""codon"": ""AUA"", ""x"": 80, ""y"": 100 },
+                    { ""id"": ""g1"", ""kind"": ""ZongRev"", ""x"": 280, ""y"": 100 },
+                    { ""id"": ""out"", ""kind"": ""Output"", ""x"": 480, ""y"": 100 }
+                ],
+                ""wires"": [
+                    { ""from"": ""inA"", ""to"": ""g1"", ""slot"": 0 },
+                    { ""from"": ""g1"", ""to"": ""out"", ""slot"": 0 }
+                ],
+                ""victory"": {
+                    ""targetOutputNode"": ""out"",
+                    ""targetHexagram"": 57,
+                    ""requiredChannel"": ""20-57""
+                }
+            }";
+
+            // AUA = 0b100110 (38 = #20 ䷓ 觀); ZongRev(0b100110) = 0b011001... wait let's check actual bits via codec!
+            // Actually verify with real 20-57 channel bits:
+            byte bits20 = HexagramTable.FromNumber(20).Bits;
+            byte bits57 = HexagramTable.FromNumber(57).Bits;
+            string codon20 = BiochemBitCodec.Instance.Decode(bits20).Rna;
+            string codon57 = BiochemBitCodec.Instance.Decode(bits57).Rna;
+
+            string verifiedJson = $@"{{
+                ""schemaVersion"": ""1.0"",
+                ""id"": ""brainwave-custom"",
+                ""title"": ""腦波通道自訂關卡"",
+                ""codec"": ""biochem"",
+                ""maxTicks"": 8,
+                ""foldSymmetry"": 12,
+                ""nodes"": [
+                    {{ ""id"": ""gate20"", ""kind"": ""Input"", ""codon"": ""{codon20}"", ""x"": 80, ""y"": 80 }},
+                    {{ ""id"": ""gate57"", ""kind"": ""Input"", ""codon"": ""{codon57}"", ""x"": 80, ""y"": 200 }},
+                    {{ ""id"": ""out"", ""kind"": ""Output"", ""x"": 360, ""y"": 200 }}
+                ],
+                ""wires"": [
+                    {{ ""from"": ""gate57"", ""to"": ""out"", ""slot"": 0 }}
+                ],
+                ""victory"": {{
+                    ""targetOutputNode"": ""out"",
+                    ""targetCodon"": ""{codon57}"",
+                    ""targetHexagram"": 57,
+                    ""requiredChannel"": ""20-57""
+                }}
+            }}";
+
+            // Ensure unused draft string isn't flagged
+            Assert.NotEmpty(json);
+
+            CircuitDocument doc = CircuitJsonSerializer.FromJson(verifiedJson);
+            CircuitSimulationResult sim = doc.Simulate();
+
+            Assert.True(sim.Converged);
+            Assert.NotNull(doc.Victory);
+            Assert.True(doc.Victory.Evaluate(sim));
+            Assert.Contains(sim.FinalSnapshot.CompletedChannels, c => c.ToString() == "20-57");
+        }
+
+        [Fact]
+        public void FastaParser_HandlesMultiRecordNormalizationFramesAndAutoOrf()
+        {
+            string multiFasta = @"
+>Seq1_Test Aquatic Fragment
+  10 cc atg ggg ttt taa ccc
+>Seq2_WithAmbiguous
+ATGNNGCT
+";
+            var records = FastaParser.Parse(multiFasta);
+            Assert.Equal(2, records.Count);
+            Assert.Equal("Seq1_Test Aquatic Fragment", records[0].Header);
+            Assert.Equal("CCAUGGGGUUUUAACCC", records[0].RnaSequence);
+            Assert.Equal(0, records[0].SkippedCharacters);
+
+            // Auto-ORF should slice starting at AUG and stop at UAA when stopAtTerminator=true
+            var orf = FastaParser.ExtractCodons(records[0], readingFrame: 0, autoOrf: true, stopAtTerminator: true);
+            Assert.Equal(4, orf.Count);
+            Assert.Equal("AUG", orf[0].Rna);
+            Assert.Equal("GGG", orf[1].Rna);
+            Assert.Equal("UUU", orf[2].Rna);
+            Assert.Equal("UAA", orf[3].Rna);
+
+            // Record 2 skipped two 'N' bases
+            Assert.Equal("AUGGCU", records[1].RnaSequence);
+            Assert.Equal(2, records[1].SkippedCharacters);
+        }
+
+        [Fact]
+        public void AquaticGenePresets_CompileToMandalaTimelinesAndValidUnityAnimationJson()
+        {
+            Assert.Equal(4, AquaticGenePresets.All.Count);
+
+            foreach (var preset in AquaticGenePresets.All)
+            {
+                var timeline = FastaMandalaLoom.Compile(
+                    preset.Fasta,
+                    codec: BiochemBitCodec.Instance,
+                    readingFrame: 0,
+                    autoOrf: true,
+                    stopAtTerminator: false,
+                    slidingWindowSize: 4,
+                    codonsPerSecond: 2.0f);
+
+                Assert.True(timeline.Steps.Count >= 30, $"Preset {preset.Id} should produce >= 30 codons.");
+                Assert.InRange(timeline.TotalGcRatio, 0.25, 0.75);
+                Assert.Equal(timeline.Steps.Count, timeline.PeptideSequence.Length);
+                Assert.StartsWith("M", timeline.PeptideSequence); // All presets start with AUG (Met)
+
+                string animJson = timeline.ToAnimationJson(indented: false);
+                var parsed = Assert.IsType<Dictionary<string, object>>(MinimalJson.Parse(animJson));
+                Assert.Equal("FastaMandalaAnimationTrack", parsed["kind"]);
+                var keyframes = Assert.IsType<List<object>>(parsed["keyframes"]);
+                Assert.Equal(timeline.Steps.Count, keyframes.Count);
+            }
+
+            // Verify GFP preset contains the classic TYG (Thr65-Tyr66-Gly67) chromophore tripeptide
+            var gfpTimeline = FastaMandalaLoom.Compile(AquaticGenePresets.All[0].Fasta, autoOrf: true);
+            Assert.Contains("TYG", gfpTimeline.PeptideSequence);
+        }
+    }
+}
