@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0",
+  "id": "level08-brainwave-20-57",
+  "title": "關卡 #8：三股共鳴・腦波 20-57",
+  "description": "AUG (#25) 經互卦得 #53，翻轉三爻得 #20，再與錯卦 #46 三分相 (OR) 點亮 #57，接通人類圖 20-57 腦波通道。",
+  "codec": "biochem",
+  "maxTicks": 12,
+  "foldSymmetry": 12,
+  "nodes": [
+    { "id": "inA", "kind": "Input", "codon": "AUG", "bits": 57, "lineParam": 6, "startActive": true, "x": 24, "y": 44 },
+    { "id": "inB", "kind": "Input", "codon": "UAC", "bits": 6, "lineParam": 6, "startActive": true, "x": 24, "y": 214 },
+    { "id": "g1", "kind": "HuNuclear", "bits": 0, "lineParam": 6, "startActive": false, "x": 180, "y": 44 },
+    { "id": "g2", "kind": "FlipLine", "bits": 0, "lineParam": 3, "startActive": false, "x": 334, "y": 44 },
+    { "id": "g3", "kind": "TrineOr", "bits": 0, "lineParam": 6, "startActive": false, "x": 334, "y": 186 },
+    { "id": "out", "kind": "Output", "bits": 0, "lineParam": 6, "startActive": false, "x": 476, "y": 186 }
+  ],
+  "wires": [
+    { "from": "inA", "to": "g1", "slot": 0 },
+    { "from": "g1", "to": "g2", "slot": 0 },
+    { "from": "g2", "to": "g3", "slot": 0 },
+    { "from": "inB", "to": "g3", "slot": 1 },
+    { "from": "g3", "to": "out", "slot": 0 }
+  ],
+  "victory": {
+    "targetOutputNode": "out",
+    "targetHexagram": 57,
+    "requiredChannel": "20-57"
+  }
+}

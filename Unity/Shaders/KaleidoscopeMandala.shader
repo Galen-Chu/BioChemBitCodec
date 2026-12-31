@@ -12,10 +12,13 @@ Shader "BioChemBitCodec/KaleidoscopeMandala"
         _ChannelCount ("Active HD Channels", Float) = 1
     }
 
+    // Compatible with both Unity 2D URP (SRPDefaultUnlit) and Built-in Render Pipeline
     SubShader
     {
         Tags { "RenderType"="Opaque" "Queue"="Geometry" }
         LOD 100
+        Cull Off
+        ZWrite Off
 
         Pass
         {
