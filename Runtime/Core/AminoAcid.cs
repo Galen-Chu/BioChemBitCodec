@@ -88,9 +88,102 @@ namespace BioChemBitCodec.Core
 
         public static AminoAcidInfo Translate(string codonText) => Translate(Codon.Parse(codonText));
 
-        public static bool IsStartCodon(Codon codon) => codon.Rna == "AUG";
+        /// <summary>
+        /// Translates a codon under either NCBI Table 1 (Standard Nuclear) or NCBI Table 2 (Vertebrate Mitochondrial,
+        /// relevant for aquatic barcoding genes like Danio rerio COI where UGA->Trp, AUA->Met, AGA/AGG->STOP).
+        /// </summary>
+        public static AminoAcidInfo Translate(Codon codon, GeneticCodeTable table)
+        {
+            if (table == GeneticCodeTable.VertebrateMitochondrial)
+            {
+                switch (codon.Rna)
+                {
+                    case "UGA": return Trp;
+                    case "AUA": return Met;
+                    case "AGA":
+                    case "AGG": return Stop;
+                }
+            }
+            return Table[codon.Rna];
+        }
 
-        public static bool IsStopCodon(Codon codon) => Translate(codon).IsStop;
+        public static bool IsStartCodon(Codon codon, GeneticCodeTable table = GeneticCodeTable.StandardNuclear) =>
+            codon.Rna == "AUG" || (table == GeneticCodeTable.VertebrateMitochondrial && codon.Rna == "AUA");
+
+        public static bool IsStopCodon(Codon codon, GeneticCodeTable table = GeneticCodeTable.StandardNuclear) =>
+            Translate(codon, table).IsStop;
+
+        /// <summary>
+        /// Many-to-One (N→1) degeneracy count for this codon's translated amino acid (1, 2, 3, 4, or 6).
+        /// </summary>
+        public static int Degeneracy(Codon codon, GeneticCodeTable table = GeneticCodeTable.StandardNuclear) =>
+            CodonsForAminoAcid(Translate(codon, table).Code3, table).Count;
+
+        /// <summary>
+        /// One-to-Many (1→N) reverse lookup: returns all synonymous codons (both .Dna and .Rna accessible)
+        /// encoding the specified amino acid (3-letter code like "Leu"/"STOP" or 1-letter code like "L"/"*").
+        /// </summary>
+        public static IReadOnlyList<Codon> CodonsForAminoAcid(
+            string code3OrCode1,
+            GeneticCodeTable table = GeneticCodeTable.StandardNuclear)
+        {
+            var result = new List<Codon>();
+            if (string.IsNullOrWhiteSpace(code3OrCode1)) return result;
+            string q = code3OrCode1.Trim();
+
+            foreach (var c in AllCodons)
+            {
+                var aa = Translate(c, table);
+                if (string.Equals(aa.Code3, q, StringComparison.OrdinalIgnoreCase) ||
+                    (q.Length == 1 && char.ToUpperInvariant(q[0]) == aa.Code1))
+                {
+                    result.Add(c);
+                }
+            }
+            return result;
+        }
+
+        /// <summary>
+        /// Groups all 64 codons into their 21 canonical Amino Acid + STOP degeneracy buckets (N→1 / 1→N view).
+        /// </summary>
+        public static IReadOnlyList<CodonDegeneracyGroup> AllGroups(GeneticCodeTable table = GeneticCodeTable.StandardNuclear)
+        {
+            var ordered = new[]
+            {
+                Leu, Ser, Arg, Val, Pro, Thr, Ala, Gly,
+                Ile, Stop, Phe, Tyr, His, Gln, Asn, Lys, Asp, Glu, Cys,
+                Met, Trp
+            };
+            var groups = new List<CodonDegeneracyGroup>(ordered.Length);
+            foreach (var aa in ordered)
+            {
+                groups.Add(new CodonDegeneracyGroup(aa, CodonsForAminoAcid(aa.Code3, table)));
+            }
+            return groups;
+        }
+
+        /// <summary>
+        /// Returns contextual One-to-Many (1→N) semantic note when a single codon carries dual or table-dependent meaning.
+        /// </summary>
+        public static string ContextNote(Codon codon, bool useEnglish = false)
+        {
+            switch (codon.Rna)
+            {
+                case "AUG":
+                    return useEnglish ? "1→2 Dual: START / internal Met" : "一對多：起始碼 / 內部 Met";
+                case "UGA":
+                    return useEnglish ? "1→3 Context: STOP / Mito→Trp / Sec(U)" : "一對多：STOP / 粒線體→Trp / Sec(U)";
+                case "AUA":
+                    return useEnglish ? "1→2 Context: Ile / Mito→Met (alt START)" : "一對多：Ile / 粒線體→Met（替代起始）";
+                case "AGA":
+                case "AGG":
+                    return useEnglish ? "1→2 Context: Arg / Mito→STOP" : "一對多：Arg / 粒線體→STOP";
+                case "UAG":
+                    return useEnglish ? "Context: STOP / Pyl(O) in archaea" : "特殊語境：STOP / 古菌 Pyl(O)";
+                default:
+                    return string.Empty;
+            }
+        }
 
         public static IReadOnlyList<Codon> AllCodons
         {
@@ -104,6 +197,25 @@ namespace BioChemBitCodec.Core
                             list.Add(new Codon(a, b, c));
                 return list;
             }
+        }
+    }
+
+    public enum GeneticCodeTable
+    {
+        StandardNuclear = 1,
+        VertebrateMitochondrial = 2
+    }
+
+    public sealed class CodonDegeneracyGroup
+    {
+        public AminoAcidInfo AminoAcid { get; }
+        public IReadOnlyList<Codon> Codons { get; }
+        public int Degeneracy => Codons.Count;
+
+        public CodonDegeneracyGroup(AminoAcidInfo aminoAcid, IReadOnlyList<Codon> codons)
+        {
+            AminoAcid = aminoAcid;
+            Codons = codons;
         }
     }
 }
