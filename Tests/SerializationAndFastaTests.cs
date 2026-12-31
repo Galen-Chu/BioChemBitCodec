@@ -253,5 +253,49 @@ ATGNNGCT
             string animJson = timeline.ToAnimationJson(indented: false);
             Assert.Contains("\"hexagramNameEn\"", animJson);
         }
+
+        [Fact]
+        public void GeneticCode_DnaRnaParity_Degeneracy_And_MitoTable2_Rules()
+        {
+            // 1-to-1 DNA Coding (T) <-> RNA (U) across all 64 codons
+            foreach (var c in GeneticCode.AllCodons)
+            {
+                Assert.Equal(c.Rna.Replace('U', 'T'), c.Dna);
+                Assert.Equal(c, Codon.Parse(c.Dna));
+            }
+
+            // Many-to-One (N->1) & One-to-Many (1->N) degeneracy in Standard Nuclear (Table 1)
+            Assert.Equal(1, GeneticCode.Degeneracy(Codon.Parse("ATG"))); // Met
+            Assert.Equal(1, GeneticCode.Degeneracy(Codon.Parse("TGG"))); // Trp
+            Assert.Equal(6, GeneticCode.CodonsForAminoAcid("Leu").Count);
+            Assert.Equal(6, GeneticCode.CodonsForAminoAcid("Ser").Count);
+            Assert.Equal(6, GeneticCode.CodonsForAminoAcid("Arg").Count);
+            Assert.Equal(3, GeneticCode.CodonsForAminoAcid("STOP").Count);
+
+            // All 21 groups sum strictly to 64 codons in BOTH Table 1 and Table 2
+            var stdGroups = GeneticCode.AllGroups(GeneticCodeTable.StandardNuclear);
+            var mitoGroups = GeneticCode.AllGroups(GeneticCodeTable.VertebrateMitochondrial);
+            Assert.Equal(21, stdGroups.Count);
+            Assert.Equal(21, mitoGroups.Count);
+            int stdSum = 0, mitoSum = 0;
+            foreach (var g in stdGroups) stdSum += g.Degeneracy;
+            foreach (var g in mitoGroups) mitoSum += g.Degeneracy;
+            Assert.Equal(64, stdSum);
+            Assert.Equal(64, mitoSum);
+
+            // Vertebrate Mitochondrial (NCBI Table 2) One-to-Many context overrides
+            Assert.Equal("Trp", GeneticCode.Translate(Codon.Parse("TGA"), GeneticCodeTable.VertebrateMitochondrial).Code3);
+            Assert.Equal("Met", GeneticCode.Translate(Codon.Parse("ATA"), GeneticCodeTable.VertebrateMitochondrial).Code3);
+            Assert.True(GeneticCode.IsStopCodon(Codon.Parse("AGA"), GeneticCodeTable.VertebrateMitochondrial));
+            Assert.True(GeneticCode.IsStopCodon(Codon.Parse("AGG"), GeneticCodeTable.VertebrateMitochondrial));
+            Assert.Equal(2, GeneticCode.Degeneracy(Codon.Parse("ATG"), GeneticCodeTable.VertebrateMitochondrial));
+            Assert.Equal(2, GeneticCode.Degeneracy(Codon.Parse("TGG"), GeneticCodeTable.VertebrateMitochondrial));
+            Assert.Equal(4, GeneticCode.CodonsForAminoAcid("STOP", GeneticCodeTable.VertebrateMitochondrial).Count);
+
+            // Bilingual contextual notes exist for dual-meaning codons
+            Assert.NotEmpty(GeneticCode.ContextNote(Codon.Parse("ATG"), useEnglish: false));
+            Assert.NotEmpty(GeneticCode.ContextNote(Codon.Parse("ATG"), useEnglish: true));
+            Assert.NotEmpty(GeneticCode.ContextNote(Codon.Parse("TGA"), useEnglish: true));
+        }
     }
 }

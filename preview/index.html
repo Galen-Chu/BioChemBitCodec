@@ -414,29 +414,49 @@
       </section>
     </div>
 
-    <!-- TAB 5: 64 Table Panel -->
+    <!-- TAB 5: 64 Table Panel (DNA/RNA Side-by-Side + N->1 / 1->N Rules) -->
     <section id="tablePanel" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-        <h2 data-i18n="tableHeading" class="text-sm font-semibold">64 DNA 密碼子 ↔ 6-bit ↔ 易經 64 卦 ↔ 胺基酸總表</h2>
-        <input id="tableFilter" data-i18n-placeholder="tablePlaceholder" placeholder="篩選 AUG / 乾為天 / Met / 57..." class="px-2.5 py-1 rounded bg-[var(--background)] border border-[var(--border)] text-xs w-60" />
+        <h2 data-i18n="tableHeading" class="text-sm font-semibold">64 DNA / RNA 密碼子 ↔ 6-bit ↔ 易經 64 卦 ↔ 胺基酸總表</h2>
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex rounded border border-[var(--border)] overflow-hidden">
+            <button id="btnView64" data-i18n="view64Btn" class="px-2.5 py-1 bg-[var(--primary)] text-[var(--primary-foreground)] font-medium">📋 64 密碼子併列 (1↔1)</button>
+            <button id="btnViewGroups" data-i18n="viewGroupsBtn" class="px-2.5 py-1 bg-[var(--background)] text-[var(--foreground)]">🧬 胺基酸簡併群組 (多對一 / 一對多)</button>
+          </div>
+          <select id="geneticCodeSelect" class="px-2 py-1 rounded bg-[var(--background)] border border-[var(--border)] text-xs">
+            <option value="std" data-i18n="gcTable1">NCBI Table 1 · 標準核基因</option>
+            <option value="mito" data-i18n="gcTable2">NCBI Table 2 · 脊椎動物粒線體 (如斑馬魚 COI)</option>
+          </select>
+          <input id="tableFilter" data-i18n-placeholder="tablePlaceholder" placeholder="篩選 ATG / AUG / Leu / 6x / 乾為天..." class="px-2.5 py-1 rounded bg-[var(--background)] border border-[var(--border)] text-xs w-60" />
+        </div>
       </div>
-      <div class="overflow-x-auto">
+
+      <!-- Cardinality Rules Callout (1↔1, N→1, 1→N) -->
+      <div id="codonRulesBanner" data-i18n-html="codonRulesBanner" class="p-2.5 rounded bg-[var(--background)] border border-[var(--border)] text-[11px] text-[var(--muted-foreground)] leading-relaxed"></div>
+
+      <!-- View 1: 64-row DNA & RNA Side-by-Side Table -->
+      <div id="tableView64Wrap" class="overflow-x-auto">
         <table class="w-full text-xs text-left border-collapse">
           <thead>
-            <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+            <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)] whitespace-nowrap">
               <th data-i18n="thNum" class="py-1.5 px-2">卦號</th>
               <th data-i18n="thHex" class="py-1.5 px-2">卦象</th>
               <th data-i18n="thBits" class="py-1.5 px-2">6-bit (初→上)</th>
-              <th data-i18n="thCodon" class="py-1.5 px-2">RNA 密碼子</th>
-              <th data-i18n="thAa" class="py-1.5 px-2">胺基酸</th>
+              <th data-i18n="thDna" class="py-1.5 px-2">DNA (5'→3')</th>
+              <th data-i18n="thRna" class="py-1.5 px-2">RNA (5'→3')</th>
+              <th data-i18n="thAaDeg" class="py-1.5 px-2">胺基酸 (多對一)</th>
               <th data-i18n="thPol" class="py-1.5 px-2">極性</th>
+              <th data-i18n="thRule" class="py-1.5 px-2">一對多 / 規則註記</th>
               <th data-i18n="thCenter" class="py-1.5 px-2">人類圖中心</th>
-              <th data-i18n="thCuo" class="py-1.5 px-2">錯卦互補</th>
+              <th data-i18n="thCuo" class="py-1.5 px-2">錯卦互補 (DNA/RNA)</th>
             </tr>
           </thead>
           <tbody id="codonTableBody" class="font-mono divide-y divide-[var(--border)]"></tbody>
         </table>
       </div>
+
+      <!-- View 2: 21 Amino Acid / STOP Degeneracy Group Cards (N->1 / 1->N) -->
+      <div id="tableViewGroupsWrap" class="hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs"></div>
     </section>
   </div>
 
@@ -525,9 +545,14 @@
       fastaPlay: '▶ 播放基因織紋', fastaPause: '⏸ 暫停播放', fastaBtnReset: '⏮ 重頭',
       fastaPeptideHeading: '轉譯胜肽帶（點擊任一胺基酸跳至該密碼子幀）',
       puzzleHeading: '🧩 8 關符陣試煉', btnSolvePuzzle: '▶ 載入標準解法並織圖', btnOpenInEditor: '🎛️ 在節點編輯器打開',
-      tableHeading: '64 DNA 密碼子 ↔ 6-bit ↔ 易經 64 卦 ↔ 胺基酸總表',
-      tablePlaceholder: '篩選 AUG / 乾為天 / Met / 57...',
-      thNum: '卦號', thHex: '卦象', thBits: '6-bit (初→上)', thCodon: 'RNA 密碼子', thAa: '胺基酸', thPol: '極性', thCenter: '人類圖中心', thCuo: '錯卦互補',
+      tableHeading: '64 DNA / RNA 密碼子 ↔ 6-bit ↔ 易經 64 卦 ↔ 胺基酸總表',
+      tablePlaceholder: '篩選 ATG / AUG / Leu / 6x / 乾為天...',
+      view64Btn: '📋 64 密碼子併列 (1↔1)', viewGroupsBtn: '🧬 胺基酸簡併群組 (多對一 / 一對多)',
+      gcTable1: 'NCBI Table 1 · 標準核基因', gcTable2: 'NCBI Table 2 · 脊椎動物粒線體 (如斑馬魚 COI)',
+      codonRulesBanner: '<strong class="text-[var(--foreground)]">映射規則：</strong>① <span class="text-[var(--primary)]">DNA 編碼股 (5\x27→3\x27) ↔ RNA 密碼子</span> 為 <strong>1 對 1</strong>（T↔U）；② <span class="text-[var(--primary)]">密碼子 → 胺基酸</span> 為 <strong>多對一（簡併 1×/2×/3×/4×/6×）</strong>，點選 <code class="px-1 rounded bg-[var(--card)] border border-[var(--border)]">[N×]</code> 可反查 <strong>1 對多</strong> 同義密碼子家族；③ <span class="text-[var(--primary)]">單碼多義</span> 為 <strong>一對多</strong>（如 ATG/AUG 兼任起始/內部 Met；TGA/UGA、ATA/AUA、AGA/AGG 在粒線體 Table 2 改義）。',
+      thNum: '卦號', thHex: '卦象', thBits: '6-bit (初→上)', thDna: "DNA (5'→3')", thRna: "RNA (5'→3')", thAaDeg: '胺基酸 (多對一)', thPol: '極性', thRule: '一對多 / 規則註記', thCenter: '人類圖中心', thCuo: '錯卦互補 (DNA/RNA)',
+      ctxAug: '1→2 起始 / 內部 Met', ctxUga: '1→3 STOP / 粒線體→Trp / Sec(U)', ctxAua: '1→2 Ile / 粒線體→Met (替代起始)', ctxAgaAgg: '1→2 Arg / 粒線體→STOP', ctxUag: '特殊語境：古菌 Pyl(O)',
+      wobbleSyn: 'F6 上爻同義', wobbleShift: 'F6 上爻改義', splitFamily: '跨兩區家族 (TCN+AGY)', mitoShifted: 'Table 2 改義', clickFilterSyn: '點擊篩選此胺基酸所有同義密碼子 (1→N)', dnaTplTip: 'DNA 模板股 (3\x27→5\x27): ',
       lineNames: ['初爻 B1-嘌', '二爻 B1-酮', '三爻 B2-嘌', '四爻 B2-酮', '五爻 B3-嘌', '上爻 B3-酮'],
       channelsPrefix: '接通通道：', ignitedCh: '已點亮通道：', definedCenters: '已定義能量中心：', activeGatesPrefix: '目前活化閘門：', noChannelNote: '（尚未成對接通 36 通道）',
       seedInput: '輸入種子', outResult: '輸出結果', waitingInput: '(等待輸入)',
@@ -588,9 +613,14 @@
       fastaPlay: '▶ Play Sequence', fastaPause: '⏸ Pause', fastaBtnReset: '⏮ Reset',
       fastaPeptideHeading: 'Translated Peptide Ribbon (click any residue to scrub)',
       puzzleHeading: '🧩 8 Progressive Circuit Trials', btnSolvePuzzle: '▶ Load Reference Solution', btnOpenInEditor: '🎛️ Open in Node Editor',
-      tableHeading: '64 DNA Codons ↔ 6-bit ↔ 64 King Wen Hexagrams ↔ Amino Acids',
-      tablePlaceholder: 'Filter AUG / Innocence / Met / 57...',
-      thNum: 'Gate', thHex: 'Hexagram', thBits: '6-bit (L1→L6)', thCodon: 'RNA Codon', thAa: 'Amino Acid', thPol: 'Polarity', thCenter: 'HD Center', thCuo: 'Cuo Complement',
+      tableHeading: '64 DNA / RNA Codons ↔ 6-bit ↔ 64 King Wen Hexagrams ↔ Amino Acids',
+      tablePlaceholder: 'Filter ATG / AUG / Leu / 6x / Innocence...',
+      view64Btn: '📋 64 Codons Side-by-Side (1↔1)', viewGroupsBtn: '🧬 Amino Acid Groups (N→1 / 1→N)',
+      gcTable1: 'NCBI Table 1 · Standard Nuclear', gcTable2: 'NCBI Table 2 · Vertebrate Mito (e.g. Zebrafish COI)',
+      codonRulesBanner: '<strong class="text-[var(--foreground)]">Mapping Rules:</strong> ① <span class="text-[var(--primary)]">DNA Coding (5\x27→3\x27) ↔ RNA Codon</span> is strictly <strong>1-to-1</strong> (T↔U); ② <span class="text-[var(--primary)]">Codons → Amino Acid</span> is <strong>Many-to-One (degeneracy 1×–6×)</strong>—click any <code class="px-1 rounded bg-[var(--card)] border border-[var(--border)]">[N×]</code> badge for <strong>1-to-Many</strong> reverse lookup; ③ <span class="text-[var(--primary)]">Contextual / Mito Table 2</span> creates <strong>1-to-Many</strong> semantics (ATG/AUG Start+Met; TGA/UGA, ATA/AUA, AGA/AGG shift in mitochondrial code).',
+      thNum: 'Gate', thHex: 'Hexagram', thBits: '6-bit (L1→L6)', thDna: "DNA (5'→3')", thRna: "RNA (5'→3')", thAaDeg: 'Amino Acid (N→1)', thPol: 'Polarity', thRule: '1→N / Rule Note', thCenter: 'HD Center', thCuo: 'Cuo Complement (DNA/RNA)',
+      ctxAug: '1→2 Dual: START / internal Met', ctxUga: '1→3 STOP / Mito→Trp / Sec(U)', ctxAua: '1→2 Ile / Mito→Met (alt START)', ctxAgaAgg: '1→2 Arg / Mito→STOP', ctxUag: 'Context: Pyl(O) in archaea',
+      wobbleSyn: 'F6 Wobble syn.', wobbleShift: 'F6 alters AA', splitFamily: 'Split 2-box (TCN+AGY)', mitoShifted: 'Mito Table 2 shift', clickFilterSyn: 'Click to filter all synonymous codons (1→N)', dnaTplTip: 'DNA Template (3\x27→5\x27): ',
       lineNames: ['L1 B1-Pur', 'L2 B1-Ket', 'L3 B2-Pur', 'L4 B2-Ket', 'L5 B3-Pur', 'L6 B3-Ket'],
       channelsPrefix: 'Channels: ', ignitedCh: 'Ignited Channels: ', definedCenters: 'Defined Centers: ', activeGatesPrefix: 'Active Gates: ', noChannelNote: ' (no complete channel yet)',
       seedInput: 'Seed Input', outResult: 'Output', waitingInput: '(awaiting input)',
@@ -1893,39 +1923,166 @@
     };
   }
 
+  let tableViewMode = '64'; // '64' or 'groups'
+  let geneticCodeMode = 'std'; // 'std' (NCBI Table 1) or 'mito' (NCBI Table 2)
+
+  function rnaToDna(rna) { return rna.replace(/U/g, 'T'); }
+  function rnaToDnaTemplate3to5(rna) {
+    const map = { A:'T', U:'A', G:'C', C:'G' };
+    return [...rna].map(ch => map[ch] || ch).join('');
+  }
+  function getAAForTable(rna, mode) {
+    if (mode === 'mito') {
+      if (rna === 'UGA') return ['Trp','W','疏水'];
+      if (rna === 'AUA') return ['Met','M','起始'];
+      if (rna === 'AGA' || rna === 'AGG') return ['STOP','*','終止'];
+    }
+    return AA[rna];
+  }
+  function isMitoOverride(rna) {
+    return rna === 'UGA' || rna === 'AUA' || rna === 'AGA' || rna === 'AGG';
+  }
+  function getContextRuleNote(rna, bits) {
+    if (rna === 'AUG') return T('ctxAug');
+    if (rna === 'UGA') return T('ctxUga');
+    if (rna === 'AUA') return T('ctxAua');
+    if (rna === 'AGA' || rna === 'AGG') return T('ctxAgaAgg');
+    if (rna === 'UAG') return T('ctxUag');
+    // Otherwise indicate whether F6 top-line Wobble flip stays synonymous
+    const wobbleCodon = decodeBitsBiochem((bits ^ 32) & 63);
+    const sameAa = getAAForTable(rna, geneticCodeMode)[0] === getAAForTable(wobbleCodon, geneticCodeMode)[0];
+    return sameAa ? T('wobbleSyn') : T('wobbleShift');
+  }
+
   function renderTable(filter = '') {
     const q = filter.trim().toLowerCase();
     const tbody = document.getElementById('codonTableBody');
-    tbody.innerHTML = '';
+    const groupsWrap = document.getElementById('tableViewGroupsWrap');
+    const wrap64 = document.getElementById('tableView64Wrap');
+
+    // Sync view toggle buttons
+    const b64 = document.getElementById('btnView64');
+    const bGrp = document.getElementById('btnViewGroups');
+    b64.className = tableViewMode === '64'
+      ? 'px-2.5 py-1 bg-[var(--primary)] text-[var(--primary-foreground)] font-medium'
+      : 'px-2.5 py-1 bg-[var(--background)] text-[var(--foreground)]';
+    bGrp.className = tableViewMode === 'groups'
+      ? 'px-2.5 py-1 bg-[var(--primary)] text-[var(--primary-foreground)] font-medium'
+      : 'px-2.5 py-1 bg-[var(--background)] text-[var(--foreground)]';
+    wrap64.classList.toggle('hidden', tableViewMode !== '64');
+    groupsWrap.classList.toggle('hidden', tableViewMode !== 'groups');
+
+    // Compute degeneracy counts (N->1) for active NCBI genetic code table
+    const degCounts = {};
+    const rows = [];
     for (let num = 1; num <= 64; num++) {
       const h = HEX_BY_NUM[num];
-      const codon = decodeBitsBiochem(h.bits);
-      const aa = AA[codon];
+      const rna = decodeBitsBiochem(h.bits);
+      const dna = rnaToDna(rna);
+      const aa = getAAForTable(rna, geneticCodeMode);
+      degCounts[aa[0]] = (degCounts[aa[0]] || 0) + 1;
+      rows.push({ num, h, rna, dna, aa });
+    }
+
+    // View 1: 64-Row DNA/RNA Side-by-Side Table
+    tbody.innerHTML = '';
+    rows.forEach(({ num, h, rna, dna, aa }) => {
+      const deg = degCounts[aa[0]];
       const cuoHex = HEX_BY_BITS[(~h.bits) & 63];
-      const cuoCodon = decodeBitsBiochem(cuoHex.bits);
+      const cuoRna = decodeBitsBiochem(cuoHex.bits);
+      const cuoDna = rnaToDna(cuoRna);
       const center = GATE_CENTER[num];
       const bin = [0,1,2,3,4,5].map(b => (h.bits >> b) & 1).join('');
-      const hay = `${num} ${h.name} ${h.nameEn} ${codon} ${aa[0]} ${aa[2]} ${polName(aa[2])} ${center} ${centerName(center)}`.toLowerCase();
-      if (q && !hay.includes(q)) continue;
+      const note = getContextRuleNote(rna, h.bits);
+      const mitoChanged = geneticCodeMode === 'mito' && isMitoOverride(rna);
+      const hay = `${num} ${h.name} ${h.nameEn} ${dna} ${rna} ${aa[0]} ${aa[1]} ${deg}x ${aa[2]} ${polName(aa[2])} ${center} ${centerName(center)} ${note}`.toLowerCase();
+      if (q && !hay.includes(q)) return;
+
       const tr = document.createElement('tr');
-      tr.className = 'hover:bg-[var(--background)] cursor-pointer';
+      tr.className = 'hover:bg-[var(--background)] cursor-pointer' + (mitoChanged ? ' bg-[var(--background)]' : '');
       tr.onclick = () => {
-        document.getElementById('inputCodonA').value = codon;
+        document.getElementById('inputCodonA').value = rna;
         switchTab('loom');
         refreshLoom();
         playNote(h.bits);
       };
+      const isHighlightNote = rna === 'AUG' || isMitoOverride(rna) || rna === 'UAG';
       tr.innerHTML = `
         <td class="py-1.5 px-2">#${num}</td>
-        <td class="py-1.5 px-2 font-sans">${h.glyph} ${hexName(h)}</td>
+        <td class="py-1.5 px-2 font-sans whitespace-nowrap">${h.glyph} ${hexName(h)}</td>
         <td class="py-1.5 px-2">${bin}</td>
-        <td class="py-1.5 px-2 text-[var(--primary)] font-semibold">${codon}</td>
-        <td class="py-1.5 px-2">${aa[0]} (${aa[1]})</td>
+        <td class="py-1.5 px-2 font-semibold" title="${T('dnaTplTip')}${rnaToDnaTemplate3to5(rna)}">${dna}</td>
+        <td class="py-1.5 px-2 text-[var(--primary)] font-semibold">${rna}</td>
+        <td class="py-1.5 px-2 whitespace-nowrap">
+          <span>${aa[0]} (${aa[1]})</span>
+          <button data-aa-filter="${aa[0]}" title="${T('clickFilterSyn')}" class="ml-1 px-1 py-0.2 rounded border border-[var(--border)] text-[10px] hover:border-[var(--primary)] ${mitoChanged ? 'border-[var(--primary)] text-[var(--primary)]' : 'text-[var(--muted-foreground)]'}">${deg}×</button>
+        </td>
         <td class="py-1.5 px-2 font-sans text-[var(--muted-foreground)]">${polName(aa[2])}</td>
-        <td class="py-1.5 px-2 font-sans text-[var(--muted-foreground)]">${centerName(center)}</td>
-        <td class="py-1.5 px-2">${cuoCodon} → #${cuoHex.num} ${hexName(cuoHex)}</td>`;
+        <td class="py-1.5 px-2 font-sans ${isHighlightNote ? 'text-[var(--primary)]' : 'text-[var(--muted-foreground)]'}">${note}</td>
+        <td class="py-1.5 px-2 font-sans text-[var(--muted-foreground)] whitespace-nowrap">${centerName(center)}</td>
+        <td class="py-1.5 px-2 whitespace-nowrap">${cuoDna}/${cuoRna} → #${cuoHex.num} ${hexName(cuoHex)}</td>`;
       tbody.appendChild(tr);
-    }
+    });
+
+    tbody.querySelectorAll('button[data-aa-filter]').forEach(btn => {
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        const aaCode = btn.dataset.aaFilter;
+        const inp = document.getElementById('tableFilter');
+        inp.value = inp.value.toLowerCase() === aaCode.toLowerCase() ? '' : aaCode;
+        renderTable(inp.value);
+      };
+    });
+
+    // View 2: 21 Amino Acid / STOP Degeneracy Groups (Many-to-One N->1 / Reverse 1->N)
+    groupsWrap.innerHTML = '';
+    const groupMap = new Map();
+    rows.forEach(item => {
+      const key = item.aa[0];
+      if (!groupMap.has(key)) groupMap.set(key, { aa: item.aa, items: [] });
+      groupMap.get(key).items.push(item);
+    });
+    const sortedGroups = [...groupMap.values()].sort((a, b) => b.items.length - a.items.length || a.aa[0].localeCompare(b.aa[0]));
+    sortedGroups.forEach(grp => {
+      const hay = `${grp.aa[0]} ${grp.aa[1]} ${grp.items.length}x ${grp.aa[2]} ${polName(grp.aa[2])} ${grp.items.map(x => `${x.dna} ${x.rna} #${x.num} ${x.h.name} ${x.h.nameEn}`).join(' ')}`.toLowerCase();
+      if (q && !hay.includes(q)) return;
+
+      const card = document.createElement('div');
+      card.className = 'p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-2';
+      const hasSplit = grp.aa[0] === 'Ser';
+      const hasMito = geneticCodeMode === 'mito' && grp.items.some(x => isMitoOverride(x.rna));
+      card.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <div class="font-mono font-semibold">
+            <span class="text-[var(--primary)]">${grp.aa[0]}</span>
+            <span class="text-[var(--muted-foreground)]">(${grp.aa[1]}) · ${polName(grp.aa[2])}</span>
+          </div>
+          <div class="flex items-center gap-1">
+            ${hasSplit ? `<span class="text-[10px] px-1.5 py-0.5 rounded border border-[var(--border)] text-[var(--muted-foreground)]">${T('splitFamily')}</span>` : ''}
+            ${hasMito ? `<span class="text-[10px] px-1.5 py-0.5 rounded border border-[var(--primary)] text-[var(--primary)]">${T('mitoShifted')}</span>` : ''}
+            <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] font-bold">${grp.items.length}×</span>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-1.5 font-mono text-[11px]"></div>`;
+
+      const chipBox = card.lastElementChild;
+      grp.items.forEach(item => {
+        const chip = document.createElement('button');
+        const mitoHi = geneticCodeMode === 'mito' && isMitoOverride(item.rna);
+        chip.className = 'px-2 py-1 rounded border bg-[var(--card)] hover:border-[var(--primary)] text-left ' +
+          (mitoHi ? 'border-[var(--primary)]' : 'border-[var(--border)]');
+        chip.title = `#${item.num} ${hexName(item.h)} · ${T('dnaTplTip')}${rnaToDnaTemplate3to5(item.rna)}`;
+        chip.innerHTML = `<span class="font-semibold">${item.dna}</span>/<span class="text-[var(--primary)]">${item.rna}</span> <span class="text-[var(--muted-foreground)]">#${item.num} ${item.h.glyph}</span>`;
+        chip.onclick = () => {
+          document.getElementById('inputCodonA').value = item.rna;
+          switchTab('loom');
+          refreshLoom();
+          playNote(item.h.bits);
+        };
+        chipBox.appendChild(chip);
+      });
+      groupsWrap.appendChild(card);
+    });
   }
 
   function switchTab(name) {
@@ -2041,6 +2198,9 @@
     link.click();
   };
   document.getElementById('tableFilter').oninput = e => renderTable(e.target.value);
+  document.getElementById('btnView64').onclick = () => { tableViewMode = '64'; renderTable(document.getElementById('tableFilter').value); };
+  document.getElementById('btnViewGroups').onclick = () => { tableViewMode = 'groups'; renderTable(document.getElementById('tableFilter').value); };
+  document.getElementById('geneticCodeSelect').onchange = e => { geneticCodeMode = e.target.value; renderTable(document.getElementById('tableFilter').value); };
   window.addEventListener('themechange', () => { drawMandala(); if (activeTab === 'nodeEditor') renderNodeGraph(); });
 
   initPuzzles();
