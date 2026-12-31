@@ -194,5 +194,30 @@ ATGNNGCT
             var gfpTimeline = FastaMandalaLoom.Compile(AquaticGenePresets.All[0].Fasta, autoOrf: true);
             Assert.Contains("TYG", gfpTimeline.PeptideSequence);
         }
+
+        [Fact]
+        public void UpmSampleDataFiles_ParseAndVerifyCleanly()
+        {
+            string repoRoot = System.IO.Path.GetFullPath(
+                System.IO.Path.Combine(System.AppContext.BaseDirectory, "..", "..", "..", ".."));
+            string levelJsonPath = System.IO.Path.Combine(
+                repoRoot, "Samples~", "Mandala2DSample", "Data", "level08_brainwave_20_57.json");
+            string fastaPath = System.IO.Path.Combine(
+                repoRoot, "Samples~", "Mandala2DSample", "Data", "aequorea_gfp_chromophore.fasta");
+
+            Assert.True(System.IO.File.Exists(levelJsonPath), $"Missing sample JSON: {levelJsonPath}");
+            Assert.True(System.IO.File.Exists(fastaPath), $"Missing sample FASTA: {fastaPath}");
+
+            var doc = CircuitJsonSerializer.FromJson(System.IO.File.ReadAllText(levelJsonPath));
+            var sim = doc.Simulate();
+            Assert.True(sim.Converged);
+            Assert.NotNull(doc.Victory);
+            Assert.True(doc.Victory.Evaluate(sim));
+            Assert.Contains(sim.FinalSnapshot.CompletedChannels, c => c.ToString() == "20-57");
+
+            var timeline = FastaMandalaLoom.Compile(System.IO.File.ReadAllText(fastaPath), autoOrf: true);
+            Assert.Contains("TYG", timeline.PeptideSequence);
+            Assert.True(timeline.Steps.Count >= 60);
+        }
     }
 }

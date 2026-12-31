@@ -1,6 +1,6 @@
 {
   "name": "com.galenchu.biochembitcodec",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "displayName": "BioChemBitCodec",
   "description": "6-bit isomorphic engine bridging DNA/RNA codons, I Ching 64 hexagrams, Human Design Rave Mandala, Sigil Circuits, and generative Kaleidoscope Mandalas.",
   "unity": "2021.3",
@@ -13,6 +13,13 @@
     "mandala",
     "sigil-circuits",
     "puzzle"
+  ],
+  "samples": [
+    {
+      "displayName": "Mandala 2D Sample (URP & Built-in)",
+      "description": "Zero-config 2D Kaleidoscope Mandala bootstrap, Level 8 JSON (Channel 20-57), Aequorea victoria GFP FASTA, and Unity Recorder 60fps guide.",
+      "path": "Samples~/Mandala2DSample"
+    }
   ],
   "author": {
     "name": "Galen Chu",
