@@ -80,11 +80,16 @@ namespace BioChemBitCodec.Core
         public byte Bits { get; }
         public string NameZh { get; }
         public string ThemeZh { get; }
+        public string NameEn { get; }
+        public string ThemeEn { get; }
         public Trigram Lower => (Trigram)(Bits & 0b111);
         public Trigram Upper => (Trigram)((Bits >> 3) & 0b111);
 
         /// <summary>Unicode I Ching hexagram glyph (U+4DC0 .. U+4DFF, King Wen order).</summary>
         public string UnicodeGlyph => char.ConvertFromUtf32(0x4DC0 + Number - 1);
+
+        public string GetName(bool useEnglish) => useEnglish ? NameEn : NameZh;
+        public string GetTheme(bool useEnglish) => useEnglish ? ThemeEn : ThemeZh;
 
         /// <summary>Line value (0=Yin, 1=Yang) for 1-based line index 1..6 (初爻..上爻).</summary>
         public int Line(int oneBasedLine)
@@ -102,12 +107,17 @@ namespace BioChemBitCodec.Core
             return new string(arr);
         }
 
-        public HexagramInfo(int number, Trigram upper, Trigram lower, string nameZh, string themeZh)
+        public HexagramInfo(
+            int number, Trigram upper, Trigram lower,
+            string nameZh, string themeZh,
+            string nameEn = "", string themeEn = "")
         {
             Number = number;
             Bits = (byte)(((byte)upper << 3) | (byte)lower);
             NameZh = nameZh;
             ThemeZh = themeZh;
+            NameEn = string.IsNullOrEmpty(nameEn) ? nameZh : nameEn;
+            ThemeEn = string.IsNullOrEmpty(themeEn) ? themeZh : themeEn;
         }
 
         public override string ToString() => $"#{Number} {UnicodeGlyph} {NameZh}";
@@ -124,79 +134,79 @@ namespace BioChemBitCodec.Core
 
         static HexagramTable()
         {
-            void Add(int n, Trigram u, Trigram l, string name, string theme)
+            void Add(int n, Trigram u, Trigram l, string nameZh, string themeZh, string nameEn, string themeEn)
             {
-                var h = new HexagramInfo(n, u, l, name, theme);
+                var h = new HexagramInfo(n, u, l, nameZh, themeZh, nameEn, themeEn);
                 if (ByNumber[n] != null) throw new InvalidOperationException($"Duplicate hexagram #{n}");
                 if (ByBits[h.Bits] != null) throw new InvalidOperationException($"Duplicate bits {h.Bits} for #{n}");
                 ByNumber[n] = h;
                 ByBits[h.Bits] = h;
             }
 
-            Add(1,  Trigram.Qian, Trigram.Qian, "乾為天", "創造表達");
-            Add(2,  Trigram.Kun,  Trigram.Kun,  "坤為地", "方向包容");
-            Add(3,  Trigram.Kan,  Trigram.Zhen, "水雷屯", "開創秩序");
-            Add(4,  Trigram.Gen,  Trigram.Kan,  "山水蒙", "公式啟蒙");
-            Add(5,  Trigram.Kan,  Trigram.Qian, "水天需", "等待時機");
-            Add(6,  Trigram.Qian, Trigram.Kan,  "天水訟", "衝突調解");
-            Add(7,  Trigram.Kun,  Trigram.Kan,  "地水師", "領導統御");
-            Add(8,  Trigram.Kan,  Trigram.Kun,  "水地比", "貢獻凝聚");
-            Add(9,  Trigram.Xun,  Trigram.Qian, "風天小畜", "專注聚焦");
-            Add(10, Trigram.Qian, Trigram.Dui,  "天澤履", "自處行為");
-            Add(11, Trigram.Kun,  Trigram.Qian, "地天泰", "理想平衡");
-            Add(12, Trigram.Qian, Trigram.Kun,  "天地否", "靜止緘默");
-            Add(13, Trigram.Qian, Trigram.Li,   "天火同人", "聆聽見證");
-            Add(14, Trigram.Li,   Trigram.Qian, "火天大有", "掌握資源");
-            Add(15, Trigram.Kun,  Trigram.Gen,  "地山謙", "謙遜節律");
-            Add(16, Trigram.Zhen, Trigram.Kun,  "雷地豫", "熱情豫樂");
-            Add(17, Trigram.Dui,  Trigram.Zhen, "澤雷隨", "順勢跟隨");
-            Add(18, Trigram.Gen,  Trigram.Xun,  "山風蠱", "修正除弊");
-            Add(19, Trigram.Kun,  Trigram.Dui,  "地澤臨", "需求感知");
-            Add(20, Trigram.Xun,  Trigram.Kun,  "風地觀", "觀察當下");
-            Add(21, Trigram.Li,   Trigram.Zhen, "火雷噬嗑", "決斷掌控");
-            Add(22, Trigram.Gen,  Trigram.Li,   "山火賁", "裝飾賁美");
-            Add(23, Trigram.Gen,  Trigram.Kun,  "山地剝", "剝落放手");
-            Add(24, Trigram.Kun,  Trigram.Zhen, "地雷復", "復始更新");
-            Add(25, Trigram.Qian, Trigram.Zhen, "天雷無妄", "無妄天真");
-            Add(26, Trigram.Gen,  Trigram.Qian, "山天大畜", "蓄積大能");
-            Add(27, Trigram.Gen,  Trigram.Zhen, "山雷頤", "頤養滋養");
-            Add(28, Trigram.Dui,  Trigram.Xun,  "澤風大過", "承重過載");
-            Add(29, Trigram.Kan,  Trigram.Kan,  "坎為水", "險難習坎");
-            Add(30, Trigram.Li,   Trigram.Li,   "離為火", "光明依附");
-            Add(31, Trigram.Dui,  Trigram.Gen,  "澤山咸", "感應影響");
-            Add(32, Trigram.Zhen, Trigram.Xun,  "雷風恆", "恆常持續");
-            Add(33, Trigram.Qian, Trigram.Gen,  "天山遯", "退避遯世");
-            Add(34, Trigram.Zhen, Trigram.Qian, "雷天大壯", "威力大壯");
-            Add(35, Trigram.Li,   Trigram.Kun,  "火地晉", "晉升前進");
-            Add(36, Trigram.Kun,  Trigram.Li,   "地火明夷", "晦明養晦");
-            Add(37, Trigram.Xun,  Trigram.Li,   "風火家人", "家人內治");
-            Add(38, Trigram.Li,   Trigram.Dui,  "火澤睽", "睽異分歧");
-            Add(39, Trigram.Kan,  Trigram.Gen,  "水山蹇", "蹇難知止");
-            Add(40, Trigram.Zhen, Trigram.Kan,  "雷水解", "解脫赦免");
-            Add(41, Trigram.Gen,  Trigram.Dui,  "山澤損", "損減收縮");
-            Add(42, Trigram.Xun,  Trigram.Zhen, "風雷益", "增益豐盛");
-            Add(43, Trigram.Dui,  Trigram.Qian, "澤天夬", "決斷清除");
-            Add(44, Trigram.Qian, Trigram.Xun,  "天風姤", "姤遇警覺");
-            Add(45, Trigram.Dui,  Trigram.Kun,  "澤地萃", "萃聚集結");
-            Add(46, Trigram.Kun,  Trigram.Xun,  "地風升", "升進紮根");
-            Add(47, Trigram.Dui,  Trigram.Kan,  "澤水困", "困窘自處");
-            Add(48, Trigram.Kan,  Trigram.Xun,  "水風井", "井源不竭");
-            Add(49, Trigram.Dui,  Trigram.Li,   "澤火革", "革變重塑");
-            Add(50, Trigram.Li,   Trigram.Xun,  "火風鼎", "鼎新養賢");
-            Add(51, Trigram.Zhen, Trigram.Zhen, "震為雷", "震動驚蟄");
-            Add(52, Trigram.Gen,  Trigram.Gen,  "艮為山", "艮止安定");
-            Add(53, Trigram.Xun,  Trigram.Gen,  "風山漸", "漸進啟程");
-            Add(54, Trigram.Zhen, Trigram.Dui,  "雷澤歸妹", "歸妹終始");
-            Add(55, Trigram.Zhen, Trigram.Li,   "雷火豐", "豐盛覺醒");
-            Add(56, Trigram.Li,   Trigram.Gen,  "火山旅", "旅居歷練");
-            Add(57, Trigram.Xun,  Trigram.Xun,  "巽為風", "巽順滲透");
-            Add(58, Trigram.Dui,  Trigram.Dui,  "兌為澤", "兌悅活力");
-            Add(59, Trigram.Xun,  Trigram.Kan,  "風水渙", "渙散離聚");
-            Add(60, Trigram.Kan,  Trigram.Dui,  "水澤節", "節制守分");
-            Add(61, Trigram.Xun,  Trigram.Dui,  "風澤中孚", "中孚誠信");
-            Add(62, Trigram.Zhen, Trigram.Gen,  "雷山小過", "小過細行");
-            Add(63, Trigram.Kan,  Trigram.Li,   "水火既濟", "既濟完成");
-            Add(64, Trigram.Li,   Trigram.Kan,  "火水未濟", "未濟轉化");
+            Add(1,  Trigram.Qian, Trigram.Qian, "乾為天", "創造表達", "The Creative", "Self-Expression");
+            Add(2,  Trigram.Kun,  Trigram.Kun,  "坤為地", "方向包容", "The Receptive", "Direction & Yielding");
+            Add(3,  Trigram.Kan,  Trigram.Zhen, "水雷屯", "開創秩序", "Difficulty at the Beginning", "Ordering");
+            Add(4,  Trigram.Gen,  Trigram.Kan,  "山水蒙", "公式啟蒙", "Youthful Folly", "Formulization");
+            Add(5,  Trigram.Kan,  Trigram.Qian, "水天需", "等待時機", "Waiting", "Fixed Rhythms");
+            Add(6,  Trigram.Qian, Trigram.Kan,  "天水訟", "衝突調解", "Conflict", "Friction & Resolution");
+            Add(7,  Trigram.Kun,  Trigram.Kan,  "地水師", "領導統御", "The Army", "Role of the Self");
+            Add(8,  Trigram.Kan,  Trigram.Kun,  "水地比", "貢獻凝聚", "Holding Together", "Contribution");
+            Add(9,  Trigram.Xun,  Trigram.Qian, "風天小畜", "專注聚焦", "Taming Power of the Small", "Focus");
+            Add(10, Trigram.Qian, Trigram.Dui,  "天澤履", "自處行為", "Treading", "Behavior of the Self");
+            Add(11, Trigram.Kun,  Trigram.Qian, "地天泰", "理想平衡", "Peace", "Ideas & Harmony");
+            Add(12, Trigram.Qian, Trigram.Kun,  "天地否", "靜止緘默", "Standstill", "Caution & Stillness");
+            Add(13, Trigram.Qian, Trigram.Li,   "天火同人", "聆聽見證", "Fellowship", "The Listener");
+            Add(14, Trigram.Li,   Trigram.Qian, "火天大有", "掌握資源", "Possession in Great Measure", "Power Skills");
+            Add(15, Trigram.Kun,  Trigram.Gen,  "地山謙", "謙遜節律", "Modesty", "Extremes & Rhythm");
+            Add(16, Trigram.Zhen, Trigram.Kun,  "雷地豫", "熱情豫樂", "Enthusiasm", "Skills & Zeal");
+            Add(17, Trigram.Dui,  Trigram.Zhen, "澤雷隨", "順勢跟隨", "Following", "Opinions");
+            Add(18, Trigram.Gen,  Trigram.Xun,  "山風蠱", "修正除弊", "Work on What Has Been Spoiled", "Correction");
+            Add(19, Trigram.Kun,  Trigram.Dui,  "地澤臨", "需求感知", "Approach", "Wanting & Sensitivity");
+            Add(20, Trigram.Xun,  Trigram.Kun,  "風地觀", "觀察當下", "Contemplation", "The Now");
+            Add(21, Trigram.Li,   Trigram.Zhen, "火雷噬嗑", "決斷掌控", "Biting Through", "Hunter & Control");
+            Add(22, Trigram.Gen,  Trigram.Li,   "山火賁", "裝飾賁美", "Grace", "Openness");
+            Add(23, Trigram.Gen,  Trigram.Kun,  "山地剝", "剝落放手", "Splitting Apart", "Assimilation");
+            Add(24, Trigram.Kun,  Trigram.Zhen, "地雷復", "復始更新", "Return", "Rationalization");
+            Add(25, Trigram.Qian, Trigram.Zhen, "天雷無妄", "無妄天真", "Innocence", "Spirit of the Self");
+            Add(26, Trigram.Gen,  Trigram.Qian, "山天大畜", "蓄積大能", "Taming Power of the Great", "The Egoist");
+            Add(27, Trigram.Gen,  Trigram.Zhen, "山雷頤", "頤養滋養", "Nourishment", "Caring");
+            Add(28, Trigram.Dui,  Trigram.Xun,  "澤風大過", "承重過載", "Preponderance of the Great", "The Game Player");
+            Add(29, Trigram.Kan,  Trigram.Kan,  "坎為水", "險難習坎", "The Abysmal", "Perseverance");
+            Add(30, Trigram.Li,   Trigram.Li,   "離為火", "光明依附", "The Clinging Fire", "Recognition of Feelings");
+            Add(31, Trigram.Dui,  Trigram.Gen,  "澤山咸", "感應影響", "Influence", "Leading");
+            Add(32, Trigram.Zhen, Trigram.Xun,  "雷風恆", "恆常持續", "Duration", "Continuity");
+            Add(33, Trigram.Qian, Trigram.Gen,  "天山遯", "退避遯世", "Retreat", "Privacy");
+            Add(34, Trigram.Zhen, Trigram.Qian, "雷天大壯", "威力大壯", "Power of the Great", "Power");
+            Add(35, Trigram.Li,   Trigram.Kun,  "火地晉", "晉升前進", "Progress", "Change");
+            Add(36, Trigram.Kun,  Trigram.Li,   "地火明夷", "晦明養晦", "Darkening of the Light", "Crisis");
+            Add(37, Trigram.Xun,  Trigram.Li,   "風火家人", "家人內治", "The Family", "Friendship");
+            Add(38, Trigram.Li,   Trigram.Dui,  "火澤睽", "睽異分歧", "Opposition", "The Fighter");
+            Add(39, Trigram.Kan,  Trigram.Gen,  "水山蹇", "蹇難知止", "Obstruction", "Provocation");
+            Add(40, Trigram.Zhen, Trigram.Kan,  "雷水解", "解脫赦免", "Deliverance", "Aloneness");
+            Add(41, Trigram.Gen,  Trigram.Dui,  "山澤損", "損減收縮", "Decrease", "Contraction");
+            Add(42, Trigram.Xun,  Trigram.Zhen, "風雷益", "增益豐盛", "Increase", "Growth");
+            Add(43, Trigram.Dui,  Trigram.Qian, "澤天夬", "決斷清除", "Breakthrough", "Insight");
+            Add(44, Trigram.Qian, Trigram.Xun,  "天風姤", "姤遇警覺", "Coming to Meet", "Alertness");
+            Add(45, Trigram.Dui,  Trigram.Kun,  "澤地萃", "萃聚集結", "Gathering Together", "The Gatherer");
+            Add(46, Trigram.Kun,  Trigram.Xun,  "地風升", "升進紮根", "Pushing Upward", "Determination");
+            Add(47, Trigram.Dui,  Trigram.Kan,  "澤水困", "困窘自處", "Oppression", "Realizing");
+            Add(48, Trigram.Kan,  Trigram.Xun,  "水風井", "井源不竭", "The Well", "Depth");
+            Add(49, Trigram.Dui,  Trigram.Li,   "澤火革", "革變重塑", "Revolution", "Principles");
+            Add(50, Trigram.Li,   Trigram.Xun,  "火風鼎", "鼎新養賢", "The Cauldron", "Values");
+            Add(51, Trigram.Zhen, Trigram.Zhen, "震為雷", "震動驚蟄", "The Arousing", "Shock");
+            Add(52, Trigram.Gen,  Trigram.Gen,  "艮為山", "艮止安定", "Keeping Still", "Inaction");
+            Add(53, Trigram.Xun,  Trigram.Gen,  "風山漸", "漸進啟程", "Development", "Beginnings");
+            Add(54, Trigram.Zhen, Trigram.Dui,  "雷澤歸妹", "歸妹終始", "The Marrying Maiden", "Ambition");
+            Add(55, Trigram.Zhen, Trigram.Li,   "雷火豐", "豐盛覺醒", "Abundance", "Spirit");
+            Add(56, Trigram.Li,   Trigram.Gen,  "火山旅", "旅居歷練", "The Wanderer", "Stimulation");
+            Add(57, Trigram.Xun,  Trigram.Xun,  "巽為風", "巽順滲透", "The Gentle Wind", "Intuitive Clarity");
+            Add(58, Trigram.Dui,  Trigram.Dui,  "兌為澤", "兌悅活力", "The Joyous", "Aliveness");
+            Add(59, Trigram.Xun,  Trigram.Kan,  "風水渙", "渙散離聚", "Dispersion", "Dissolving Barriers");
+            Add(60, Trigram.Kan,  Trigram.Dui,  "水澤節", "節制守分", "Limitation", "Acceptance");
+            Add(61, Trigram.Xun,  Trigram.Dui,  "風澤中孚", "中孚誠信", "Inner Truth", "Mystery");
+            Add(62, Trigram.Zhen, Trigram.Gen,  "雷山小過", "小過細行", "Preponderance of the Small", "Detail");
+            Add(63, Trigram.Kan,  Trigram.Li,   "水火既濟", "既濟完成", "After Completion", "Doubt & Closure");
+            Add(64, Trigram.Li,   Trigram.Kan,  "火水未濟", "未濟轉化", "Before Completion", "Confusion & Transition");
         }
 
         public static HexagramInfo FromNumber(int number)

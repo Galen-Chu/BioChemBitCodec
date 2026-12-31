@@ -35,16 +35,25 @@ namespace BioChemBitCodec.Bio
     {
         public string Id { get; }
         public string NameZh { get; }
+        public string NameEn { get; }
         public string Species { get; }
         public string Note { get; }
+        public string NoteEn { get; }
         public string Fasta { get; }
 
-        public AquaticGenePreset(string id, string nameZh, string species, string note, string fasta)
+        public string GetName(bool useEnglish) => useEnglish ? NameEn : NameZh;
+        public string GetNote(bool useEnglish) => useEnglish ? NoteEn : Note;
+
+        public AquaticGenePreset(
+            string id, string nameZh, string species, string note, string fasta,
+            string nameEn = "", string noteEn = "")
         {
             Id = id;
             NameZh = nameZh;
+            NameEn = string.IsNullOrEmpty(nameEn) ? nameZh : nameEn;
             Species = species;
             Note = note;
+            NoteEn = string.IsNullOrEmpty(noteEn) ? note : noteEn;
             Fasta = fasta;
         }
     }
@@ -155,12 +164,14 @@ namespace BioChemBitCodec.Bio
                 "gfp-chromophore",
                 "維多利亞水母 GFP 發光團核心",
                 "Aequorea victoria",
-                "包含綠色螢光蛋白 Ser65-Tyr66-Gly67 (SYG) 發光核心片段，極性與芳香族節奏鮮明",
+                "包含綠色螢光蛋白 Thr65-Tyr66-Gly67 (TYG) 發光核心片段，極性與芳香族節奏鮮明",
                 ">Aequorea_victoria_GFP_chromophore_region (51..78)\n" +
                 "ATGAGTAAAGGAGAAGAACTTTTCACTGGAGTTGTCCCAATTCTTGTTGAATTAGATGGT\n" +
                 "GATGTTAATGGGCACAAATTTTCTGTCAGTGGAGAGGGTGAAGGTGATGCAACATACGGA\n" +
                 "AAACTTACCCTTAAATTTATTTGCACTACTGGAAAACTACCTGTTCCATGGCCAACACTT\n" +
-                "GTCACTACTTTCACTTATGGTGTTCAATGCTTTTCAAGATACCCAGATCATATGAAATAA"
+                "GTCACTACTTTCACTTATGGTGTTCAATGCTTTTCAAGATACCCAGATCATATGAAATAA",
+                "Jellyfish GFP Chromophore Core",
+                "Green Fluorescent Protein fragment containing the TYG chromophore motif with distinct polar/aromatic rhythm."
             ),
             new AquaticGenePreset(
                 "zebrafish-coi",
@@ -171,7 +182,9 @@ namespace BioChemBitCodec.Bio
                 "ATGACAATTACCCGATGATTCTTTTCTACCAATCACAAAGATATCGGCACCCTTTATCTA\n" +
                 "GTATTTGGTGCCTGAGCCGGAATAGTAGGAACCGCCCTAAGCCTCCTCATTCGAGCTGAA\n" +
                 "CTTAGCCAACCCGGAGCACTTCTAGGAGATGATCAAATTTATAATGTAATCGTCACTGCC\n" +
-                "CACGCCTTCGTAATAATTTTCTTTATAGTAATACCAATTATGATTGGAGGCTTTGGATGA"
+                "CACGCCTTCGTAATAATTTTCTTTATAGTAATACCAATTATGATTGGAGGCTTTGGATGA",
+                "Zebrafish COI Mitochondrial Barcode",
+                "Classic aquatic DNA barcoding marker rich in hydrophobic transmembrane helix codons."
             ),
             new AquaticGenePreset(
                 "clownfish-rh1",
@@ -182,7 +195,9 @@ namespace BioChemBitCodec.Bio
                 "ATGAACGGCACAGAGGGCCCATACTTCTACGTGCCCATGTCCAATGCCACTGGGGTGGTG\n" +
                 "AGGAGCCCCTACGAGTACCCCCAGTACTACCTGGTCAACCCTGCAGCCTACGCCTTCATG\n" +
                 "GGCGCCTTCATGTTCTTCCTCATCATCACAGGCTTCCCCATCAACTTCATCACCCTCTAC\n" +
-                "GTCACCATCGAGCACAAGAAGCTGCGCACCCCCCTCAACTACATCCTGCTCAACCTGTAG"
+                "GTCACCATCGAGCACAAGAAGCTGCGCACCCCCCTCAACTACATCCTGCTCAACCTGTAG",
+                "Clownfish Rhodopsin (RH1) Opsin",
+                "Reef fish visual photopigment receptor motif exhibiting periodic polar transmembrane waves."
             ),
             new AquaticGenePreset(
                 "aquatic-channel-motif",
@@ -191,7 +206,9 @@ namespace BioChemBitCodec.Bio
                 "刻意編排的起止讀碼框，沿途連續點亮腦波 20-57、突變 3-60、創造 1-8 與覺察通道",
                 ">BioChemBitCodec_Harmonic_Channel_Motif\n" +
                 "ATGCGTCAGATGTACGTAGGTTGGCCGAAATTTGGCAGTCAGATGCTACGTCAGGCTATG\n" +
-                "CGTACTAGTCGATACGTTAGCCTGGACCGTTATGACAGCTTCGAGCGTTAATAA"
+                "CGTACTAGTCGATACGTTAGCCTGGACCGTTATGACAGCTTCGAGCGTTAATAA",
+                "Harmonic Channel Resonance Motif",
+                "Engineered reading frame that sequentially ignites Human Design channels along the Mandala timeline."
             )
         };
     }

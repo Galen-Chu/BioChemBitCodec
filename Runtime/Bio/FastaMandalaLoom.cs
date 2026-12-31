@@ -106,6 +106,7 @@ namespace BioChemBitCodec.Bio
                     ["bits"] = (int)s.Bits,
                     ["hexagram"] = s.Hexagram.Number,
                     ["hexagramName"] = s.Hexagram.NameZh,
+                    ["hexagramNameEn"] = s.Hexagram.NameEn,
                     ["aminoAcid"] = s.AminoAcid.Code3,
                     ["polarity"] = s.AminoAcid.Polarity.ToString(),
                     ["transition"] = s.TransitionFromPrev.ToString(),
