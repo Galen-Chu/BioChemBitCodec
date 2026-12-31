@@ -219,5 +219,39 @@ ATGNNGCT
             Assert.Contains("TYG", timeline.PeptideSequence);
             Assert.True(timeline.Steps.Count >= 60);
         }
+
+        [Fact]
+        public void BilingualMetadata_AllHexagramsPuzzlesAndPresetsHaveEnAndZh()
+        {
+            foreach (var h in HexagramTable.All)
+            {
+                Assert.False(string.IsNullOrWhiteSpace(h.NameZh));
+                Assert.False(string.IsNullOrWhiteSpace(h.NameEn));
+                Assert.NotEqual(h.NameZh, h.NameEn);
+                Assert.Equal(h.NameEn, h.GetName(useEnglish: true));
+                Assert.Equal(h.NameZh, h.GetName(useEnglish: false));
+                Assert.False(string.IsNullOrWhiteSpace(h.ThemeEn));
+            }
+
+            foreach (var p in PuzzleLevels.All)
+            {
+                Assert.False(string.IsNullOrWhiteSpace(p.TitleEn));
+                Assert.False(string.IsNullOrWhiteSpace(p.PromptEn));
+                Assert.NotEqual(p.PromptZh, p.PromptEn);
+                Assert.Equal(p.PromptEn, p.GetPrompt(useEnglish: true));
+            }
+
+            foreach (var g in AquaticGenePresets.All)
+            {
+                Assert.False(string.IsNullOrWhiteSpace(g.NameEn));
+                Assert.False(string.IsNullOrWhiteSpace(g.NoteEn));
+                Assert.NotEqual(g.NameZh, g.NameEn);
+                Assert.Equal(g.NameEn, g.GetName(useEnglish: true));
+            }
+
+            var timeline = FastaMandalaLoom.Compile(AquaticGenePresets.All[0].Fasta, autoOrf: true);
+            string animJson = timeline.ToAnimationJson(indented: false);
+            Assert.Contains("\"hexagramNameEn\"", animJson);
+        }
     }
 }
