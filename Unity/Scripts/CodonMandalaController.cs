@@ -11,12 +11,14 @@ namespace BioChemBitCodec.Unity
     {
         BuiltInPuzzle = 0,
         CustomCircuitJson = 1,
-        FastaSequenceLoom = 2
+        FastaSequenceLoom = 2,
+        ScriptableObjectLevel = 3,
+        ScriptableObjectFasta = 4
     }
 
     /// <summary>
     /// Unity MonoBehaviour bridge connecting the pure C# BioChemBitCodec simulation
-    /// (built-in puzzles, Web Node Editor JSON circuits, or FASTA DNA sequences)
+    /// (built-in puzzles, ScriptableObject assets, Web Node Editor JSON circuits, or FASTA DNA sequences)
     /// to a material running KaleidoscopeMandala.shader.
     /// </summary>
     public sealed class CodonMandalaController : MonoBehaviour
@@ -27,7 +29,11 @@ namespace BioChemBitCodec.Unity
         [Range(1, 8)] [SerializeField] private int puzzleNumber = 8;
         [SerializeField] private int maxTicks = 12;
 
-        [Header("Custom JSON / FASTA Assets")]
+        [Header("ScriptableObject Assets (Recommended in Unity)")]
+        [SerializeField] private SigilCircuitLevelAsset levelAsset;
+        [SerializeField] private FastaSequenceAsset fastaAsset;
+
+        [Header("Raw JSON / FASTA TextAssets")]
         [Tooltip("Drop a .json file exported from the Web Node Editor here.")]
         [SerializeField] private TextAsset customCircuitJson;
         [Tooltip("Drop a .fasta / .txt DNA or RNA sequence file here.")]
@@ -41,6 +47,12 @@ namespace BioChemBitCodec.Unity
         [SerializeField] private Material mandalaMaterial;
         [Range(4, 16)] [SerializeField] private int foldSymmetry = 12;
         [SerializeField] private float rotationSpeedDegPerSec = 12f;
+
+        public Material MandalaMaterial
+        {
+            get => mandalaMaterial;
+            set => mandalaMaterial = value;
+        }
 
         public CircuitSimulationResult LastSimulation { get; private set; }
         public MandalaFrameSpec LastFrameSpec { get; private set; }
@@ -63,6 +75,12 @@ namespace BioChemBitCodec.Unity
         {
             switch (playbackMode)
             {
+                case MandalaPlaybackMode.ScriptableObjectLevel when levelAsset != null:
+                    LoadLevelAsset(levelAsset);
+                    break;
+                case MandalaPlaybackMode.ScriptableObjectFasta when fastaAsset != null:
+                    LoadFastaAsset(fastaAsset);
+                    break;
                 case MandalaPlaybackMode.CustomCircuitJson when customCircuitJson != null:
                     LoadCircuitJson(customCircuitJson.text);
                     break;
@@ -104,6 +122,49 @@ namespace BioChemBitCodec.Unity
                 $"converged={LastSimulation.Converged}, solved={solved}, " +
                 $"channels={LastSimulation.FinalSnapshot.CompletedChannels.Count}, " +
                 $"strokes={LastFrameSpec.Strokes.Count}");
+        }
+
+        /// <summary>Loads and executes a native Unity SigilCircuitLevelAsset ScriptableObject.</summary>
+        public void LoadLevelAsset(SigilCircuitLevelAsset asset)
+        {
+            if (asset == null) return;
+            levelAsset = asset;
+            playbackMode = MandalaPlaybackMode.ScriptableObjectLevel;
+            LastFastaTimeline = null;
+            _elapsed = 0f;
+
+            CircuitDocument doc = asset.ToDocument();
+            ICodonHexagramCodec codec = doc.ResolveCodec();
+            LastSimulation = doc.Simulate(codec);
+            LastFrameSpec = MandalaFieldEmitter.Emit(LastSimulation, doc.FoldSymmetry > 0 ? doc.FoldSymmetry : foldSymmetry);
+            ApplyCircuitShaderUniforms();
+
+            bool solved = doc.Victory == null || doc.Victory.Evaluate(LastSimulation);
+            Debug.Log(
+                $"[BioChemBitCodec] Asset '{asset.title}' ({doc.Nodes.Count} nodes) " +
+                $"converged={LastSimulation.Converged}, victory={solved}, " +
+                $"channels={LastSimulation.FinalSnapshot.CompletedChannels.Count}");
+        }
+
+        /// <summary>Compiles and plays back a native Unity FastaSequenceAsset ScriptableObject.</summary>
+        public void LoadFastaAsset(FastaSequenceAsset asset)
+        {
+            if (asset == null) return;
+            fastaAsset = asset;
+            playbackMode = MandalaPlaybackMode.ScriptableObjectFasta;
+            LastSimulation = null;
+            LastFrameSpec = null;
+            _elapsed = 0f;
+            CurrentFastaStepIndex = 0;
+
+            LastFastaTimeline = asset.CompileTimeline();
+            if (LastFastaTimeline.Steps.Count > 0)
+                ApplyFastaStepUniforms(LastFastaTimeline.Steps[0], 0f);
+
+            Debug.Log(
+                $"[BioChemBitCodec] FASTA Asset '{asset.titleZh}' ({asset.species}) " +
+                $"codons={LastFastaTimeline.Steps.Count}, GC={LastFastaTimeline.TotalGcRatio:P1}, " +
+                $"channels={LastFastaTimeline.DistinctChannelsIgnited.Count}");
         }
 
         /// <summary>Loads and executes a portable CircuitDocument JSON exported from the Web Node Editor.</summary>
@@ -160,9 +221,9 @@ namespace BioChemBitCodec.Unity
             _elapsed += dt;
             if (mandalaMaterial == null) return;
 
-            if (playbackMode == MandalaPlaybackMode.FastaSequenceLoom &&
-                LastFastaTimeline != null &&
-                LastFastaTimeline.Steps.Count > 0)
+            bool isFastaMode = playbackMode == MandalaPlaybackMode.FastaSequenceLoom ||
+                               playbackMode == MandalaPlaybackMode.ScriptableObjectFasta;
+            if (isFastaMode && LastFastaTimeline != null && LastFastaTimeline.Steps.Count > 0)
             {
                 int idx = Mathf.FloorToInt(_elapsed * LastFastaTimeline.CodonsPerSecond) % LastFastaTimeline.Steps.Count;
                 CurrentFastaStepIndex = idx;

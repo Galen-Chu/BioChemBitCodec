@@ -44,10 +44,13 @@ BioChemBitCodec/
 │   └── Bio/                                   # FastaParser, AquaticGenePresets & FastaMandalaLoom (animation keyframe JSON)
 ├── Unity/                                     # Unity 2D URP / Built-in integration layer
 │   ├── BioChemBitCodec.Unity.asmdef
-│   ├── Scripts/CodonMandalaController.cs      # Plays built-in puzzles, Web Node Editor JSON, or FASTA DNA timelines
+│   ├── ScriptableObjects/                     # SigilCircuitLevelAsset & FastaSequenceAsset
+│   ├── Scripts/CodonMandalaController.cs      # Plays puzzles, ScriptableObjects, Web JSON, or FASTA timelines
 │   ├── Scripts/MandalaRecorderHook.cs         # Fixed-FPS Unity Recorder stepping hook
-│   └── Shaders/KaleidoscopeMandala.shader     # 2D polar-fold copperplate etching shader
-├── Tests/                                     # xUnit test suite (`dotnet test`, 14 tests)
+│   └── Shaders/KaleidoscopeMandala.shader     # 2D polar-fold copperplate etching shader (URP 2D & Built-in)
+├── Editor/                                    # Unity Editor menu (1-click scene setup, JSON importer, Inspector QA)
+├── Samples~/Mandala2DSample/                  # Importable UPM Sample (bootstrap, Level 8 JSON, GFP FASTA, Recorder guide)
+├── Tests/                                     # xUnit test suite (`dotnet test`, 15 tests)
 └── preview/index.html                         # Self-contained Copperplate Mandala + Node Editor + DNA/FASTA Loom
 ```
 
@@ -66,13 +69,11 @@ dotnet test Tests/BioChemBitCodec.Tests.csproj
    ```text
    https://github.com/Galen-Chu/BioChemBitCodec.git
    ```
-3. Attach `CodonMandalaController` to a GameObject, assign a Material using `BioChemBitCodec/KaleidoscopeMandala`, and pick a `Playback Mode`:
-   - **`BuiltInPuzzle`**: run any of the 8 QA-verified trials (`puzzleNumber 1..8`).
-   - **`CustomCircuitJson`**: drag & drop a `.json` exported from the Web Node Editor into `customCircuitJson`.
-   - **`FastaSequenceLoom`**: drag & drop a `.fasta` / `.txt` DNA sequence (or use the built-in *Aequorea victoria* GFP preset) and pair with `MandalaRecorderHook` + **Unity Recorder** for fixed 60fps MP4 output.
+3. Click **`BioChemBitCodec → 1. Setup 2D Mandala Scene (URP & Built-in)`** and **`3. Generate Built-in 8 Levels + 4 Aquatic FASTA Assets`** from Unity's top menu bar (or import **`Mandala 2D Sample`** from the Package Manager Samples tab).
+4. Press Play — or pair `MandalaRecorderHook` with **Unity Recorder** for fixed 60fps MP4 output.
 
-### 3. Try the Interactive Web Workbench (`preview/index.html`)
-Open `preview/index.html` directly in any browser:
+### 3. Try the Interactive Web Workbench (`preview/index.html` & GitHub Pages)
+Live preview (published via `.github/workflows/pages.yml`): https://galen-chu.github.io/BioChemBitCodec/
 - **自由符陣織機**：即時串接 DNA 密碼子與易經／占星邏輯閘，驅動銅版蝕刻萬花筒。
 - **節點編輯器（Node Editor）**：視覺化拖拉節點、拉線組裝自訂關卡或回饋振盪器，一鍵匯出／匯入 Unity 相容的 `CircuitDocument` JSON。
 - **DNA / FASTA 織布機**：內建維多利亞水母 GFP、斑馬魚 COI、小丑魚 RH1 等水生生物基因範本，支援讀碼框切換、Auto-ORF、滑動視窗通道點火與 Unity 動畫關鍵幀 JSON 匯出。

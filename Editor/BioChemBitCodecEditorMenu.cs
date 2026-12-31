@@ -1,0 +1,177 @@
+using System.IO;
+using UnityEditor;
+using UnityEngine;
+using BioChemBitCodec.Bio;
+using BioChemBitCodec.Circuits;
+using BioChemBitCodec.Core;
+using BioChemBitCodec.Serialization;
+using BioChemBitCodec.Unity;
+
+namespace BioChemBitCodec.Editor
+{
+    /// <summary>
+    /// Unity Editor productivity menu for BioChemBitCodec:
+    /// 1-click 2D Mandala Scene creation (URP 2D &amp; Built-in compatible),
+    /// Web Node Editor JSON -> ScriptableObject importer, and built-in asset generator.
+    /// </summary>
+    public static class BioChemBitCodecEditorMenu
+    {
+        private const string GeneratedRoot = "Assets/BioChemBitCodec";
+
+        [MenuItem("BioChemBitCodec/1. Setup 2D Mandala Scene (URP & Built-in)", priority = 1)]
+        public static void SetupMandalaScene()
+        {
+            Shader shader = Shader.Find("BioChemBitCodec/KaleidoscopeMandala");
+            if (shader == null)
+            {
+                EditorUtility.DisplayDialog(
+                    "Shader Not Found",
+                    "Could not locate 'BioChemBitCodec/KaleidoscopeMandala'. Make sure the package finished importing.",
+                    "OK");
+                return;
+            }
+
+            EnsureFolder(GeneratedRoot);
+            EnsureFolder($"{GeneratedRoot}/Materials");
+
+            string matPath = $"{GeneratedRoot}/Materials/CopperplateMandala.mat";
+            Material mat = AssetDatabase.LoadAssetAtPath<Material>(matPath);
+            if (mat == null)
+            {
+                mat = new Material(shader);
+                AssetDatabase.CreateAsset(mat, matPath);
+                AssetDatabase.SaveAssets();
+            }
+
+            // Configure orthographic camera for crisp 2D etching canvas
+            Camera cam = Camera.main;
+            if (cam == null)
+            {
+                var camGo = new GameObject("Main Camera");
+                cam = camGo.AddComponent<Camera>();
+                camGo.tag = "MainCamera";
+            }
+            cam.orthographic = true;
+            cam.orthographicSize = 5f;
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = new Color(0.04f, 0.045f, 0.055f, 1f);
+            cam.transform.position = new Vector3(0f, 0f, -10f);
+
+            // Create centered 10x10 Mandala Quad
+            GameObject quad = GameObject.Find("BioChemBitCodec_MandalaCanvas");
+            if (quad == null)
+            {
+                quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
+                quad.name = "BioChemBitCodec_MandalaCanvas";
+                Object.DestroyImmediate(quad.GetComponent<Collider>());
+            }
+            quad.transform.position = Vector3.zero;
+            quad.transform.localScale = new Vector3(9.2f, 9.2f, 1f);
+            var renderer = quad.GetComponent<MeshRenderer>();
+            renderer.sharedMaterial = mat;
+
+            // Attach Controller + Fixed-FPS Recorder Hook
+            var controller = quad.GetComponent<CodonMandalaController>() ?? quad.AddComponent<CodonMandalaController>();
+            controller.MandalaMaterial = mat;
+            if (quad.GetComponent<MandalaRecorderHook>() == null)
+                quad.AddComponent<MandalaRecorderHook>();
+
+            EditorUtility.SetDirty(controller);
+            Selection.activeGameObject = quad;
+            Debug.Log("[BioChemBitCodec] 2D Mandala Scene ready! Press Play or pair MandalaRecorderHook with Unity Recorder for 60fps MP4 capture.");
+        }
+
+        [MenuItem("BioChemBitCodec/2. Import Circuit JSON as ScriptableObject...", priority = 2)]
+        public static void ImportCircuitJsonAsset()
+        {
+            string filePath = EditorUtility.OpenFilePanel("Import BioChemBitCodec Circuit JSON", "", "json");
+            if (string.IsNullOrEmpty(filePath)) return;
+
+            string json = File.ReadAllText(filePath);
+            CircuitDocument doc = CircuitJsonSerializer.FromJson(json);
+
+            EnsureFolder(GeneratedRoot);
+            EnsureFolder($"{GeneratedRoot}/Levels");
+
+            string safeName = SanitizeFileName(string.IsNullOrWhiteSpace(doc.Id) ? Path.GetFileNameWithoutExtension(filePath) : doc.Id);
+            string assetPath = AssetDatabase.GenerateUniqueAssetPath($"{GeneratedRoot}/Levels/{safeName}.asset");
+
+            var asset = ScriptableObject.CreateInstance<SigilCircuitLevelAsset>();
+            asset.PopulateFromDocument(doc);
+            AssetDatabase.CreateAsset(asset, assetPath);
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+
+            Selection.activeObject = asset;
+            EditorGUIUtility.PingObject(asset);
+            Debug.Log($"[BioChemBitCodec] Imported '{doc.Title}' ({doc.Nodes.Count} nodes, {doc.Wires.Count} wires) -> {assetPath}");
+        }
+
+        [MenuItem("BioChemBitCodec/3. Generate Built-in 8 Levels + 4 Aquatic FASTA Assets", priority = 3)]
+        public static void GenerateBuiltInAssets()
+        {
+            EnsureFolder(GeneratedRoot);
+            EnsureFolder($"{GeneratedRoot}/Levels");
+            EnsureFolder($"{GeneratedRoot}/Fasta");
+
+            int levelCount = 0;
+            foreach (var level in PuzzleLevels.All)
+            {
+                string path = $"{GeneratedRoot}/Levels/Level{level.Number:00}_{SanitizeFileName(level.Id)}.asset";
+                var asset = AssetDatabase.LoadAssetAtPath<SigilCircuitLevelAsset>(path);
+                bool isNew = asset == null;
+                if (isNew) asset = ScriptableObject.CreateInstance<SigilCircuitLevelAsset>();
+
+                var doc = CircuitDocument.FromGraph(
+                    level.BuildReferenceSolution(),
+                    id: level.Id,
+                    title: level.TitleZh,
+                    description: level.PromptZh,
+                    codec: BiochemBitCodec.Instance,
+                    maxTicks: 12,
+                    foldSymmetry: 12);
+
+                asset.PopulateFromDocument(doc);
+                if (isNew) AssetDatabase.CreateAsset(asset, path);
+                else EditorUtility.SetDirty(asset);
+                levelCount++;
+            }
+
+            int fastaCount = 0;
+            foreach (var preset in AquaticGenePresets.All)
+            {
+                string path = $"{GeneratedRoot}/Fasta/{SanitizeFileName(preset.Id)}.asset";
+                var asset = AssetDatabase.LoadAssetAtPath<FastaSequenceAsset>(path);
+                bool isNew = asset == null;
+                if (isNew) asset = ScriptableObject.CreateInstance<FastaSequenceAsset>();
+
+                asset.PopulateFromPreset(preset);
+                if (isNew) AssetDatabase.CreateAsset(asset, path);
+                else EditorUtility.SetDirty(asset);
+                fastaCount++;
+            }
+
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+            Debug.Log($"[BioChemBitCodec] Generated {levelCount} SigilCircuitLevelAssets and {fastaCount} Aquatic FastaSequenceAssets under {GeneratedRoot}/.");
+        }
+
+        private static void EnsureFolder(string path)
+        {
+            if (AssetDatabase.IsValidFolder(path)) return;
+            string parent = Path.GetDirectoryName(path)?.Replace("\\", "/");
+            string leaf = Path.GetFileName(path);
+            if (!string.IsNullOrEmpty(parent) && !AssetDatabase.IsValidFolder(parent))
+                EnsureFolder(parent);
+            AssetDatabase.CreateFolder(parent, leaf);
+        }
+
+        private static string SanitizeFileName(string raw)
+        {
+            if (string.IsNullOrWhiteSpace(raw)) return "circuit";
+            foreach (char c in Path.GetInvalidFileNameChars())
+                raw = raw.Replace(c, '_');
+            return raw.Replace(' ', '_');
+        }
+    }
+}
