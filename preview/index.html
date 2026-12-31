@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BioChemBitCodec · 卦碼曼陀羅 × 節點編輯器 × DNA 織布機</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23141210' stroke='%23d4a459' stroke-width='3'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-size='34' fill='%23d4a459'%3E%E4%B7%98%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     /* Standalone Copperplate theme tokens when opened outside Antigravity */
@@ -161,14 +162,14 @@
               <span data-i18n="lblStrandA" class="text-[var(--muted-foreground)] block">輸入股 A（3 鹼基）</span>
               <div class="flex gap-1">
                 <input id="inputCodonA" maxlength="3" value="AUG" class="w-full font-mono uppercase px-2 py-1 rounded bg-[var(--background)] border border-[var(--border)]" />
-                <button id="btnRandA" class="px-2 py-1 rounded border border-[var(--border)] hover:border-[var(--primary)]" title="Random / 隨機">🎲</button>
+                <button id="btnRandA" data-i18n-title="tipRandA" class="px-2 py-1 rounded border border-[var(--border)] hover:border-[var(--primary)]" title="隨機">🎲</button>
               </div>
             </label>
             <label class="space-y-1">
               <span data-i18n="lblStrandB" class="text-[var(--muted-foreground)] block">相位股 B（雙輸入閘用）</span>
               <div class="flex gap-1">
                 <input id="inputCodonB" maxlength="3" value="UAC" class="w-full font-mono uppercase px-2 py-1 rounded bg-[var(--background)] border border-[var(--border)]" />
-                <button id="btnCompB" class="px-2 py-1 rounded border border-[var(--border)] hover:border-[var(--primary)]" title="Complement of A / 設為 A 的互補股">↔</button>
+                <button id="btnCompB" data-i18n-title="tipCompB" class="px-2 py-1 rounded border border-[var(--border)] hover:border-[var(--primary)]" title="設為 A 的互補股">↔</button>
               </div>
             </label>
           </div>
@@ -248,24 +249,24 @@
               <label class="space-y-0.5">
                 <span data-i18n="neLblKind" class="text-[var(--muted-foreground)] block">類型 Kind</span>
                 <select id="neNodeKind" class="w-full px-1.5 py-1 rounded bg-[var(--card)] border border-[var(--border)]">
-                  <option value="Input">Input (輸入)</option>
-                  <option value="CuoNot">CuoNot (錯卦)</option>
-                  <option value="ZongRev">ZongRev (綜卦)</option>
-                  <option value="HuNuclear">HuNuclear (互卦)</option>
-                  <option value="FlipLine">FlipLine (動爻)</option>
-                  <option value="ConjunctionAnd">ConjunctionAnd (合相 AND)</option>
-                  <option value="OppositionXor">OppositionXor (對相 XOR)</option>
-                  <option value="TrineOr">TrineOr (三分 OR)</option>
-                  <option value="SquareNand">SquareNand (四分 NAND)</option>
-                  <option value="SextileXnor">SextileXnor (六分 XNOR)</option>
-                  <option value="Output">Output (輸出)</option>
+                  <option value="Input" data-i18n="kindInput">Input (輸入)</option>
+                  <option value="CuoNot" data-i18n="kindCuoNot">CuoNot (錯卦)</option>
+                  <option value="ZongRev" data-i18n="kindZongRev">ZongRev (綜卦)</option>
+                  <option value="HuNuclear" data-i18n="kindHuNuclear">HuNuclear (互卦)</option>
+                  <option value="FlipLine" data-i18n="kindFlipLine">FlipLine (動爻)</option>
+                  <option value="ConjunctionAnd" data-i18n="kindConjunctionAnd">ConjunctionAnd (合相 AND)</option>
+                  <option value="OppositionXor" data-i18n="kindOppositionXor">OppositionXor (對相 XOR)</option>
+                  <option value="TrineOr" data-i18n="kindTrineOr">TrineOr (三分 OR)</option>
+                  <option value="SquareNand" data-i18n="kindSquareNand">SquareNand (四分 NAND)</option>
+                  <option value="SextileXnor" data-i18n="kindSextileXnor">SextileXnor (六分 XNOR)</option>
+                  <option value="Output" data-i18n="kindOutput">Output (輸出)</option>
                 </select>
               </label>
               <label class="space-y-0.5">
                 <span data-i18n="neLblCodonLine" class="text-[var(--muted-foreground)] block">密碼子 / 爻位</span>
                 <div class="flex gap-1">
                   <input id="neNodeCodon" maxlength="3" placeholder="AUG" class="w-1/2 font-mono uppercase px-1.5 py-1 rounded bg-[var(--card)] border border-[var(--border)]" />
-                  <input id="neNodeLine" type="number" min="1" max="6" value="6" title="FlipLine 爻位 (1..6)" class="w-1/2 font-mono px-1.5 py-1 rounded bg-[var(--card)] border border-[var(--border)]" />
+                  <input id="neNodeLine" data-i18n-title="tipFlipLine" type="number" min="1" max="6" value="6" title="FlipLine 爻位 (1..6)" class="w-1/2 font-mono px-1.5 py-1 rounded bg-[var(--card)] border border-[var(--border)]" />
                 </div>
               </label>
               <label class="flex items-end pb-1 gap-1.5 cursor-pointer">
@@ -445,10 +446,14 @@
   // =========================================================================
   // 0. Bilingual i18n Engine (繁體中文 / English) + ?lang=en URL support
   // =========================================================================
-  const urlLang = new URLSearchParams(window.location.search).get('lang');
+  let savedLang = null;
+  try { savedLang = window.localStorage.getItem('biochembitcodec_lang'); } catch (_) {}
+  const urlLang = (() => {
+    try { return new URLSearchParams(window.location.search).get('lang'); } catch (_) { return null; }
+  })();
   let lang = (urlLang && urlLang.toLowerCase().startsWith('en')) ? 'en'
     : (urlLang && urlLang.toLowerCase().startsWith('zh')) ? 'zh'
-    : (localStorage.getItem('biochembitcodec_lang') === 'en' ? 'en' : 'zh');
+    : (savedLang === 'en' ? 'en' : 'zh');
 
   const HEX_EN = {
     1:'The Creative',2:'The Receptive',3:'Difficulty at the Beginning',4:'Youthful Folly',
@@ -529,7 +534,15 @@
       neConverged: '✓ 電路收斂', neOscillating: '∞ 振盪織紋', nePass: '✓ 條件達成 (PASS)', neWaiting: '… 等待達成目標',
       neFreeConv: '自由模式（已收斂）', neFreeOsc: '自由模式（回饋振盪中）',
       statHex: '走訪卦象', statSyn: '同義轉移', statStop: '終止碼', frameWord: '幀', levelWord: '關卡',
-      nodesWord: '節點', wiresWord: '連線', startFrame: '起始讀框'
+      nodesWord: '節點', wiresWord: '連線', startFrame: '起始讀框',
+      tipRandA: '隨機密碼子', tipCompB: '設為 A 的互補股', tipFlipLine: 'FlipLine 爻位 (1..6)',
+      kindInput: 'Input (輸入)', kindCuoNot: 'CuoNot (錯卦)', kindZongRev: 'ZongRev (綜卦)',
+      kindHuNuclear: 'HuNuclear (互卦)', kindFlipLine: 'FlipLine (動爻)',
+      kindConjunctionAnd: 'ConjunctionAnd (合相 AND)', kindOppositionXor: 'OppositionXor (對相 XOR)',
+      kindTrineOr: 'TrineOr (三分 OR)', kindSquareNand: 'SquareNand (四分 NAND)',
+      kindSextileXnor: 'SextileXnor (六分 XNOR)', kindOutput: 'Output (輸出)',
+      defaultNeTitle: '自訂符陣 · 腦波通道', oscTitle: '回饋振盪曼陀羅織機', importedTitle: '匯入的符陣關卡',
+      wireClickRemove: '點擊刪除連線', jsonErrPrefix: 'JSON 格式錯誤：', jsonMissingArrays: '缺少 nodes 或 wires 陣列'
     },
     en: {
       docTitle: 'BioChemBitCodec · Codon Mandala × Node Editor × DNA Loom',
@@ -584,7 +597,15 @@
       neConverged: '✓ Converged', neOscillating: '∞ Oscillating', nePass: '✓ Victory PASS', neWaiting: '… Target Pending',
       neFreeConv: 'Sandbox (Converged)', neFreeOsc: 'Sandbox (Oscillating)',
       statHex: 'Hexagrams', statSyn: 'Synonymous', statStop: 'STOP', frameWord: 'Frame', levelWord: 'Level',
-      nodesWord: 'nodes', wiresWord: 'wires', startFrame: 'ORF Start'
+      nodesWord: 'nodes', wiresWord: 'wires', startFrame: 'ORF Start',
+      tipRandA: 'Random codon', tipCompB: 'Set to complement of A', tipFlipLine: 'FlipLine line index (1..6)',
+      kindInput: 'Input', kindCuoNot: 'CuoNot (NOT)', kindZongRev: 'ZongRev (REV)',
+      kindHuNuclear: 'HuNuclear (HU)', kindFlipLine: 'FlipLine (1..6)',
+      kindConjunctionAnd: 'ConjunctionAnd (AND)', kindOppositionXor: 'OppositionXor (XOR)',
+      kindTrineOr: 'TrineOr (OR)', kindSquareNand: 'SquareNand (NAND)',
+      kindSextileXnor: 'SextileXnor (XNOR)', kindOutput: 'Output',
+      defaultNeTitle: 'Custom Sigil · Brainwave 20-57', oscTitle: 'Feedback Oscillator Loom', importedTitle: 'Imported Sigil Circuit',
+      wireClickRemove: 'Click wire to remove', jsonErrPrefix: 'Invalid JSON: ', jsonMissingArrays: 'Missing nodes or wires array'
     }
   };
   const T = (k) => (I18N[lang] && I18N[lang][k]) || I18N.zh[k] || k;
@@ -735,23 +756,30 @@
     }
   }
   const BINARY_KINDS = new Set(['ConjunctionAnd','OppositionXor','TrineOr','SquareNand','SextileXnor']);
-  const KIND_SHORT = {
+  const KIND_SHORT_ZH = {
     Input:'INPUT', Output:'OUT', CuoNot:'錯卦 NOT', ZongRev:'綜卦 REV',
     HuNuclear:'互卦 HU', FlipLine:'動爻 FLIP', ConjunctionAnd:'合相 AND',
     OppositionXor:'對相 XOR', TrineOr:'三分 OR', SquareNand:'四分 NAND', SextileXnor:'六分 XNOR'
   };
+  const KIND_SHORT_EN = {
+    Input:'INPUT', Output:'OUT', CuoNot:'Cuo NOT', ZongRev:'Zong REV',
+    HuNuclear:'Hu HU', FlipLine:'Flip', ConjunctionAnd:'AND',
+    OppositionXor:'XOR', TrineOr:'OR', SquareNand:'NAND', SextileXnor:'XNOR'
+  };
+  const kindShort = (k) => (lang === 'en' ? KIND_SHORT_EN[k] : KIND_SHORT_ZH[k]) || k;
 
   const OPS = {
-    CUO:   { label: '錯卦 NOT', fn: (a) => (~a) & 63 },
-    ZONG:  { label: '綜卦 REV', fn: (a) => reverse6(a) },
-    HU:    { label: '互卦 HU',  fn: (a) => (((a >> 2) & 7) << 3) | ((a >> 1) & 7) },
-    FLIP6: { label: '上爻動 F6', fn: (a) => (a ^ 32) & 63 },
-    FLIP3: { label: '三爻動 F3', fn: (a) => (a ^ 4) & 63 },
-    FLIP1: { label: '初爻動 F1', fn: (a) => (a ^ 1) & 63 },
-    XOR:   { label: '對相 XOR', fn: (a, b) => (a ^ b) & 63 },
-    AND:   { label: '合相 AND', fn: (a, b) => (a & b) & 63 },
-    OR:    { label: '三分 OR',  fn: (a, b) => (a | b) & 63 }
+    CUO:   { label: '錯卦 NOT', labelEn: 'Cuo NOT', fn: (a) => (~a) & 63 },
+    ZONG:  { label: '綜卦 REV', labelEn: 'Zong REV', fn: (a) => reverse6(a) },
+    HU:    { label: '互卦 HU',  labelEn: 'Hu Nuclear', fn: (a) => (((a >> 2) & 7) << 3) | ((a >> 1) & 7) },
+    FLIP6: { label: '上爻動 F6', labelEn: 'Flip L6', fn: (a) => (a ^ 32) & 63 },
+    FLIP3: { label: '三爻動 F3', labelEn: 'Flip L3', fn: (a) => (a ^ 4) & 63 },
+    FLIP1: { label: '初爻動 F1', labelEn: 'Flip L1', fn: (a) => (a ^ 1) & 63 },
+    XOR:   { label: '對相 XOR', labelEn: 'Opposition XOR', fn: (a, b) => (a ^ b) & 63 },
+    AND:   { label: '合相 AND', labelEn: 'Conjunction AND', fn: (a, b) => (a & b) & 63 },
+    OR:    { label: '三分 OR',  labelEn: 'Trine OR', fn: (a, b) => (a | b) & 63 }
   };
+  const opLabel = (k) => lang === 'en' ? OPS[k].labelEn : OPS[k].label;
 
   function classifyMutation(cA, cB) {
     if (cA === cB) return lang === 'en' ? 'Identical' : '無變化';
@@ -996,7 +1024,7 @@
     for (const opKey of chain) {
       const prevCodon = decodeBits(cur, codecMode);
       cur = OPS[opKey].fn(cur, bitsB);
-      pushStep(OPS[opKey].label, cur, prevCodon);
+      pushStep(opLabel(opKey), cur, prevCodon);
     }
     const activeGates = new Set(steps.map(s => s.hex.num));
     const channels = CHANNELS.filter(([g1, g2]) => activeGates.has(g1) && activeGates.has(g2));
@@ -1089,7 +1117,7 @@
     nodes.push({ id:'out', kind:'Output', codon:null, bits:0, lineParam:6, startActive:false, x:Math.min(478, 176 + pz.ops.length * 140), y: usesB ? 168 : 56 });
     wires.push({ from: prev, to: 'out', slot: 0 });
     return {
-      schemaVersion:'1.0', id:`puzzle-${pz.id}`, title:pz.title, codec:'biochem', maxTicks:12, foldSymmetry:folds,
+      schemaVersion:'1.0', id:`puzzle-${pz.id}`, title: lang === 'en' ? pz.titleEn : pz.title, codec:'biochem', maxTicks:12, foldSymmetry:folds,
       nodes, wires,
       victory: (pz.targetHex || pz.targetChan) ? { targetOutputNode:'out', targetHexagram:pz.targetHex || null, requiredChannel:pz.targetChan || null } : null
     };
@@ -1121,7 +1149,7 @@
         const hex = HEX_BY_BITS[bits];
         seenGates.add(hex.num);
         if (tick === 0 || n.kind !== 'Input') {
-          timelineSteps.push({ op:`${n.id}(T${tick})`, bits, codon, hex, aa:AA[codon], mut:KIND_SHORT[n.kind] });
+          timelineSteps.push({ op:`${n.id}(T${tick})`, bits, codon, hex, aa:AA[codon], mut:kindShort(n.kind) });
         }
       });
     };
@@ -1169,11 +1197,11 @@
     const orderedSteps = [];
     doc.nodes.filter(n => n.kind !== 'Output' && neNodeStates[n.id]).forEach(n => {
       const s = neNodeStates[n.id];
-      orderedSteps.push({ op:n.id, bits:s.bits, codon:s.codon, hex:s.hex, aa:s.aa, mut:KIND_SHORT[n.kind] });
+      orderedSteps.push({ op:n.id, bits:s.bits, codon:s.codon, hex:s.hex, aa:s.aa, mut:kindShort(n.kind) });
     });
     doc.nodes.filter(n => n.kind === 'Output' && neNodeStates[n.id]).forEach(n => {
       const s = neNodeStates[n.id];
-      orderedSteps.push({ op:n.id, bits:s.bits, codon:s.codon, hex:s.hex, aa:s.aa, mut:'輸出結果' });
+      orderedSteps.push({ op:n.id, bits:s.bits, codon:s.codon, hex:s.hex, aa:s.aa, mut:T('outResult') });
     });
     const steps = orderedSteps.length ? orderedSteps : timelineSteps.slice(-8);
     const channels = CHANNELS.filter(([g1, g2]) => finalActiveGates.has(g1) && finalActiveGates.has(g2));
@@ -1295,7 +1323,7 @@
       path.setAttribute('stroke-width', '2.2');
       path.style.cursor = 'pointer';
       const title = document.createElementNS(ns, 'title');
-      title.textContent = `${w.from} → ${w.to} (slot ${w.slot}) — 點擊刪除連線`;
+      title.textContent = `${w.from} → ${w.to} (slot ${w.slot}) — ${T('wireClickRemove')}`;
       path.appendChild(title);
       path.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -1325,7 +1353,7 @@
       t1.setAttribute('x', '10'); t1.setAttribute('y', '18');
       t1.setAttribute('fill', pal.gold); t1.setAttribute('font-size', '10.5');
       t1.setAttribute('font-family', 'monospace'); t1.setAttribute('font-weight', 'bold');
-      t1.textContent = `${n.id} · ${KIND_SHORT[n.kind] || n.kind}${n.kind === 'FlipLine' ? ' F' + (n.lineParam || 6) : ''}`;
+      t1.textContent = `${n.id} · ${kindShort(n.kind)}${n.kind === 'FlipLine' ? ' F' + (n.lineParam || 6) : ''}`;
       g.appendChild(t1);
 
       const t2 = document.createElementNS(ns, 'text');
@@ -1440,7 +1468,7 @@
     if (!v) return;
     if (v === 'osc') {
       neDoc = {
-        schemaVersion:'1.0', id:'feedback-oscillator', title:'回饋振盪曼陀羅織機', codec:'biochem', maxTicks:10, foldSymmetry:12,
+        schemaVersion:'1.0', id:'feedback-oscillator', title:T('oscTitle'), codec:'biochem', maxTicks:10, foldSymmetry:12,
         nodes: [
           { id:'seed', kind:'Input', codon:'AUG', bits:encodeCodonBiochem('AUG'), lineParam:6, startActive:true, x:28, y:60 },
           { id:'xor', kind:'OppositionXor', codon:null, bits:0, lineParam:6, startActive:false, x:215, y:60 },
@@ -1530,11 +1558,11 @@
   function loadCircuitJsonString(text) {
     try {
       const parsed = JSON.parse(text);
-      if (!Array.isArray(parsed.nodes) || !Array.isArray(parsed.wires)) throw new Error('缺少 nodes 或 wires 陣列');
+      if (!Array.isArray(parsed.nodes) || !Array.isArray(parsed.wires)) throw new Error(T('jsonMissingArrays'));
       neDoc = {
         schemaVersion: parsed.schemaVersion || '1.0',
         id: parsed.id || 'imported-circuit',
-        title: parsed.title || '匯入的符陣關卡',
+        title: parsed.title || T('importedTitle'),
         codec: parsed.codec || 'biochem',
         maxTicks: parsed.maxTicks || 12,
         foldSymmetry: parsed.foldSymmetry || 12,
@@ -1553,7 +1581,7 @@
       neSelectedId = neDoc.nodes[0]?.id || null;
       renderNodeGraph();
     } catch (err) {
-      alert('JSON 格式錯誤：' + err.message);
+      alert(T('jsonErrPrefix') + err.message);
     }
   }
   document.getElementById('neBtnApplyJson').onclick = () => loadCircuitJsonString(document.getElementById('neJsonText').value);
@@ -1687,7 +1715,7 @@
           : isStart
             ? 'px-1.5 py-0.5 rounded border border-[var(--border)] font-bold text-[var(--foreground)]'
             : 'px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] hover:border-[var(--primary)]';
-      chip.title = `#${idx + 1} ${st.codon} → ${st.aa[0]} (${st.aa[2]}) · #${st.hex.num} ${st.hex.name}`;
+      chip.title = `#${idx + 1} ${st.codon} → ${st.aa[0]} (${polName(st.aa[2])}) · #${st.hex.num} ${hexName(st.hex)}`;
       chip.textContent = st.aa[1];
       chip.onclick = () => {
         fastaCursor = idx;
@@ -1972,22 +2000,37 @@
     document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
       el.placeholder = T(el.dataset.i18nPlaceholder);
     });
+    document.querySelectorAll('[data-i18n-title]').forEach(el => {
+      el.title = T(el.dataset.i18nTitle);
+    });
+    const neTitleEl = document.getElementById('neTitle');
+    if (neTitleEl.value === I18N.zh.defaultNeTitle || neTitleEl.value === I18N.en.defaultNeTitle) {
+      neTitleEl.value = T('defaultNeTitle');
+    } else if (neTitleEl.value === I18N.zh.oscTitle || neTitleEl.value === I18N.en.oscTitle) {
+      neTitleEl.value = T('oscTitle');
+    } else {
+      const matchedPz = PUZZLES.find(p => neTitleEl.value === p.title || neTitleEl.value === p.titleEn);
+      if (matchedPz) neTitleEl.value = lang === 'en' ? matchedPz.titleEn : matchedPz.title;
+    }
 
     renderPuzzleList();
     renderFastaPresetButtons();
     renderTable(document.getElementById('tableFilter').value);
+    if (fastaTimeline) compileFastaText();
     if (activeTab === 'nodeEditor') renderNodeGraph();
-    else if (activeTab === 'fastaLoom') compileFastaText();
+    else if (activeTab === 'fastaLoom') { if (!fastaTimeline) compileFastaText(); }
     else refreshLoom();
   }
 
   document.getElementById('btnLang').onclick = () => {
     lang = lang === 'zh' ? 'en' : 'zh';
+    try { window.localStorage.setItem('biochembitcodec_lang', lang); } catch (_) {}
     try {
-      localStorage.setItem('biochembitcodec_lang', lang);
-      const u = new URL(window.location.href);
-      u.searchParams.set('lang', lang === 'en' ? 'en' : 'zh-Hant');
-      window.history.replaceState({}, '', u.toString());
+      if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+        const u = new URL(window.location.href);
+        u.searchParams.set('lang', lang === 'en' ? 'en' : 'zh-Hant');
+        window.history.replaceState({}, '', u.toString());
+      }
     } catch (_) {}
     applyLanguage();
   };
