@@ -39,13 +39,13 @@ $$4^3 \text{ DNA/RNA 密碼子} \;\cong\; 2^6 \text{ 易經六十四卦} \;\cong
 
 ## 🧩 主要功能模組
 
-- **純 C# 核心引擎（`Runtime/`）**：零外部 NuGet 與 `UnityEngine` 相依（`netstandard2.1`、IL2CPP 安全），全 64 卦、8 道符陣試煉與 4 組水生生物基因範本皆內建 **中／英雙語欄位**。
+- **純 C# 核心引擎（`Runtime/`）**：零外部 NuGet 與 `UnityEngine` 相依（`netstandard2.1`、IL2CPP 安全），全 64 卦、12 道符陣試煉與 4 組水生生物基因範本皆內建 **中／英雙語欄位**。
 - **拖拉節點編輯器與 Unity JSON 序列化（`Runtime/Serialization/`）**：零 Reflection 的 `MinimalJson` 與 `CircuitJsonSerializer`（`schemaVersion: "1.0"`），網頁端設計的關卡 JSON 可無損匯入 Unity 執行。
 - **DNA / FASTA 基因序列織布機（`Runtime/Bio/`）**：解析單條／多條 FASTA 與純鹼基序列（支援 `+1/+2/+3` 讀碼框、Auto-ORF 自 `AUG` 讀到終止碼、多條序列可擇一播放、滑動視窗通道點火與 GC% 統計），內建維多利亞水母 GFP、斑馬魚 COI、小丑魚 RH1 等水生基因範本，並可匯出 Unity Shader 動畫關鍵幀 JSON（`ToAnimationJson()`）。
 - **Unity 2D URP / Built-in 整合（`Unity/`、`Editor/`、`Samples~/`）**：
   - 原生 `ScriptableObject` 關卡與基因資產（`SigilCircuitLevelAsset`、`FastaSequenceAsset`）
   - Unity 頂部選單一鍵建置 2D 曼陀羅場景、匯入網頁 JSON 轉 `.asset`、一鍵產出全套內建資產
-  - **可遊玩的解謎**（`PuzzleGameController`）：在 Unity 內玩八個關卡，含符陣閘選單、拖曳接線、復原、提示、音效、進度保存與中英切換
+  - **可遊玩的解謎**（`PuzzleGameController`）：在 Unity 內玩 12 個關卡，含符陣閘選單、拖曳接線、復原、提示、音效、進度保存與中英切換
   - `MandalaStrokeRenderer` 將每個節點或密碼子畫在真實的閘門角度上，並以光束畫出點亮的通道
   - 自訂 Inspector 通關測試按鈕、支援 URP 2D 與 Built-in 的銅版蝕刻萬花筒 Shader（`KaleidoscopeMandala.shader`），以及搭配 **Unity Recorder** 固定 60fps 錄製 MP4 的 `MandalaRecorderHook`。
 
@@ -71,11 +71,11 @@ dotnet build Tests~/UnityCompile/BioChemBitCodec.Editor.csproj    # 對照 Unity
    ```text
    https://github.com/Galen-Chu/BioChemBitCodec.git
    ```
-   在網址結尾加上 `#v0.4.0` 可固定在該版本。
+   在網址結尾加上 `#v0.5.0` 可固定在該版本。
 3. 點選 Unity 頂部選單：
    - **`BioChemBitCodec → 1. Setup 2D Mandala Scene (URP & Built-in)`**
-   - **`BioChemBitCodec → 3. Generate Built-in 8 Levels + 4 Aquatic FASTA Assets`**
-   - **`BioChemBitCodec → 4. Setup Playable Puzzle Scene`**（遊玩八個關卡）
+   - **`BioChemBitCodec → 3. Generate Built-in 12 Levels + 4 Aquatic FASTA Assets`**
+   - **`BioChemBitCodec → 4. Setup Playable Puzzle Scene`**（遊玩關卡）
    （或在 Package Manager 的 **Samples** 分頁點選 Import 匯入 **Mandala 2D Sample**）
 4. 按下 **Play** 即可運作；搭配 **Unity Recorder** 與 `MandalaRecorderHook` 可輸出無掉幀 60fps MP4 動畫。
 
@@ -85,7 +85,7 @@ dotnet build Tests~/UnityCompile/BioChemBitCodec.Editor.csproj    # 對照 Unity
 #### 遊玩自己設計的關卡
 1. 在網頁的節點編輯器畫出**解法**，填入過關條件與說明，勾選要提供給玩家的符陣閘，再匯出 JSON。
 2. 在 Unity 執行選單 **2** 匯入，選取產生的資產，按 Inspector 的 **Add to Puzzle Scene**。
-3. 按 **Play**，自訂關卡排在內建八關之後，不必先過關就能開啟。玩家只會看到輸入與輸出，要自己重建電路。
+3. 按 **Play**，自訂關卡排在內建關卡之後，不必先過關就能開啟。玩家只會看到輸入與輸出，要自己重建電路。
 
 只想玩自訂關卡時，關閉 `PuzzleGameController` 的 `Show Built In Levels`。無法解開的關卡會被拒絕並說明原因；初始啟動的閘不能用在關卡裡。
 

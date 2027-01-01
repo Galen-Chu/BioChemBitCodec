@@ -1,6 +1,6 @@
 {
   "name": "com.galenchu.biochembitcodec",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "displayName": "BioChemBitCodec",
   "description": "6-bit isomorphic engine bridging DNA/RNA codons, I Ching 64 hexagrams, Human Design Rave Mandala, Sigil Circuits, and generative Kaleidoscope Mandalas.",
   "unity": "6000.0",

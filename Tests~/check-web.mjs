@@ -30,7 +30,7 @@ function probe() {
     $('neBtnToggleJsonBox').click();
 
     const count = $('puzzleButtons').children.length;
-    check('eight puzzles are listed', count === 8, count);
+    check('twelve puzzles are listed', count === 12, count);
     for (let i = 0; i < count; i++) {
       const doc = openPuzzle(i);
       check(`puzzle ${i + 1} opens in the editor and is solved`, solved() && doc.victory && doc.description && doc.palette?.length > 1, doc);

@@ -22,7 +22,7 @@ namespace BioChemBitCodec.Circuits
         /// <summary>Most gates the player may place: the number used by the reference solution.</summary>
         public int GateLimit { get; }
 
-        /// <summary>True for levels made from a circuit document instead of the eight built-in ones.</summary>
+        /// <summary>True for levels made from a circuit document instead of the built-in ones.</summary>
         public bool IsCustom => _document != null;
 
         private readonly Func<CircuitVictoryRule> _victoryRule;
@@ -106,7 +106,7 @@ namespace BioChemBitCodec.Circuits
     }
 
     /// <summary>
-    /// 8 progressive, QA-verified puzzle levels introducing DNA codons, I Ching 6-bit operators,
+    /// Twelve progressive, QA-verified puzzle levels introducing DNA codons, I Ching 6-bit operators,
     /// Wobble synonymous shortcuts, Astrological Aspect logic gates, and Human Design channel ignition.
     /// </summary>
     public static class PuzzleLevels
@@ -279,7 +279,91 @@ namespace BioChemBitCodec.Circuits
                 "Branch AUG (#25) into Cuo (#46) and Hu (#53); merge via Trine (120° OR) to reach #57 while flipping Line 3 on #53 to emit #20, igniting Channel 20-57 (Brainwave).",
                 () => new CircuitVictoryRule { TargetHexagram = 57, RequiredChannel = "20-57" },
                 GateKind.CuoNot, GateKind.HuNuclear, GateKind.FlipLine, GateKind.TrineOr, GateKind.OppositionXor
+            ),
+            new PuzzleLevel(
+                9, "square-mirror",
+                "Square Mirror", "四分相自照",
+                "這一關沒有錯卦閘。將 AUG（#25 天雷無妄）同時接到四分相閘（NAND）的兩個輸入埠，映出互補股 UAC（#46 地風升）。",
+                () => new CircuitGraph()
+                    .AddInput("a", "AUG")
+                    .AddGate("self", GateKind.SquareNand)
+                    .AddOutput("out")
+                    .Connect("a", "self", 0)
+                    .Connect("a", "self", 1)
+                    .Connect("self", "out"),
+                res => Meets(res, new CircuitVictoryRule { TargetCodon = "UAC", TargetHexagram = 46 }),
+                "There is no Cuo gate here. Feed AUG (#25 Innocence) into both inputs of a Square gate (90° NAND) to mirror it into its complement UAC (#46 Pushing Upward).",
+                () => new CircuitVictoryRule { TargetCodon = "UAC", TargetHexagram = 46 },
+                GateKind.SquareNand, GateKind.ConjunctionAnd, GateKind.TrineOr
+            ),
+            new PuzzleLevel(
+                10, "sextile-inspiration",
+                "Where Strands Agree", "六分相・點亮啟發通道 1-8",
+                "以六分相（XNOR）找出 UUU（#64 火水未濟）與 AAC（#36 地火明夷）相同的爻，得到 #8 水地比；再用四分相（NAND）化為純陽 #1 乾為天，點亮人類圖 1-8 啟發通道。",
+                () => new CircuitGraph()
+                    .AddInput("a", "UUU")
+                    .AddInput("b", "AAC")
+                    .AddGate("agree", GateKind.SextileXnor)
+                    .AddGate("square", GateKind.SquareNand)
+                    .AddOutput("out")
+                    .Connect("a", "agree", 0)
+                    .Connect("b", "agree", 1)
+                    .Connect("a", "square", 0)
+                    .Connect("agree", "square", 1)
+                    .Connect("square", "out"),
+                res => Meets(res, new CircuitVictoryRule { TargetHexagram = 1, RequiredChannel = "1-8" }),
+                "Use Sextile (60° XNOR) to find where UUU (#64 Before Completion) and AAC (#36 Darkening of the Light) agree: #8 Holding Together. Then reach pure Yang #1 The Creative via Square (90° NAND), igniting Channel 1-8 (Inspiration).",
+                () => new CircuitVictoryRule { TargetHexagram = 1, RequiredChannel = "1-8" },
+                GateKind.SextileXnor, GateKind.SquareNand, GateKind.ConjunctionAnd, GateKind.TrineOr
+            ),
+            new PuzzleLevel(
+                11, "double-square-mutation",
+                "Two Squares Make a Union", "負負得正・點亮突變通道 3-60",
+                "起始碼 AUG（#25 天雷無妄）與 GCA（#60 水澤節）共有的陽爻就是 #3 水雷屯（ACA）。這裡沒有合相閘（AND），請用四分相（NAND）組出它，點亮人類圖 3-60 突變通道。",
+                () => new CircuitGraph()
+                    .AddInput("a", "AUG")
+                    .AddInput("b", "GCA")
+                    .AddGate("square", GateKind.SquareNand)
+                    .AddGate("undo", GateKind.SquareNand)
+                    .AddOutput("out")
+                    .Connect("a", "square", 0)
+                    .Connect("b", "square", 1)
+                    .Connect("square", "undo", 0)
+                    .Connect("square", "undo", 1)
+                    .Connect("undo", "out"),
+                res => Meets(res, new CircuitVictoryRule { TargetHexagram = 3, RequiredChannel = "3-60" }),
+                "The Yang lines shared by start codon AUG (#25 Innocence) and GCA (#60 Limitation) form #3 Difficulty at the Beginning (ACA). There is no Conjunction gate (AND): build it from Square gates (90° NAND) to ignite Channel 3-60 (Mutation).",
+                () => new CircuitVictoryRule { TargetHexagram = 3, RequiredChannel = "3-60" },
+                GateKind.SquareNand, GateKind.TrineOr, GateKind.SextileXnor
+            ),
+            new PuzzleLevel(
+                12, "four-squares",
+                "Four Squares", "四重四分相・點亮抽象通道 47-64",
+                "用四個四分相閘（NAND）重現對相（XOR）：由 UUU（#64 火水未濟）與 CCG（#20 風地觀）得到 UUA（#47 澤水困），點亮人類圖 47-64 抽象通道。",
+                () => new CircuitGraph()
+                    .AddInput("a", "UUU")
+                    .AddInput("b", "CCG")
+                    .AddGate("base", GateKind.SquareNand)
+                    .AddGate("left", GateKind.SquareNand)
+                    .AddGate("right", GateKind.SquareNand)
+                    .AddGate("join", GateKind.SquareNand)
+                    .AddOutput("out")
+                    .Connect("a", "base", 0)
+                    .Connect("b", "base", 1)
+                    .Connect("a", "left", 0)
+                    .Connect("base", "left", 1)
+                    .Connect("base", "right", 0)
+                    .Connect("b", "right", 1)
+                    .Connect("left", "join", 0)
+                    .Connect("right", "join", 1)
+                    .Connect("join", "out"),
+                res => Meets(res, new CircuitVictoryRule { TargetCodon = "UUA", TargetHexagram = 47, RequiredChannel = "47-64" }),
+                "Rebuild Opposition (XOR) from four Square gates (90° NAND): turn UUU (#64 Before Completion) and CCG (#20 Contemplation) into UUA (#47 Oppression), igniting Channel 47-64 (Abstraction).",
+                () => new CircuitVictoryRule { TargetCodon = "UUA", TargetHexagram = 47, RequiredChannel = "47-64" },
+                GateKind.SquareNand, GateKind.ConjunctionAnd
             )
         };
+
+        private static bool Meets(CircuitSimulationResult result, CircuitVictoryRule rule) => result.Converged && rule.Evaluate(result);
     }
 }

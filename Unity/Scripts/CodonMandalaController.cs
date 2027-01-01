@@ -28,7 +28,7 @@ namespace BioChemBitCodec.Unity
         [Header("Mode & Codec")]
         [SerializeField] private MandalaPlaybackMode playbackMode = MandalaPlaybackMode.BuiltInPuzzle;
         [SerializeField] private bool useRaveMandalaCodec = false;
-        [Range(1, 8)] [SerializeField] private int puzzleNumber = 8;
+        [Range(1, 12)] [SerializeField] private int puzzleNumber = 8;
         [SerializeField] private int maxTicks = 12;
 
         [Header("ScriptableObject Assets (Recommended in Unity)")]

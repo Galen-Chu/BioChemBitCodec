@@ -4,7 +4,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 
 ## [Unreleased]
 
+## [0.5.0] - 2027-01-01
+
 ### Added
+- Four more built-in puzzles, in Unity and on the web page. They use the Square (NAND) and Sextile (XNOR) gates, which the web node editor can now add directly.
 - Puzzle game: **Undo**, **Hint**, sounds, a check mark on solved levels and **Clear progress**.
 - `PuzzleSession.Undo` and `PuzzleSession.GetHint`. Following the hints always solves the level.
 
