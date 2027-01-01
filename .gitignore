@@ -1,5 +1,6 @@
 # .NET / C#
 bin/
+.artifacts/
 obj/
 *.user
 *.suo
