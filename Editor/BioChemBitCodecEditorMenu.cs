@@ -1,3 +1,4 @@
+using System;
 using System.IO;
 using UnityEditor;
 using UnityEngine;
@@ -63,7 +64,7 @@ namespace BioChemBitCodec.Editor
             {
                 quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
                 quad.name = "BioChemBitCodec_MandalaCanvas";
-                Object.DestroyImmediate(quad.GetComponent<Collider>());
+                UnityEngine.Object.DestroyImmediate(quad.GetComponent<Collider>());
             }
             quad.transform.position = Vector3.zero;
             quad.transform.localScale = new Vector3(9.2f, 9.2f, 1f);
@@ -89,10 +90,23 @@ namespace BioChemBitCodec.Editor
         public static void ImportCircuitJsonAsset()
         {
             string filePath = EditorUtility.OpenFilePanel("Import BioChemBitCodec Circuit JSON", "", "json");
-            if (string.IsNullOrEmpty(filePath)) return;
+            if (!string.IsNullOrEmpty(filePath)) ImportCircuitJsonAsset(filePath);
+        }
 
-            string json = File.ReadAllText(filePath);
-            CircuitDocument doc = CircuitJsonSerializer.FromJson(json);
+        /// <summary>Imports one circuit file as an asset. Shows a dialog and returns null when the file is not a usable circuit.</summary>
+        public static SigilCircuitLevelAsset ImportCircuitJsonAsset(string filePath)
+        {
+            CircuitDocument doc;
+            try
+            {
+                doc = CircuitJsonSerializer.FromJson(File.ReadAllText(filePath));
+            }
+            catch (Exception e) when (e is FormatException || e is IOException || e is UnauthorizedAccessException)
+            {
+                Debug.LogError($"[BioChemBitCodec] Could not import '{filePath}': {e.Message}");
+                EditorUtility.DisplayDialog("Import Failed", $"{Path.GetFileName(filePath)}\n\n{e.Message}", "OK");
+                return null;
+            }
 
             EnsureFolder(GeneratedRoot);
             EnsureFolder($"{GeneratedRoot}/Levels");
@@ -109,6 +123,7 @@ namespace BioChemBitCodec.Editor
             Selection.activeObject = asset;
             EditorGUIUtility.PingObject(asset);
             Debug.Log($"[BioChemBitCodec] Imported '{doc.Title}' ({doc.Nodes.Count} nodes, {doc.Wires.Count} wires) -> {assetPath}");
+            return asset;
         }
 
         [MenuItem("BioChemBitCodec/3. Generate Built-in 8 Levels + 4 Aquatic FASTA Assets", priority = 3)]

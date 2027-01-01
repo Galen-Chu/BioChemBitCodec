@@ -72,7 +72,7 @@ namespace BioChemBitCodec.Bio
 
     /// <summary>
     /// Parses single- or multi-record FASTA text (or raw DNA/RNA strings) into normalized RNA codons.
-    /// Supports reading frame selection (0, 1, 2) and optional automatic ORF slicing (first AUG to STOP).
+    /// Supports reading frame selection (0, 1, 2) and optional automatic ORF slicing (first AUG to its in-frame STOP).
     /// </summary>
     public static class FastaParser
     {
@@ -136,7 +136,11 @@ namespace BioChemBitCodec.Bio
             return records;
         }
 
-        /// <summary>Reads codons in frame. Codons containing an ambiguous base are omitted without shifting the frame.</summary>
+        /// <summary>
+        /// Reads codons in frame. Codons containing an ambiguous base are omitted without shifting the frame.
+        /// With <paramref name="autoOrf"/> reading starts at the first AUG and ends at the first in-frame STOP (included);
+        /// without any AUG the whole frame is read.
+        /// </summary>
         public static IReadOnlyList<Codon> ExtractCodons(
             FastaRecord record,
             int readingFrame = 0,
@@ -164,7 +168,11 @@ namespace BioChemBitCodec.Bio
             if (autoOrf)
             {
                 int augIdx = rna.IndexOf("AUG", start, StringComparison.Ordinal);
-                if (augIdx >= 0) start = augIdx;
+                if (augIdx >= 0)
+                {
+                    start = augIdx;
+                    stopAtTerminator = true;
+                }
             }
 
             var codons = new List<Codon?>();

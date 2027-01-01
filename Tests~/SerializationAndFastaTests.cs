@@ -177,7 +177,8 @@ ATGNNGCT
                     autoOrf: true,
                     stopAtTerminator: false,
                     slidingWindowSize: 4,
-                    codonsPerSecond: 2.0f);
+                    codonsPerSecond: 2.0f,
+                    codeTable: preset.CodeTable);
 
                 Assert.True(timeline.Steps.Count >= 30, $"Preset {preset.Id} should produce >= 30 codons.");
                 Assert.InRange(timeline.TotalGcRatio, 0.25, 0.75);

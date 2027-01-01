@@ -66,6 +66,10 @@ namespace BioChemBitCodec.Bio
         public GeneticCodeTable CodeTable { get; }
         /// <summary>In-frame codons left out because they contain an ambiguous base such as N.</summary>
         public int AmbiguousCodonCount { get; }
+        /// <summary>Zero-based position of the woven record in the FASTA text.</summary>
+        public int RecordIndex { get; }
+        /// <summary>Number of records in the FASTA text. Only one of them is woven per timeline.</summary>
+        public int RecordCount { get; }
 
         public float TotalDurationSec => Steps.Count == 0 ? 0f : Steps[Steps.Count - 1].TimeSec + (1f / Math.Max(0.1f, CodonsPerSecond));
 
@@ -74,7 +78,8 @@ namespace BioChemBitCodec.Bio
             float codonsPerSecond, double totalGcRatio, string peptideSequence,
             int uniqueHexagramCount, int synonymousTransitionCount, int stopCodonCount,
             IReadOnlyList<HdChannel> distinctChannelsIgnited, IReadOnlyList<CodonTimelineStep> steps,
-            GeneticCodeTable codeTable = GeneticCodeTable.StandardNuclear, int ambiguousCodonCount = 0)
+            GeneticCodeTable codeTable = GeneticCodeTable.StandardNuclear, int ambiguousCodonCount = 0,
+            int recordIndex = 0, int recordCount = 1)
         {
             Header = header;
             CodecName = codecName;
@@ -90,6 +95,8 @@ namespace BioChemBitCodec.Bio
             Steps = steps;
             CodeTable = codeTable;
             AmbiguousCodonCount = ambiguousCodonCount;
+            RecordIndex = recordIndex;
+            RecordCount = recordCount;
         }
 
         /// <summary>
@@ -164,6 +171,7 @@ namespace BioChemBitCodec.Bio
     {
         private static readonly int[] AllowedFolds = { 4, 6, 8, 12, 16 };
 
+        /// <summary>Weaves one record of a FASTA text. <paramref name="recordIndex"/> selects it (zero-based).</summary>
         public static FastaMandalaTimeline Compile(
             string fastaText,
             ICodonHexagramCodec codec = null,
@@ -172,13 +180,20 @@ namespace BioChemBitCodec.Bio
             bool stopAtTerminator = false,
             int slidingWindowSize = 4,
             float codonsPerSecond = 2.0f,
-            GeneticCodeTable codeTable = GeneticCodeTable.StandardNuclear)
+            GeneticCodeTable codeTable = GeneticCodeTable.StandardNuclear,
+            int recordIndex = 0)
         {
             var records = FastaParser.Parse(fastaText);
-            if (records.Count == 0 || !records[0].HasKnownBases)
+            if (records.Count == 0)
                 throw new ArgumentException("Input does not contain any valid DNA/RNA bases.", nameof(fastaText));
+            if (recordIndex < 0 || recordIndex >= records.Count)
+                throw new ArgumentOutOfRangeException(nameof(recordIndex), $"Record index must be 0..{records.Count - 1}.");
+            if (!records[recordIndex].HasKnownBases)
+                throw new ArgumentException($"Record '{records[recordIndex].Header}' does not contain any valid DNA/RNA bases.", nameof(fastaText));
 
-            return CompileRecord(records[0], codec, readingFrame, autoOrf, stopAtTerminator, slidingWindowSize, codonsPerSecond, codeTable);
+            return CompileRecord(
+                records[recordIndex], codec, readingFrame, autoOrf, stopAtTerminator,
+                slidingWindowSize, codonsPerSecond, codeTable, recordIndex, records.Count);
         }
 
         public static FastaMandalaTimeline CompileRecord(
@@ -189,7 +204,9 @@ namespace BioChemBitCodec.Bio
             bool stopAtTerminator = false,
             int slidingWindowSize = 4,
             float codonsPerSecond = 2.0f,
-            GeneticCodeTable codeTable = GeneticCodeTable.StandardNuclear)
+            GeneticCodeTable codeTable = GeneticCodeTable.StandardNuclear,
+            int recordIndex = 0,
+            int recordCount = 1)
         {
             if (record == null) throw new ArgumentNullException(nameof(record));
             codec = codec ?? BiochemBitCodec.Instance;
@@ -310,7 +327,9 @@ namespace BioChemBitCodec.Bio
                 distinctChannels,
                 steps,
                 codeTable,
-                ambiguousCodons);
+                ambiguousCodons,
+                recordIndex,
+                recordCount);
         }
     }
 }
