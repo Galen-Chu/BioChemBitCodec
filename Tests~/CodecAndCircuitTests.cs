@@ -185,9 +185,9 @@ namespace BioChemBitCodec.Tests
         }
 
         [Fact]
-        public void All8PuzzleLevels_ReferenceSolutionsConvergeAndVerifyVictory()
+        public void AllPuzzleLevels_ReferenceSolutionsConvergeAndVerifyVictory()
         {
-            Assert.Equal(8, PuzzleLevels.All.Count);
+            Assert.Equal(12, PuzzleLevels.All.Count);
             foreach (var level in PuzzleLevels.All)
             {
                 var graph = level.BuildReferenceSolution();

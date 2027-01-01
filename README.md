@@ -39,13 +39,13 @@ Stacking bases 1→2→3 from bottom (`Line 1`, bit 0) to top (`Line 6`, bit 5) 
 
 ## 🧩 Features
 
-- **Pure C# Core (`Runtime/`)**: Zero external NuGet or `UnityEngine` dependencies (`netstandard2.1`, IL2CPP-safe). Includes bilingual (`NameEn`/`NameZh`, `PromptEn`/`PromptZh`) metadata for all 64 King Wen Hexagrams, 8 progressive Sigil Circuit trials, and 4 curated aquatic biology gene presets.
+- **Pure C# Core (`Runtime/`)**: Zero external NuGet or `UnityEngine` dependencies (`netstandard2.1`, IL2CPP-safe). Includes bilingual (`NameEn`/`NameZh`, `PromptEn`/`PromptZh`) metadata for all 64 King Wen Hexagrams, 12 progressive Sigil Circuit trials, and 4 curated aquatic biology gene presets.
 - **Visual Node Editor & Portable JSON (`Runtime/Serialization/`)**: Reflection-free `MinimalJson` + `CircuitJsonSerializer` (`schemaVersion: "1.0"`) shared identically between the Web Node Editor and Unity.
 - **DNA / FASTA Sequence Loom (`Runtime/Bio/`)**: Parses single- or multi-record FASTA / raw DNA/RNA sequences (Reading Frame `+1/+2/+3`, Auto-ORF from `AUG` to STOP, one record at a time), tracks sliding-window Human Design channel ignition & GC%, and exports Unity shader animation keyframe JSON (`ToAnimationJson()`).
 - **Unity 2D URP & Built-in Integration (`Unity/`, `Editor/`, `Samples~/`)**:
   - Native `ScriptableObject` assets (`SigilCircuitLevelAsset`, `FastaSequenceAsset`)
-  - 1-click Editor menu (`Setup 2D Mandala Scene`, `Import Circuit JSON as ScriptableObject`, `Generate Built-in 8 Levels + 4 Aquatic FASTA Assets`)
-  - **Playable puzzles** (`PuzzleGameController`): all eight levels inside Unity with a gate palette, drag-and-wire board, undo, hints, sounds, saved progress and EN / 繁中 text
+  - 1-click Editor menu (`Setup 2D Mandala Scene`, `Import Circuit JSON as ScriptableObject`, `Generate Built-in 12 Levels + 4 Aquatic FASTA Assets`)
+  - **Playable puzzles** (`PuzzleGameController`): twelve levels inside Unity with a gate palette, drag-and-wire board, undo, hints, sounds, saved progress and EN / 繁中 text
   - `MandalaStrokeRenderer` draws each node or codon at its real gate angle and each completed channel as a beam
   - Custom Inspector verification & JSON export, `KaleidoscopeMandala.shader` (URP 2D & Built-in), and `MandalaRecorderHook` for deterministic 60fps MP4 capture with **Unity Recorder**.
 
@@ -58,14 +58,14 @@ BioChemBitCodec/
 ├── package.json                               # Unity Package Manager (UPM) manifest
 ├── Runtime/                                   # Pure C# (netstandard2.1, zero UnityEngine dependency)
 │   ├── Core/                                  # Nucleotide, Codon, GeneticCode, HexagramTable (EN/ZH), Codecs, RaveMandala
-│   ├── Circuits/                              # BitOperators, CircuitGraph simulator, 8 QA-verified PuzzleLevels (EN/ZH)
+│   ├── Circuits/                              # BitOperators, CircuitGraph simulator, 12 QA-verified PuzzleLevels (EN/ZH)
 │   ├── Mandala/                               # MandalaFieldEmitter (polar fold geometry emitter)
 │   ├── Serialization/                         # MinimalJson (IL2CPP-safe) & CircuitJsonSerializer (JSON schema 1.0)
 │   └── Bio/                                   # FastaParser, AquaticGenePresets (EN/ZH) & FastaMandalaLoom
 ├── Unity/                                     # Unity 2D URP & Built-in integration layer
 │   ├── ScriptableObjects/                     # SigilCircuitLevelAsset & FastaSequenceAsset
 │   ├── Scripts/CodonMandalaController.cs      # Plays puzzles, ScriptableObjects, Web JSON, or FASTA timelines
-│   ├── Scripts/PuzzleGameController.cs        # Playable eight-level puzzle game (UI Toolkit)
+│   ├── Scripts/PuzzleGameController.cs        # Playable puzzle game (UI Toolkit)
 │   ├── Scripts/MandalaStrokeRenderer.cs       # Arcs and channel beams at real wheel angles
 │   ├── Scripts/MandalaRecorderHook.cs         # Fixed-FPS Unity Recorder stepping hook
 │   └── Resources/BioChemBitCodec/KaleidoscopeMandala.shader # 2D polar-fold copperplate etching shader
@@ -97,11 +97,11 @@ Requires **Unity 6 (6000.0)** or newer. Tested on 6000.5.
    ```text
    https://github.com/Galen-Chu/BioChemBitCodec.git
    ```
-   Add `#v0.4.0` to the end to stay on that version.
+   Add `#v0.5.0` to the end to stay on that version.
 3. From Unity's top menu bar, click:
    - **`BioChemBitCodec → 1. Setup 2D Mandala Scene (URP & Built-in)`**
-   - **`BioChemBitCodec → 3. Generate Built-in 8 Levels + 4 Aquatic FASTA Assets`**
-   - **`BioChemBitCodec → 4. Setup Playable Puzzle Scene`** to play the eight levels
+   - **`BioChemBitCodec → 3. Generate Built-in 12 Levels + 4 Aquatic FASTA Assets`**
+   - **`BioChemBitCodec → 4. Setup Playable Puzzle Scene`** to play the levels
    *(Or import **Mandala 2D Sample** from the Package Manager Samples tab.)*
 4. Press **Play** — or pair `MandalaRecorderHook` with **Unity Recorder** for fixed 60fps MP4 rendering.
 
@@ -111,7 +111,7 @@ Run menu **4** and press **Play**, or add `PuzzleGameController` to an empty Gam
 #### Playing your own levels
 1. Draw the **solution** in the web node editor, set the victory conditions and a description, tick the gates to offer, and export the JSON.
 2. Import it in Unity with menu **2**, select the new asset and press **Add to Puzzle Scene** in its Inspector.
-3. Press **Play**. Custom levels follow the eight built-in ones and are always open. The player sees only the inputs and outputs and has to rebuild the circuit.
+3. Press **Play**. Custom levels follow the built-in ones and are always open. The player sees only the inputs and outputs and has to rebuild the circuit.
 
 Turn off `Show Built In Levels` on `PuzzleGameController` to play only your own. Levels that cannot be solved are rejected with the reason; gates that start active cannot be used in a level.
 

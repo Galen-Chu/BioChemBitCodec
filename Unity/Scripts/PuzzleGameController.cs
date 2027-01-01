@@ -9,7 +9,7 @@ using BioChemBitCodec.Serialization;
 namespace BioChemBitCodec.Unity
 {
     /// <summary>
-    /// Playable version of the eight built-in puzzles and of custom levels: place gates, wire them, and light up the mandala.
+    /// Playable version of the built-in puzzles and of custom levels: place gates, wire them, and light up the mandala.
     /// Add it to an empty GameObject and press Play; camera, mandala and UI are created when missing.
     /// UI Toolkit is used so input works with both the Input Manager and the Input System package.
     /// </summary>

@@ -121,7 +121,7 @@ namespace BioChemBitCodec.Editor
             return asset;
         }
 
-        [MenuItem("BioChemBitCodec/3. Generate Built-in 8 Levels + 4 Aquatic FASTA Assets", priority = 3)]
+        [MenuItem("BioChemBitCodec/3. Generate Built-in 12 Levels + 4 Aquatic FASTA Assets", priority = 3)]
         public static void GenerateBuiltInAssets()
         {
             EnsureFolder(GeneratedRoot);

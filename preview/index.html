@@ -90,7 +90,7 @@
         🧬 DNA / FASTA 織布機
       </button>
       <button data-tab="puzzle" data-i18n="tabPuzzle" class="tab-btn px-3 py-1.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]">
-        🧩 8 關試煉
+        🧩 關卡試煉
       </button>
       <button data-tab="table" data-i18n="tabTable" class="tab-btn px-3 py-1.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]">
         📜 64 卦碼總表
@@ -218,6 +218,8 @@
             <button data-add-node="OppositionXor" class="ne-add px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]">+ XOR</button>
             <button data-add-node="TrineOr" class="ne-add px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]">+ OR</button>
             <button data-add-node="ConjunctionAnd" class="ne-add px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]">+ AND</button>
+            <button data-add-node="SquareNand" class="ne-add px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]">+ NAND</button>
+            <button data-add-node="SextileXnor" class="ne-add px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]">+ XNOR</button>
             <button data-add-node="Output" data-i18n="addOutput" class="ne-add px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]">+ 輸出</button>
             <button id="neAutoLayout" data-i18n="neAutoLayout" class="ml-auto px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]">⇄ 自動排版</button>
             <button id="neClear" data-i18n="neClear" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]">清空畫布</button>
@@ -426,7 +428,7 @@
         <!-- TAB 4: Puzzle Panel -->
         <div id="puzzlePanel" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5 space-y-3">
           <div class="flex items-center justify-between">
-            <h2 data-i18n="puzzleHeading" class="text-sm font-semibold">🧩 8 關符陣試煉</h2>
+            <h2 data-i18n="puzzleHeading" class="text-sm font-semibold">🧩 12 關符陣試煉</h2>
             <span id="puzzleStatus" class="text-xs px-2 py-0.5 rounded bg-[var(--background)] border border-[var(--border)]">選擇關卡</span>
           </div>
           <div id="puzzleButtons" class="grid grid-cols-2 gap-1.5 text-xs"></div>
@@ -543,7 +545,7 @@
       pauseOn: '▶ 繼續旋轉', pauseOff: '⏸ 暫停旋轉',
       btnExportPng: '⬇ 匯出圖騰 PNG',
       tabLoom: '🕸️ 自由符陣織機', tabNodeEditor: '🎛️ 節點編輯器 (Unity JSON)',
-      tabFasta: '🧬 DNA / FASTA 織布機', tabPuzzle: '🧩 8 關試煉', tabTable: '📜 64 卦碼總表',
+      tabFasta: '🧬 DNA / FASTA 織布機', tabPuzzle: '🧩 關卡試煉', tabTable: '📜 64 卦碼總表',
       lblFolds: '折數', lblSpeed: '轉速', hdTitle: '⚡ 人類圖通道與能量中心共振',
       loomStep1: '① 選擇起始密碼子（主股 A / 輔助股 B）',
       codecBio: 'BiochemBitCodec (模型 A)', codecRave: 'RaveMandalaCodec (模型 B)',
@@ -578,7 +580,7 @@
       fastaLblCode: '密碼表', fastaAmbiguous: '略過不明密碼子', fastaLblRecord: '選擇序列', fastaLblFrame: '讀碼框 Frame', fastaLblWindow: '通道共振視窗', fastaLblSpeed: '速度',
       fastaPlay: '▶ 播放基因織紋', fastaPause: '⏸ 暫停播放', fastaBtnReset: '⏮ 重頭',
       fastaPeptideHeading: '轉譯胜肽帶（點擊任一胺基酸跳至該密碼子幀）',
-      puzzleHeading: '🧩 8 關符陣試煉', btnSolvePuzzle: '▶ 載入標準解法並織圖', btnOpenInEditor: '🎛️ 在節點編輯器打開',
+      puzzleHeading: '🧩 12 關符陣試煉', btnSolvePuzzle: '▶ 載入標準解法並織圖', btnOpenInEditor: '🎛️ 在節點編輯器打開',
       tableHeading: '64 DNA / RNA 密碼子 ↔ 6-bit ↔ 易經 64 卦 ↔ 胺基酸總表',
       tablePlaceholder: '篩選 ATG / AUG / Leu / 6x / 乾為天...',
       view64Btn: '📋 64 密碼子併列 (1↔1)', viewGroupsBtn: '🧬 胺基酸簡併群組 (多對一 / 一對多)',
@@ -614,7 +616,7 @@
       pauseOn: '▶ Resume Spin', pauseOff: '⏸ Pause Spin',
       btnExportPng: '⬇ Export PNG',
       tabLoom: '🕸️ Free Sigil Loom', tabNodeEditor: '🎛️ Node Editor (Unity JSON)',
-      tabFasta: '🧬 DNA / FASTA Loom', tabPuzzle: '🧩 8 Circuit Trials', tabTable: '📜 64 Codon-Hexagram Table',
+      tabFasta: '🧬 DNA / FASTA Loom', tabPuzzle: '🧩 Circuit Trials', tabTable: '📜 64 Codon-Hexagram Table',
       lblFolds: 'Folds', lblSpeed: 'Speed', hdTitle: '⚡ Human Design Channels & Centers Resonance',
       loomStep1: '① Seed Codons (Primary Strand A / Phase Strand B)',
       codecBio: 'BiochemBitCodec (Model A)', codecRave: 'RaveMandalaCodec (Model B)',
@@ -649,7 +651,7 @@
       fastaLblCode: 'Genetic Code', fastaAmbiguous: 'ambiguous codons skipped', fastaLblRecord: 'Sequence', fastaLblFrame: 'Reading Frame', fastaLblWindow: 'Channel Window', fastaLblSpeed: 'Tempo',
       fastaPlay: '▶ Play Sequence', fastaPause: '⏸ Pause', fastaBtnReset: '⏮ Reset',
       fastaPeptideHeading: 'Translated Peptide Ribbon (click any residue to scrub)',
-      puzzleHeading: '🧩 8 Progressive Circuit Trials', btnSolvePuzzle: '▶ Load Reference Solution', btnOpenInEditor: '🎛️ Open in Node Editor',
+      puzzleHeading: '🧩 12 Progressive Circuit Trials', btnSolvePuzzle: '▶ Load Reference Solution', btnOpenInEditor: '🎛️ Open in Node Editor',
       tableHeading: '64 DNA / RNA Codons ↔ 6-bit ↔ 64 King Wen Hexagrams ↔ Amino Acids',
       tablePlaceholder: 'Filter ATG / AUG / Leu / 6x / Innocence...',
       view64Btn: '📋 64 Codons Side-by-Side (1↔1)', viewGroupsBtn: '🧬 Amino Acid Groups (N→1 / 1→N)',
@@ -860,6 +862,7 @@
     return a1 === a2 ? (lang === 'en' ? '✦ Synonymous (Wobble)' : '✦ 同義突變 (Wobble)') : (lang === 'en' ? 'Missense' : '錯義突變');
   }
 
+  // `ops` is a chain for the loom; `gates` with `wires` is a circuit that only the node editor can show
   const PUZZLES = [
     { id:1, title:'1. 錯卦互補鏈', titleEn:'1. Mirror Strand', prompt:'將起始碼 AUG（#25 天雷無妄）透過錯卦（NOT）化為互補股 UAC（#46 地風升，Tyr）。', promptEn:'Invert start codon AUG (#25 Innocence) through Cuo (NOT) into its Watson-Crick complement UAC (#46 Pushing Upward, Tyr).', a:'AUG', b:'UAC', ops:['CUO'], targetHex:46, targetChan:'', targetCodon:'UAC', palette:['CuoNot','ZongReverse','FlipLine'] },
     { id:2, title:'2. 上爻擺動・同義捷徑', titleEn:'2. Silent Top Line', prompt:'對 UUU（Phe）翻轉上爻（F6），觀察卦象與曼陀羅紋路變化，但胺基酸維持 Phe 不變。', promptEn:'Flip the top line (F6) of UUU (Phe): the hexagram and Mandala transform while Phe stays unchanged via 3rd-base Wobble.', a:'UUU', b:'UAC', ops:['FLIP6'], targetHex:null, targetChan:'', targetCodon:'UUC', targetAmino:'Phe', palette:['FlipLine','CuoNot','ZongReverse'] },
@@ -868,7 +871,11 @@
     { id:5, title:'5. 對相 180° 乾坤融合', titleEn:'5. Opposition Synthesis', prompt:'以對相閘（XOR）融合互補雙股 AUG 與 UAC，激發出純陽 #1 乾為天（GGG，Gly）。', promptEn:'Combine complementary strands AUG & UAC via Opposition (180° XOR) to synthesize pure Yang #1 The Creative (GGG, Gly).', a:'AUG', b:'UAC', ops:['XOR'], targetHex:1, targetChan:'', targetCodon:'GGG', palette:['OppositionXor','ConjunctionAnd','SextileXnor'] },
     { id:6, title:'6. 綜卦顛倒・泰否反轉', titleEn:'6. Inverted Polarity', prompt:'對 #11 地天泰施作綜卦（REV），反轉成 #12 天地否。', promptEn:'Apply Zong (6-bit REV) to #11 Peace to invert it into #12 Standstill.', a:decodeBitsBiochem(HEX_BY_NUM[11].bits), b:'UAC', ops:['ZONG'], targetHex:12, targetChan:'', palette:['ZongReverse','HuNuclear','FlipLine'] },
     { id:7, title:'7. 點亮力量通道 34-57', titleEn:'7. Channel of Power 34-57', prompt:'從 #34 雷天大壯出發，與互補密鑰進行對相（XOR）生成 #57 巽為風，點亮人類圖 34-57 力量通道！', promptEn:'Start from Gate 34 (Power of the Great) and XOR with a phase key to emit Gate 57 (The Gentle Wind), igniting Channel 34-57!', a:decodeBitsBiochem(HEX_BY_NUM[34].bits), b:decodeBitsBiochem(HEX_BY_NUM[34].bits ^ HEX_BY_NUM[57].bits), ops:['XOR'], targetHex:57, targetChan:'34-57', palette:['OppositionXor','TrineOr','ConjunctionAnd'] },
-    { id:8, title:'8. 三股共鳴・腦波 20-57', titleEn:'8. Tri-Strand Brainwave 20-57', prompt:'AUG（#25）經互卦得 #53，翻轉三爻（F3）成 #20，再與錯卦 #46 三分相（OR）點亮 #57，接通 20-57 腦波通道！', promptEn:'AUG (#25) -> HU (#53) -> Flip L3 (#20) -> Trine OR with #46 emits #57, igniting Human Design Channel 20-57 (Brainwave)!', a:'AUG', b:decodeBitsBiochem(HEX_BY_NUM[46].bits), ops:['HU','FLIP3','OR'], targetHex:57, targetChan:'20-57', palette:['CuoNot','HuNuclear','FlipLine','TrineOr','OppositionXor'] }
+    { id:8, title:'8. 三股共鳴・腦波 20-57', titleEn:'8. Tri-Strand Brainwave 20-57', prompt:'AUG（#25）經互卦得 #53，翻轉三爻（F3）成 #20，再與錯卦 #46 三分相（OR）點亮 #57，接通 20-57 腦波通道！', promptEn:'AUG (#25) -> HU (#53) -> Flip L3 (#20) -> Trine OR with #46 emits #57, igniting Human Design Channel 20-57 (Brainwave)!', a:'AUG', b:decodeBitsBiochem(HEX_BY_NUM[46].bits), ops:['HU','FLIP3','OR'], targetHex:57, targetChan:'20-57', palette:['CuoNot','HuNuclear','FlipLine','TrineOr','OppositionXor'] },
+    { id:9, title:'9. 四分相自照', titleEn:'9. Square Mirror', prompt:'這一關沒有錯卦閘。將 AUG（#25 天雷無妄）同時接到四分相閘（NAND）的兩個輸入埠，映出互補股 UAC（#46 地風升）。', promptEn:'There is no Cuo gate here. Feed AUG (#25 Innocence) into both inputs of a Square gate (90° NAND) to mirror it into its complement UAC (#46 Pushing Upward).', a:'AUG', b:null, gates:['SquareNand'], wires:[['inA','g1',0],['inA','g1',1],['g1','out',0]], targetHex:46, targetChan:'', targetCodon:'UAC', palette:['SquareNand','ConjunctionAnd','TrineOr'] },
+    { id:10, title:'10. 六分相・點亮啟發通道 1-8', titleEn:'10. Where Strands Agree', prompt:'以六分相（XNOR）找出 UUU（#64 火水未濟）與 AAC（#36 地火明夷）相同的爻，得到 #8 水地比；再用四分相（NAND）化為純陽 #1 乾為天，點亮人類圖 1-8 啟發通道。', promptEn:'Use Sextile (60° XNOR) to find where UUU (#64 Before Completion) and AAC (#36 Darkening of the Light) agree: #8 Holding Together. Then reach pure Yang #1 The Creative via Square (90° NAND), igniting Channel 1-8 (Inspiration).', a:'UUU', b:'AAC', gates:['SextileXnor','SquareNand'], wires:[['inA','g1',0],['inB','g1',1],['inA','g2',0],['g1','g2',1],['g2','out',0]], targetHex:1, targetChan:'1-8', palette:['SextileXnor','SquareNand','ConjunctionAnd','TrineOr'] },
+    { id:11, title:'11. 負負得正・點亮突變通道 3-60', titleEn:'11. Two Squares Make a Union', prompt:'起始碼 AUG（#25 天雷無妄）與 GCA（#60 水澤節）共有的陽爻就是 #3 水雷屯（ACA）。這裡沒有合相閘（AND），請用四分相（NAND）組出它，點亮人類圖 3-60 突變通道。', promptEn:'The Yang lines shared by start codon AUG (#25 Innocence) and GCA (#60 Limitation) form #3 Difficulty at the Beginning (ACA). There is no Conjunction gate (AND): build it from Square gates (90° NAND) to ignite Channel 3-60 (Mutation).', a:'AUG', b:'GCA', gates:['SquareNand','SquareNand'], wires:[['inA','g1',0],['inB','g1',1],['g1','g2',0],['g1','g2',1],['g2','out',0]], targetHex:3, targetChan:'3-60', palette:['SquareNand','TrineOr','SextileXnor'] },
+    { id:12, title:'12. 四重四分相・點亮抽象通道 47-64', titleEn:'12. Four Squares', prompt:'用四個四分相閘（NAND）重現對相（XOR）：由 UUU（#64 火水未濟）與 CCG（#20 風地觀）得到 UUA（#47 澤水困），點亮人類圖 47-64 抽象通道。', promptEn:'Rebuild Opposition (XOR) from four Square gates (90° NAND): turn UUU (#64 Before Completion) and CCG (#20 Contemplation) into UUA (#47 Oppression), igniting Channel 47-64 (Abstraction).', a:'UUU', b:'CCG', gates:['SquareNand','SquareNand','SquareNand','SquareNand'], wires:[['inA','g1',0],['inB','g1',1],['inA','g2',0],['g1','g2',1],['g1','g3',0],['inB','g3',1],['g2','g4',0],['g3','g4',1],['g4','out',0]], targetHex:47, targetChan:'47-64', targetCodon:'UUA', palette:['SquareNand','ConjunctionAnd'] }
   ];
 
   // Curated Aquatic Biology Gene Presets (100% parity with Runtime/Bio/FastaParser.cs)
@@ -1177,6 +1184,20 @@
     const nodes = [
       { id:'inA', kind:'Input', codon:pz.a, bits:encodeCodonBiochem(pz.a), lineParam:6, startActive:true, x:22, y:56 }
     ];
+    const finish = wires => ({
+      schemaVersion:'1.0', id:`puzzle-${pz.id}`, title: lang === 'en' ? pz.titleEn : pz.title, codec:'biochem', maxTicks:12, foldSymmetry:folds,
+      description: lang === 'en' ? pz.promptEn : pz.prompt,
+      nodes, wires, palette: [...pz.palette],
+      victory: { targetOutputNode:'out', targetHexagram:pz.targetHex, requiredChannel:pz.targetChan, targetCodon:pz.targetCodon, targetAminoAcid:pz.targetAmino }
+    });
+    if (pz.gates) {
+      if (pz.b) nodes.push({ id:'inB', kind:'Input', codon:pz.b, bits:encodeCodonBiochem(pz.b), lineParam:6, startActive:true, x:22, y:200 });
+      pz.gates.forEach((kind, idx) => nodes.push({ id:`g${idx + 1}`, kind, codon:null, bits:0, lineParam:6, startActive:false, x:0, y:0 }));
+      nodes.push({ id:'out', kind:'Output', codon:null, bits:0, lineParam:6, startActive:false, x:0, y:0 });
+      const doc = finish(pz.wires.map(([from, to, slot]) => ({ from, to, slot })));
+      autoLayout(doc);
+      return doc;
+    }
     const usesB = pz.ops.some(op => op === 'XOR' || op === 'AND' || op === 'OR');
     if (usesB) {
       nodes.push({ id:'inB', kind:'Input', codon:pz.b, bits:encodeCodonBiochem(pz.b), lineParam:6, startActive:true, x:22, y:200 });
@@ -1195,12 +1216,7 @@
     });
     nodes.push({ id:'out', kind:'Output', codon:null, bits:0, lineParam:6, startActive:false, x:Math.min(478, 176 + pz.ops.length * 140), y: usesB ? 168 : 56 });
     wires.push({ from: prev, to: 'out', slot: 0 });
-    return {
-      schemaVersion:'1.0', id:`puzzle-${pz.id}`, title: lang === 'en' ? pz.titleEn : pz.title, codec:'biochem', maxTicks:12, foldSymmetry:folds,
-      description: lang === 'en' ? pz.promptEn : pz.prompt,
-      nodes, wires, palette: [...pz.palette],
-      victory: { targetOutputNode:'out', targetHexagram:pz.targetHex, requiredChannel:pz.targetChan, targetCodon:pz.targetCodon, targetAminoAcid:pz.targetAmino }
-    };
+    return finish(wires);
   }
 
   function simulateNodeDoc(doc) {
@@ -2173,17 +2189,18 @@
       b.onclick = () => {
         activePuzzle = pz;
         document.getElementById('puzzlePrompt').textContent = lang === 'en' ? pz.promptEn : pz.prompt;
-        document.getElementById('puzzleStatus').textContent = `${T('levelWord')} ${pz.id} / 8`;
+        document.getElementById('puzzleStatus').textContent = `${T('levelWord')} ${pz.id} / ${PUZZLES.length}`;
       };
       wrap.appendChild(b);
     });
     document.getElementById('puzzlePrompt').textContent = lang === 'en' ? activePuzzle.promptEn : activePuzzle.prompt;
-    document.getElementById('puzzleStatus').textContent = `${T('levelWord')} ${activePuzzle.id} / 8`;
+    document.getElementById('puzzleStatus').textContent = `${T('levelWord')} ${activePuzzle.id} / ${PUZZLES.length}`;
   }
 
   function initPuzzles() {
     renderPuzzleList();
     document.getElementById('btnSolvePuzzle').onclick = () => {
+      if (activePuzzle.gates) { document.getElementById('btnOpenPuzzleInEditor').click(); return; }
       setCodec('biochem');
       document.getElementById('inputCodonA').value = activePuzzle.a;
       document.getElementById('inputCodonB').value = activePuzzle.b;
