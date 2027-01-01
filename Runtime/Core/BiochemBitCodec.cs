@@ -26,7 +26,7 @@ namespace BioChemBitCodec.Core
     /// Encodes each base as (Purine, Keto): G=11, A=10, U=01, C=00, stacked bottom-to-top.
     /// Guarantees:
     ///   - Cuo (6-bit NOT) == exact Watson-Crick complement (64/64)
-    ///   - Top-line flip (bit 5) == 3rd-position Wobble transition (A↔G, C↔U; 28/32 synonymous)
+    ///   - Top-line flip (bit 5) == 3rd-position Wobble transition (A↔G, C↔U; 30/32 synonymous)
     ///   - GGG = #1 乾為天 (Gly), CCC = #2 坤為地 (Pro), AUG = #25 天雷無妄 (Met Start)
     /// </summary>
     public sealed class BiochemBitCodec : ICodonHexagramCodec

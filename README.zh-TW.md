@@ -53,7 +53,7 @@ $$4^3 \text{ DNA/RNA 密碼子} \;\cong\; 2^6 \text{ 易經六十四卦} \;\cong
 
 ### 1. 執行純 C# 單元測試（`.NET SDK`）
 ```bash
-dotnet test Tests/BioChemBitCodec.Tests.csproj --configuration Release
+dotnet test Tests~/BioChemBitCodec.Tests.csproj --configuration Release
 ```
 
 ### 2. 在 Unity 透過 Package Manager（UPM）安裝

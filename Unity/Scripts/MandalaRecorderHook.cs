@@ -8,7 +8,6 @@ namespace BioChemBitCodec.Unity
     /// </summary>
     public sealed class MandalaRecorderHook : MonoBehaviour
     {
-        [SerializeField] private CodonMandalaController controller;
         [SerializeField] private int targetFps = 60;
         [SerializeField] private float durationSeconds = 12f;
         [SerializeField] private bool enableCaptureFramerateOnStart = false;
@@ -27,7 +26,7 @@ namespace BioChemBitCodec.Unity
 
         private void Update()
         {
-            if (!enableCaptureFramerateOnStart || controller == null) return;
+            if (!enableCaptureFramerateOnStart) return;
 
             _capturedFrames++;
             if (_capturedFrames >= TotalFrames)
@@ -40,7 +39,7 @@ namespace BioChemBitCodec.Unity
 
         private void OnDisable()
         {
-            Time.captureFramerate = 0;
+            if (enableCaptureFramerateOnStart) Time.captureFramerate = 0;
         }
     }
 }

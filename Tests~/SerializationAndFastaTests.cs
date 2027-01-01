@@ -198,8 +198,7 @@ ATGNNGCT
         [Fact]
         public void UpmSampleDataFiles_ParseAndVerifyCleanly()
         {
-            string repoRoot = System.IO.Path.GetFullPath(
-                System.IO.Path.Combine(System.AppContext.BaseDirectory, "..", "..", "..", ".."));
+            string repoRoot = FindPackageRoot();
             string levelJsonPath = System.IO.Path.Combine(
                 repoRoot, "Samples~", "Mandala2DSample", "Data", "level08_brainwave_20_57.json");
             string fastaPath = System.IO.Path.Combine(
@@ -218,6 +217,92 @@ ATGNNGCT
             var timeline = FastaMandalaLoom.Compile(System.IO.File.ReadAllText(fastaPath), autoOrf: true);
             Assert.Contains("TYG", timeline.PeptideSequence);
             Assert.True(timeline.Steps.Count >= 60);
+        }
+
+        [Theory]
+        [InlineData("ZongRev")]     // emitted by Web Node Editor exports before the name was aligned
+        [InlineData("ZongReverse")]
+        public void CircuitJson_AcceptsBothZongKindNames(string kind)
+        {
+            string json = "{\"nodes\":[{\"id\":\"a\",\"kind\":\"Input\",\"codon\":\"AUG\"},{\"id\":\"g\",\"kind\":\"" + kind + "\"},"
+                + "{\"id\":\"out\",\"kind\":\"Output\"}],\"wires\":[{\"from\":\"a\",\"to\":\"g\",\"slot\":0},{\"from\":\"g\",\"to\":\"out\",\"slot\":0}]}";
+            CircuitDocument doc = CircuitJsonSerializer.FromJson(json);
+            byte aug = BiochemBitCodec.Instance.Encode(Codon.Parse("AUG"));
+            Assert.Equal(BitOperators.Zong(aug), doc.Simulate().FinalSnapshot.Nodes["out"].Bits);
+            Assert.Contains("\"ZongReverse\"", CircuitJsonSerializer.ToJson(doc));
+        }
+
+        [Fact]
+        public void WebNodeEditor_GateKinds_AllExistInCSharp()
+        {
+            string html = System.IO.File.ReadAllText(System.IO.Path.Combine(FindPackageRoot(), "preview", "index.html"));
+            int start = html.IndexOf("function evalGateKind", System.StringComparison.Ordinal);
+            string body = html.Substring(start, html.IndexOf("default:", start, System.StringComparison.Ordinal) - start);
+            var kinds = System.Text.RegularExpressions.Regex.Matches(body, "case '(\\w+)'");
+            Assert.Equal(System.Enum.GetNames(typeof(GateKind)).Length, kinds.Count);
+            foreach (System.Text.RegularExpressions.Match m in kinds)
+                Assert.Contains(m.Groups[1].Value, System.Enum.GetNames(typeof(GateKind)));
+        }
+
+        private static string FindPackageRoot()
+        {
+            var dir = new System.IO.DirectoryInfo(System.AppContext.BaseDirectory);
+            while (dir != null && !System.IO.File.Exists(System.IO.Path.Combine(dir.FullName, "package.json")))
+                dir = dir.Parent;
+            Assert.NotNull(dir);
+            return dir.FullName;
+        }
+
+        [Fact]
+        public void UpmPackage_EveryImportedAssetHasMetaWithUniqueGuid()
+        {
+            // Unity ignores meta-less files in immutable (git URL / registry) packages
+            var guids = new HashSet<string>();
+            int count = 0;
+
+            void Visit(string folder)
+            {
+                foreach (string path in System.IO.Directory.GetFileSystemEntries(folder))
+                {
+                    string name = System.IO.Path.GetFileName(path);
+                    if (name.StartsWith(".") || name.EndsWith("~")) continue;
+                    if (name.EndsWith(".meta"))
+                    {
+                        string asset = path.Substring(0, path.Length - 5);
+                        Assert.True(System.IO.File.Exists(asset) || System.IO.Directory.Exists(asset), $"Orphan meta: {path}");
+                        continue;
+                    }
+
+                    Assert.True(System.IO.File.Exists(path + ".meta"), $"Missing meta: {path}");
+                    var m = System.Text.RegularExpressions.Regex.Match(
+                        System.IO.File.ReadAllText(path + ".meta"), @"(?m)^guid: ([0-9a-f]{32})\r?$");
+                    Assert.True(m.Success, $"Invalid guid: {path}.meta");
+                    Assert.True(guids.Add(m.Groups[1].Value), $"Duplicate guid: {path}.meta");
+                    count++;
+                    if (System.IO.Directory.Exists(path)) Visit(path);
+                }
+            }
+
+            Visit(FindPackageRoot());
+            Assert.True(count > 30);
+        }
+
+        [Fact]
+        public void BuiltInPuzzles_ExportVictoryRules_ThatPassSolutionAndRejectUnsolvedCircuit()
+        {
+            foreach (var level in PuzzleLevels.All)
+            {
+                CircuitDocument doc = CircuitJsonSerializer.FromJson(CircuitJsonSerializer.ToJson(level.ToDocument()));
+                Assert.NotNull(doc.Victory);
+                Assert.False(doc.Victory.IsEmpty);
+                Assert.True(doc.Victory.Evaluate(doc.Simulate()), $"Level {level.Number} rule rejects its own solution.");
+
+                // Bypass every gate: wire the first input straight to the output
+                var unsolved = new CircuitDocument();
+                unsolved.Nodes.AddRange(doc.Nodes.FindAll(n => n.Kind == GateKind.Input || n.Kind == GateKind.Output));
+                unsolved.Wires.Add(new CircuitWireDto { From = unsolved.Nodes[0].Id, To = "out", Slot = 0 });
+                Assert.False(doc.Victory.Evaluate(unsolved.Simulate()), $"Level {level.Number} rule accepts an unsolved circuit.");
+            }
         }
 
         [Fact]

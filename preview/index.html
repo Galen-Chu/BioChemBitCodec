@@ -212,7 +212,7 @@
           <div class="flex flex-wrap items-center gap-1.5 text-xs">
             <button data-add-node="Input" data-i18n="addInput" class="ne-add px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]">+ 輸入</button>
             <button data-add-node="CuoNot" data-i18n="addCuo" class="ne-add px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]">+ 錯卦 NOT</button>
-            <button data-add-node="ZongRev" data-i18n="addZong" class="ne-add px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]">+ 綜卦 REV</button>
+            <button data-add-node="ZongReverse" data-i18n="addZong" class="ne-add px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]">+ 綜卦 REV</button>
             <button data-add-node="HuNuclear" data-i18n="addHu" class="ne-add px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]">+ 互卦 HU</button>
             <button data-add-node="FlipLine" data-i18n="addFlip" class="ne-add px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]">+ 動爻</button>
             <button data-add-node="OppositionXor" class="ne-add px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]">+ XOR</button>
@@ -251,7 +251,7 @@
                 <select id="neNodeKind" class="w-full px-1.5 py-1 rounded bg-[var(--card)] border border-[var(--border)]">
                   <option value="Input" data-i18n="kindInput">Input (輸入)</option>
                   <option value="CuoNot" data-i18n="kindCuoNot">CuoNot (錯卦)</option>
-                  <option value="ZongRev" data-i18n="kindZongRev">ZongRev (綜卦)</option>
+                  <option value="ZongReverse" data-i18n="kindZongReverse">ZongReverse (綜卦)</option>
                   <option value="HuNuclear" data-i18n="kindHuNuclear">HuNuclear (互卦)</option>
                   <option value="FlipLine" data-i18n="kindFlipLine">FlipLine (動爻)</option>
                   <option value="ConjunctionAnd" data-i18n="kindConjunctionAnd">ConjunctionAnd (合相 AND)</option>
@@ -561,7 +561,7 @@
       statHex: '走訪卦象', statSyn: '同義轉移', statStop: '終止碼', frameWord: '幀', levelWord: '關卡',
       nodesWord: '節點', wiresWord: '連線', startFrame: '起始讀框',
       tipRandA: '隨機密碼子', tipCompB: '設為 A 的互補股', tipFlipLine: 'FlipLine 爻位 (1..6)',
-      kindInput: 'Input (輸入)', kindCuoNot: 'CuoNot (錯卦)', kindZongRev: 'ZongRev (綜卦)',
+      kindInput: 'Input (輸入)', kindCuoNot: 'CuoNot (錯卦)', kindZongReverse: 'ZongReverse (綜卦)',
       kindHuNuclear: 'HuNuclear (互卦)', kindFlipLine: 'FlipLine (動爻)',
       kindConjunctionAnd: 'ConjunctionAnd (合相 AND)', kindOppositionXor: 'OppositionXor (對相 XOR)',
       kindTrineOr: 'TrineOr (三分 OR)', kindSquareNand: 'SquareNand (四分 NAND)',
@@ -629,7 +629,7 @@
       statHex: 'Hexagrams', statSyn: 'Synonymous', statStop: 'STOP', frameWord: 'Frame', levelWord: 'Level',
       nodesWord: 'nodes', wiresWord: 'wires', startFrame: 'ORF Start',
       tipRandA: 'Random codon', tipCompB: 'Set to complement of A', tipFlipLine: 'FlipLine line index (1..6)',
-      kindInput: 'Input', kindCuoNot: 'CuoNot (NOT)', kindZongRev: 'ZongRev (REV)',
+      kindInput: 'Input', kindCuoNot: 'CuoNot (NOT)', kindZongReverse: 'ZongReverse (REV)',
       kindHuNuclear: 'HuNuclear (HU)', kindFlipLine: 'FlipLine (1..6)',
       kindConjunctionAnd: 'ConjunctionAnd (AND)', kindOppositionXor: 'OppositionXor (XOR)',
       kindTrineOr: 'TrineOr (OR)', kindSquareNand: 'SquareNand (NAND)',
@@ -774,7 +774,7 @@
     switch (kind) {
       case 'Input': case 'Output': return a & 63;
       case 'CuoNot': return (~a) & 63;
-      case 'ZongRev': return reverse6(a);
+      case 'ZongReverse': return reverse6(a);
       case 'HuNuclear': return (((a >> 2) & 7) << 3) | ((a >> 1) & 7);
       case 'FlipLine': return (a ^ (1 << (Math.max(1, Math.min(6, lineParam)) - 1))) & 63;
       case 'ConjunctionAnd': return (a & b) & 63;
@@ -787,12 +787,12 @@
   }
   const BINARY_KINDS = new Set(['ConjunctionAnd','OppositionXor','TrineOr','SquareNand','SextileXnor']);
   const KIND_SHORT_ZH = {
-    Input:'INPUT', Output:'OUT', CuoNot:'錯卦 NOT', ZongRev:'綜卦 REV',
+    Input:'INPUT', Output:'OUT', CuoNot:'錯卦 NOT', ZongReverse:'綜卦 REV',
     HuNuclear:'互卦 HU', FlipLine:'動爻 FLIP', ConjunctionAnd:'合相 AND',
     OppositionXor:'對相 XOR', TrineOr:'三分 OR', SquareNand:'四分 NAND', SextileXnor:'六分 XNOR'
   };
   const KIND_SHORT_EN = {
-    Input:'INPUT', Output:'OUT', CuoNot:'Cuo NOT', ZongRev:'Zong REV',
+    Input:'INPUT', Output:'OUT', CuoNot:'Cuo NOT', ZongReverse:'Zong REV',
     HuNuclear:'Hu HU', FlipLine:'Flip', ConjunctionAnd:'AND',
     OppositionXor:'XOR', TrineOr:'OR', SquareNand:'NAND', SextileXnor:'XNOR'
   };
@@ -1134,7 +1134,7 @@
     }
     const wires = [];
     let prev = 'inA';
-    const opMap = { CUO:['CuoNot',6], ZONG:['ZongRev',6], HU:['HuNuclear',6], FLIP6:['FlipLine',6], FLIP3:['FlipLine',3], FLIP1:['FlipLine',1], XOR:['OppositionXor',6], AND:['ConjunctionAnd',6], OR:['TrineOr',6] };
+    const opMap = { CUO:['CuoNot',6], ZONG:['ZongReverse',6], HU:['HuNuclear',6], FLIP6:['FlipLine',6], FLIP3:['FlipLine',3], FLIP1:['FlipLine',1], XOR:['OppositionXor',6], AND:['ConjunctionAnd',6], OR:['TrineOr',6] };
     pz.ops.forEach((op, idx) => {
       const [kind, line] = opMap[op];
       const id = `g${idx + 1}`;
@@ -1597,7 +1597,7 @@
         maxTicks: parsed.maxTicks || 12,
         foldSymmetry: parsed.foldSymmetry || 12,
         nodes: parsed.nodes.map((n, i) => ({
-          id: n.id || `n${i}`, kind: n.kind || 'Output', codon: n.codon || null,
+          id: n.id || `n${i}`, kind: n.kind === 'ZongRev' ? 'ZongReverse' : (n.kind || 'Output'), codon: n.codon || null,
           bits: n.bits || 0, lineParam: n.lineParam || 6, startActive: !!n.startActive,
           x: typeof n.x === 'number' ? n.x : 40 + (i % 4) * 130,
           y: typeof n.y === 'number' ? n.y : 50 + Math.floor(i / 4) * 110

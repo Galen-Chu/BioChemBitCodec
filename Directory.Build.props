@@ -1,0 +1,7 @@
+<Project>
+  <!-- Keep bin/obj out of the folders Unity imports: generated obj/*.cs would be compiled into the asmdefs. -->
+  <PropertyGroup>
+    <UseArtifactsOutput>true</UseArtifactsOutput>
+    <ArtifactsPath>$(MSBuildThisFileDirectory).artifacts</ArtifactsPath>
+  </PropertyGroup>
+</Project>

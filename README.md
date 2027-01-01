@@ -67,7 +67,7 @@ BioChemBitCodec/
 │   └── Shaders/KaleidoscopeMandala.shader     # 2D polar-fold copperplate etching shader
 ├── Editor/                                    # Unity Editor menu (1-click scene setup, JSON importer, Inspector QA)
 ├── Samples~/Mandala2DSample/                  # Importable UPM Sample (bilingual HUD bootstrap, Level 8 JSON, GFP FASTA)
-├── Tests/                                     # xUnit test suite (`dotnet test`)
+├── Tests~/                                    # xUnit test suite (`dotnet test`)
 └── preview/index.html                         # Bilingual Copperplate Mandala + Node Editor + DNA/FASTA Loom
 ```
 
@@ -77,7 +77,7 @@ BioChemBitCodec/
 
 ### 1. Run Pure C# Unit Tests (`.NET SDK`)
 ```bash
-dotnet test Tests/BioChemBitCodec.Tests.csproj --configuration Release
+dotnet test Tests~/BioChemBitCodec.Tests.csproj --configuration Release
 ```
 
 ### 2. Install in Unity via Package Manager (UPM)
