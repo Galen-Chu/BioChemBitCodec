@@ -147,9 +147,9 @@ namespace BioChemBitCodec.Unity
 
         private void BuildUi()
         {
-            _panelSettings = ScriptableObject.CreateInstance<PanelSettings>();
+            // Copied from an asset: settings created from code lack the shader and text data references that player builds need
+            _panelSettings = Instantiate(Resources.Load<PanelSettings>("BioChemBitCodec/PuzzlePanel"));
             _panelSettings.name = "BioChemBitCodec Puzzle Panel";
-            _panelSettings.themeStyleSheet = Resources.Load<ThemeStyleSheet>("BioChemBitCodec/RuntimeTheme");
             _panelSettings.scaleMode = PanelScaleMode.ScaleWithScreenSize;
             _panelSettings.referenceResolution = new Vector2Int(1280, 720);
             _panelSettings.match = 0.5f;
