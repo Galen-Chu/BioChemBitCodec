@@ -4,10 +4,19 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 
 ## [Unreleased]
 
+### Added
+- FASTA texts with several records: choose which one to weave, in C# (`recordIndex`), on Unity components and assets, and in the web loom.
+- Web node editor: target codon and target amino acid as victory conditions.
+
 ### Changed
+- Auto-ORF ends at the first in-frame STOP. It used to read on to the end of the sequence.
+- `CircuitJsonSerializer.FromJson` and the web import reject circuits that cannot run, such as a wire to a missing node, and name the problem.
+- The web loom computes GC% over the whole sequence, like the C# loom.
 - The minimum version is now Unity 6 (6000.0). Unity 2021.3 was listed before but never tested.
 
 ### Fixed
+- The web node editor keeps the codon and amino acid conditions, the output node, the description and the fold symmetry of an imported circuit when exporting it again.
+- Menu **2. Import Circuit JSON** shows a dialog when a file cannot be imported.
 - `MandalaRecorderHook` no longer clears the capture rate after its configured duration. Longer Unity Recorder videos changed speed from that point on.
 - The puzzle UI is English in WebGL builds without a `Ui Font`, instead of showing empty labels.
 - The output node of a puzzle is no longer cut off in windows that are not 16:9.

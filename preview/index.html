@@ -284,7 +284,7 @@
               <span data-i18n="neVictoryHeading" class="font-semibold">關卡勝出條件 &amp; Unity JSON 匯出入</span>
               <span id="neVictoryBadge" class="font-mono text-[var(--primary)]">—</span>
             </div>
-            <div class="grid grid-cols-3 gap-2">
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
               <label class="space-y-0.5">
                 <span data-i18n="neLblTitle" class="text-[var(--muted-foreground)] block">關卡名稱</span>
                 <input id="neTitle" value="自訂符陣 · 腦波通道" class="w-full px-2 py-1 rounded bg-[var(--card)] border border-[var(--border)]" />
@@ -296,6 +296,14 @@
               <label class="space-y-0.5">
                 <span data-i18n="neLblTargetChan" class="text-[var(--muted-foreground)] block">必亮通道 (選填)</span>
                 <input id="neTargetChan" placeholder="20-57" value="20-57" class="w-full font-mono px-2 py-1 rounded bg-[var(--card)] border border-[var(--border)]" />
+              </label>
+              <label class="space-y-0.5">
+                <span data-i18n="neLblTargetCodon" class="text-[var(--muted-foreground)] block">目標密碼子 (選填)</span>
+                <input id="neTargetCodon" maxlength="3" placeholder="UGG" class="w-full font-mono uppercase px-2 py-1 rounded bg-[var(--card)] border border-[var(--border)]" />
+              </label>
+              <label class="space-y-0.5">
+                <span data-i18n="neLblTargetAmino" class="text-[var(--muted-foreground)] block">目標胺基酸 (選填)</span>
+                <select id="neTargetAmino" class="w-full font-mono px-1.5 py-1 rounded bg-[var(--card)] border border-[var(--border)]"></select>
               </label>
             </div>
             <div class="flex flex-wrap gap-2 pt-1">
@@ -378,7 +386,11 @@
             </label>
             <label class="flex items-end pb-1 gap-1.5 cursor-pointer">
               <input id="fastaAutoOrf" type="checkbox" checked class="accent-[var(--primary)]" />
-              <span>Auto-ORF (AUG)</span>
+              <span>Auto-ORF (AUG → STOP)</span>
+            </label>
+            <label id="fastaRecordRow" class="hidden space-y-0.5 col-span-2">
+              <span data-i18n="fastaLblRecord" class="text-[var(--muted-foreground)] block">選擇序列</span>
+              <select id="fastaRecord" class="w-full bg-[var(--background)] border border-[var(--border)] rounded px-2 py-1"></select>
             </label>
           </div>
 
@@ -548,14 +560,14 @@
       neInspectorTitle: '節點屬性檢查器', neDeleteNode: '🗑 刪除選取節點',
       neLblId: '節點 ID', neLblKind: '類型 Kind', neLblCodonLine: '密碼子 / 爻位', neLblStartActive: '初始啟動 (振盪栓鎖)',
       neVictoryHeading: '關卡勝出條件 & Unity JSON 匯出入',
-      neLblTitle: '關卡名稱', neLblTargetHex: '目標卦號 (選填)', neLblTargetChan: '必亮通道 (選填)',
+      neLblTitle: '關卡名稱', neLblTargetHex: '目標卦號 (選填)', neLblTargetChan: '必亮通道 (選填)', neLblTargetCodon: '目標密碼子 (選填)', neLblTargetAmino: '目標胺基酸 (選填)',
       neBtnDownload: '⬇ 匯出 Unity JSON', neBtnCopy: '📋 複製 JSON', neBtnCopied: '✓ 已複製',
       neBtnImportFile: '⬆ 載入 .json 檔', neBtnToggleJson: '{ } 檢視 / 貼上 JSON', neBtnApplyJson: '套用貼上的 JSON',
       fastaHeading: '🧬 DNA / FASTA 基因序列曼陀羅織布機',
       fastaSubtitle: '貼上任意 DNA / RNA / FASTA 序列或選用水生生物基因，逐密碼子織出圖騰並匯出 Unity 動畫軌',
       fastaExportAnim: '⬇ 匯出 Unity 動畫 JSON',
       fastaInputHint: 'FASTA 或純鹼基序列（自動忽略空白、數字並轉 T→U）',
-      fastaLblCode: '密碼表', fastaAmbiguous: '略過不明密碼子', fastaLblFrame: '讀碼框 Frame', fastaLblWindow: '通道共振視窗', fastaLblSpeed: '速度',
+      fastaLblCode: '密碼表', fastaAmbiguous: '略過不明密碼子', fastaLblRecord: '選擇序列', fastaLblFrame: '讀碼框 Frame', fastaLblWindow: '通道共振視窗', fastaLblSpeed: '速度',
       fastaPlay: '▶ 播放基因織紋', fastaPause: '⏸ 暫停播放', fastaBtnReset: '⏮ 重頭',
       fastaPeptideHeading: '轉譯胜肽帶（點擊任一胺基酸跳至該密碼子幀）',
       puzzleHeading: '🧩 8 關符陣試煉', btnSolvePuzzle: '▶ 載入標準解法並織圖', btnOpenInEditor: '🎛️ 在節點編輯器打開',
@@ -581,7 +593,9 @@
       kindTrineOr: 'TrineOr (三分 OR)', kindSquareNand: 'SquareNand (四分 NAND)',
       kindSextileXnor: 'SextileXnor (六分 XNOR)', kindOutput: 'Output (輸出)',
       defaultNeTitle: '自訂符陣 · 腦波通道', oscTitle: '回饋振盪曼陀羅織機', importedTitle: '匯入的符陣關卡',
-      wireClickRemove: '點擊刪除連線', jsonErrPrefix: 'JSON 格式錯誤：', jsonMissingArrays: '缺少 nodes 或 wires 陣列'
+      wireClickRemove: '點擊刪除連線', jsonErrPrefix: 'JSON 格式錯誤：', jsonMissingArrays: '缺少 nodes 或 wires 陣列',
+      jsonNoNodes: '電路沒有任何節點', jsonSchema: '不支援的 schemaVersion：', jsonNoId: '有節點缺少 id', jsonDuplicateId: '節點 id 重複：', jsonKind: '未知的節點類型：',
+      jsonCodon: '不是有效的密碼子：', jsonLine: '爻位必須是 1 到 6，節點：', jsonWire: '連線接到不存在的節點：', jsonSlot: '連線的 slot 必須是 0 或 1：', jsonHex: '目標卦號必須是 1 到 64：', jsonAmino: '未知的胺基酸：'
     },
     en: {
       docTitle: 'BioChemBitCodec · Codon Mandala × Node Editor × DNA Loom',
@@ -617,14 +631,14 @@
       neInspectorTitle: 'Node Inspector', neDeleteNode: '🗑 Delete Node',
       neLblId: 'Node ID', neLblKind: 'Gate Kind', neLblCodonLine: 'Codon / Line', neLblStartActive: 'StartActive (Latch)',
       neVictoryHeading: 'Victory Rule & Unity JSON Export/Import',
-      neLblTitle: 'Level Title', neLblTargetHex: 'Target Hex (opt)', neLblTargetChan: 'Channel (opt)',
+      neLblTitle: 'Level Title', neLblTargetHex: 'Target Hex (opt)', neLblTargetChan: 'Channel (opt)', neLblTargetCodon: 'Target Codon (opt)', neLblTargetAmino: 'Target Amino Acid (opt)',
       neBtnDownload: '⬇ Export Unity JSON', neBtnCopy: '📋 Copy JSON', neBtnCopied: '✓ Copied',
       neBtnImportFile: '⬆ Import .json', neBtnToggleJson: '{ } View / Paste JSON', neBtnApplyJson: 'Apply Pasted JSON',
       fastaHeading: '🧬 DNA / FASTA Sequence Mandala Loom',
       fastaSubtitle: 'Paste any DNA / RNA / FASTA sequence or pick an aquatic biology gene to weave animated Mandalas & export Unity keyframes',
       fastaExportAnim: '⬇ Export Unity Anim JSON',
       fastaInputHint: 'FASTA or raw nucleotide string (ignores whitespace/digits, maps T→U)',
-      fastaLblCode: 'Genetic Code', fastaAmbiguous: 'ambiguous codons skipped', fastaLblFrame: 'Reading Frame', fastaLblWindow: 'Channel Window', fastaLblSpeed: 'Tempo',
+      fastaLblCode: 'Genetic Code', fastaAmbiguous: 'ambiguous codons skipped', fastaLblRecord: 'Sequence', fastaLblFrame: 'Reading Frame', fastaLblWindow: 'Channel Window', fastaLblSpeed: 'Tempo',
       fastaPlay: '▶ Play Sequence', fastaPause: '⏸ Pause', fastaBtnReset: '⏮ Reset',
       fastaPeptideHeading: 'Translated Peptide Ribbon (click any residue to scrub)',
       puzzleHeading: '🧩 8 Progressive Circuit Trials', btnSolvePuzzle: '▶ Load Reference Solution', btnOpenInEditor: '🎛️ Open in Node Editor',
@@ -650,7 +664,9 @@
       kindTrineOr: 'TrineOr (OR)', kindSquareNand: 'SquareNand (NAND)',
       kindSextileXnor: 'SextileXnor (XNOR)', kindOutput: 'Output',
       defaultNeTitle: 'Custom Sigil · Brainwave 20-57', oscTitle: 'Feedback Oscillator Loom', importedTitle: 'Imported Sigil Circuit',
-      wireClickRemove: 'Click wire to remove', jsonErrPrefix: 'Invalid JSON: ', jsonMissingArrays: 'Missing nodes or wires array'
+      wireClickRemove: 'Click wire to remove', jsonErrPrefix: 'Invalid JSON: ', jsonMissingArrays: 'Missing nodes or wires array',
+      jsonNoNodes: 'The circuit has no nodes', jsonSchema: 'Unsupported schemaVersion: ', jsonNoId: 'A node has no id', jsonDuplicateId: 'Duplicate node id: ', jsonKind: 'Unknown node kind: ',
+      jsonCodon: 'Not a codon: ', jsonLine: 'The line must be 1 to 6, node: ', jsonWire: 'A wire is connected to an unknown node: ', jsonSlot: 'The wire slot must be 0 or 1: ', jsonHex: 'The target hexagram must be 1 to 64: ', jsonAmino: 'Unknown amino acid: '
     }
   };
   const T = (k) => (I18N[lang] && I18N[lang][k]) || I18N.zh[k] || k;
@@ -837,11 +853,11 @@
   }
 
   const PUZZLES = [
-    { id:1, title:'1. 錯卦互補鏈', titleEn:'1. Mirror Strand', prompt:'將起始碼 AUG（#25 天雷無妄）透過錯卦（NOT）化為互補股 UAC（#46 地風升，Tyr）。', promptEn:'Invert start codon AUG (#25 Innocence) through Cuo (NOT) into its Watson-Crick complement UAC (#46 Pushing Upward, Tyr).', a:'AUG', b:'UAC', ops:['CUO'], targetHex:46, targetChan:'' },
-    { id:2, title:'2. 上爻擺動・同義捷徑', titleEn:'2. Silent Top Line', prompt:'對 UUU（Phe）翻轉上爻（F6），觀察卦象與曼陀羅紋路變化，但胺基酸維持 Phe 不變。', promptEn:'Flip the top line (F6) of UUU (Phe): the hexagram and Mandala transform while Phe stays unchanged via 3rd-base Wobble.', a:'UUU', b:'UAC', ops:['FLIP6'], targetHex:null, targetChan:'' },
-    { id:3, title:'3. 一爻回生・逃離 STOP', titleEn:'3. Rescue From Stop', prompt:'UGA 是終止密碼子（STOP），翻轉上爻（F6）一爻救回色胺酸 Trp（UGG）！', promptEn:'UGA is a STOP codon; flip only the top line (F6) to rescue Tryptophan (UGG, Trp).', a:'UGA', b:'UAC', ops:['FLIP6'], targetHex:null, targetChan:'' },
+    { id:1, title:'1. 錯卦互補鏈', titleEn:'1. Mirror Strand', prompt:'將起始碼 AUG（#25 天雷無妄）透過錯卦（NOT）化為互補股 UAC（#46 地風升，Tyr）。', promptEn:'Invert start codon AUG (#25 Innocence) through Cuo (NOT) into its Watson-Crick complement UAC (#46 Pushing Upward, Tyr).', a:'AUG', b:'UAC', ops:['CUO'], targetHex:46, targetChan:'', targetCodon:'UAC' },
+    { id:2, title:'2. 上爻擺動・同義捷徑', titleEn:'2. Silent Top Line', prompt:'對 UUU（Phe）翻轉上爻（F6），觀察卦象與曼陀羅紋路變化，但胺基酸維持 Phe 不變。', promptEn:'Flip the top line (F6) of UUU (Phe): the hexagram and Mandala transform while Phe stays unchanged via 3rd-base Wobble.', a:'UUU', b:'UAC', ops:['FLIP6'], targetHex:null, targetChan:'', targetCodon:'UUC', targetAmino:'Phe' },
+    { id:3, title:'3. 一爻回生・逃離 STOP', titleEn:'3. Rescue From Stop', prompt:'UGA 是終止密碼子（STOP），翻轉上爻（F6）一爻救回色胺酸 Trp（UGG）！', promptEn:'UGA is a STOP codon; flip only the top line (F6) to rescue Tryptophan (UGG, Trp).', a:'UGA', b:'UAC', ops:['FLIP6'], targetHex:null, targetChan:'', targetAmino:'Trp' },
     { id:4, title:'4. 互卦抽核', titleEn:'4. Nuclear Core', prompt:'從 AUG（#25 天雷無妄）抽取互卦（HU），揭露潛藏核卦 #53 風山漸。', promptEn:'Extract the Nuclear Hexagram (HU) from AUG (#25 Innocence) to reveal hidden core #53 Development.', a:'AUG', b:'UAC', ops:['HU'], targetHex:53, targetChan:'' },
-    { id:5, title:'5. 對相 180° 乾坤融合', titleEn:'5. Opposition Synthesis', prompt:'以對相閘（XOR）融合互補雙股 AUG 與 UAC，激發出純陽 #1 乾為天（GGG，Gly）。', promptEn:'Combine complementary strands AUG & UAC via Opposition (180° XOR) to synthesize pure Yang #1 The Creative (GGG, Gly).', a:'AUG', b:'UAC', ops:['XOR'], targetHex:1, targetChan:'' },
+    { id:5, title:'5. 對相 180° 乾坤融合', titleEn:'5. Opposition Synthesis', prompt:'以對相閘（XOR）融合互補雙股 AUG 與 UAC，激發出純陽 #1 乾為天（GGG，Gly）。', promptEn:'Combine complementary strands AUG & UAC via Opposition (180° XOR) to synthesize pure Yang #1 The Creative (GGG, Gly).', a:'AUG', b:'UAC', ops:['XOR'], targetHex:1, targetChan:'', targetCodon:'GGG' },
     { id:6, title:'6. 綜卦顛倒・泰否反轉', titleEn:'6. Inverted Polarity', prompt:'對 #11 地天泰施作綜卦（REV），反轉成 #12 天地否。', promptEn:'Apply Zong (6-bit REV) to #11 Peace to invert it into #12 Standstill.', a:decodeBitsBiochem(HEX_BY_NUM[11].bits), b:'UAC', ops:['ZONG'], targetHex:12, targetChan:'' },
     { id:7, title:'7. 點亮力量通道 34-57', titleEn:'7. Channel of Power 34-57', prompt:'從 #34 雷天大壯出發，與互補密鑰進行對相（XOR）生成 #57 巽為風，點亮人類圖 34-57 力量通道！', promptEn:'Start from Gate 34 (Power of the Great) and XOR with a phase key to emit Gate 57 (The Gentle Wind), igniting Channel 34-57!', a:decodeBitsBiochem(HEX_BY_NUM[34].bits), b:decodeBitsBiochem(HEX_BY_NUM[34].bits ^ HEX_BY_NUM[57].bits), ops:['XOR'], targetHex:57, targetChan:'34-57' },
     { id:8, title:'8. 三股共鳴・腦波 20-57', titleEn:'8. Tri-Strand Brainwave 20-57', prompt:'AUG（#25）經互卦得 #53，翻轉三爻（F3）成 #20，再與錯卦 #46 三分相（OR）點亮 #57，接通 20-57 腦波通道！', promptEn:'AUG (#25) -> HU (#53) -> Flip L3 (#20) -> Trine OR with #46 emits #57, igniting Human Design Channel 20-57 (Brainwave)!', a:'AUG', b:decodeBitsBiochem(HEX_BY_NUM[46].bits), ops:['HU','FLIP3','OR'], targetHex:57, targetChan:'20-57' }
@@ -1173,8 +1189,9 @@
     wires.push({ from: prev, to: 'out', slot: 0 });
     return {
       schemaVersion:'1.0', id:`puzzle-${pz.id}`, title: lang === 'en' ? pz.titleEn : pz.title, codec:'biochem', maxTicks:12, foldSymmetry:folds,
+      description: lang === 'en' ? pz.promptEn : pz.prompt,
       nodes, wires,
-      victory: (pz.targetHex || pz.targetChan) ? { targetOutputNode:'out', targetHexagram:pz.targetHex || null, requiredChannel:pz.targetChan || null } : null
+      victory: { targetOutputNode:'out', targetHexagram:pz.targetHex, requiredChannel:pz.targetChan, targetCodon:pz.targetCodon, targetAminoAcid:pz.targetAmino }
     };
   }
 
@@ -1264,12 +1281,42 @@
     return { steps, channels, centers, converged };
   }
 
+  const isCodon = (s) => typeof s === 'string' && s.length === 3 && [...s].every(ch => ch in BASE_TO_BITS);
+
+  // The form holds every rule; only the output node id lives in the document. Returns null without any rule.
+  function readVictory() {
+    const value = id => document.getElementById(id).value.trim();
+    const hex = Number(value('neTargetHex'));
+    const rule = {};
+    if (hex >= 1 && hex <= 64) rule.targetHexagram = hex;
+    if (value('neTargetCodon')) rule.targetCodon = value('neTargetCodon');
+    if (value('neTargetAmino')) rule.targetAminoAcid = value('neTargetAmino');
+    if (value('neTargetChan')) rule.requiredChannel = value('neTargetChan');
+    return Object.keys(rule).length ? { targetOutputNode: neDoc.victory?.targetOutputNode || 'out', ...rule } : null;
+  }
+
+  function showVictory(rule) {
+    document.getElementById('neTargetHex').value = rule?.targetHexagram || '';
+    document.getElementById('neTargetCodon').value = rule?.targetCodon || '';
+    document.getElementById('neTargetAmino').value = rule?.targetAminoAcid || '';
+    document.getElementById('neTargetChan').value = rule?.requiredChannel || '';
+  }
+
+  // Same conditions as CircuitVictoryRule.Evaluate in C#
+  function victoryMet(rule, sim) {
+    const out = neNodeStates[rule.targetOutputNode];
+    return (!rule.targetHexagram || out?.hex.num === rule.targetHexagram)
+      && (!rule.targetCodon || out?.codon === rule.targetCodon)
+      && (!rule.targetAminoAcid || out?.aa[0] === rule.targetAminoAcid)
+      && (!rule.requiredChannel || sim.channels.some(c => c.join('-') === rule.requiredChannel));
+  }
+
   function exportCleanCircuitJson(doc) {
     const out = {
       schemaVersion: '1.0',
       id: doc.id || 'custom-circuit',
       title: document.getElementById('neTitle').value || doc.title || 'Custom Sigil Circuit',
-      description: '',
+      description: doc.description || '',
       codec: doc.codec === 'rave' ? 'rave' : 'biochem',
       maxTicks: doc.maxTicks || 12,
       foldSymmetry: folds,
@@ -1280,13 +1327,8 @@
       }),
       wires: doc.wires.map(w => ({ from:w.from, to:w.to, slot:w.slot || 0 }))
     };
-    const tHex = Number(document.getElementById('neTargetHex').value);
-    const tChan = document.getElementById('neTargetChan').value.trim();
-    if ((tHex >= 1 && tHex <= 64) || tChan) {
-      out.victory = { targetOutputNode: 'out' };
-      if (tHex >= 1 && tHex <= 64) out.victory.targetHexagram = tHex;
-      if (tChan) out.victory.requiredChannel = tChan;
-    }
+    const victory = readVictory();
+    if (victory) out.victory = victory;
     return JSON.stringify(out, null, 2);
   }
 
@@ -1297,14 +1339,10 @@
     }
 
     // Evaluate victory badge
-    const tHex = Number(document.getElementById('neTargetHex').value);
-    const tChan = document.getElementById('neTargetChan').value.trim();
-    const outSt = neNodeStates['out'];
-    const hexOk = !(tHex >= 1 && tHex <= 64) || (outSt && outSt.hex.num === tHex);
-    const chanOk = !tChan || sim.channels.some(c => c.join('-') === tChan);
+    const victory = readVictory();
     const vBadge = document.getElementById('neVictoryBadge');
-    if ((tHex >= 1 && tHex <= 64) || tChan) {
-      vBadge.textContent = (hexOk && chanOk) ? T('nePass') : T('neWaiting');
+    if (victory) {
+      vBadge.textContent = victoryMet(victory, sim) ? T('nePass') : T('neWaiting');
     } else {
       vBadge.textContent = sim.converged ? T('neFreeConv') : T('neFreeOsc');
     }
@@ -1617,8 +1655,7 @@
     if (!neDoc.nodes.length || !window.confirm(T('neClearConfirm'))) return;
     neDoc = { schemaVersion:'1.0', id:'custom-circuit', title:T('neCustomTitle'), codec:codecMode, maxTicks:12, foldSymmetry:folds, nodes:[], wires:[], victory:null };
     document.getElementById('neTitle').value = neDoc.title;
-    document.getElementById('neTargetHex').value = '';
-    document.getElementById('neTargetChan').value = '';
+    showVictory(null);
     neSelectedId = null;
     neConnectingFrom = null;
     renderNodeGraph();
@@ -1649,15 +1686,20 @@
       neDoc = buildNodeDocFromPuzzle(PUZZLES[pIdx]);
     }
     document.getElementById('neTitle').value = neDoc.title;
-    document.getElementById('neTargetHex').value = neDoc.victory?.targetHexagram || '';
-    document.getElementById('neTargetChan').value = neDoc.victory?.requiredChannel || '';
+    showVictory(neDoc.victory);
     neSelectedId = neDoc.nodes[0].id;
     neConnectingFrom = null;
     e.target.value = '';
     renderNodeGraph();
   };
 
+  document.getElementById('neTargetAmino').innerHTML = '<option value="">—</option>' +
+    [...new Set(Object.values(AA).map(a => a[0]))].sort().map(c => `<option>${c}</option>`).join('');
+
   function bindInspectorChange() {
+    const target = document.getElementById('neTargetCodon');
+    const targetCodon = target.value.trim().toUpperCase().replace(/T/g, 'U');
+    target.value = isCodon(targetCodon) ? targetCodon : '';
     const sel = neDoc.nodes.find(n => n.id === neSelectedId);
     if (!sel) return;
     const oldId = sel.id;
@@ -1666,10 +1708,11 @@
       sel.id = newId;
       neSelectedId = newId;
       neDoc.wires.forEach(w => { if (w.from === oldId) w.from = newId; if (w.to === oldId) w.to = newId; });
+      if ((neDoc.victory?.targetOutputNode || 'out') === oldId) neDoc.victory = { ...neDoc.victory, targetOutputNode: newId };
     }
     sel.kind = document.getElementById('neNodeKind').value;
     const cVal = document.getElementById('neNodeCodon').value.toUpperCase().replace(/T/g, 'U');
-    if (sel.kind === 'Input' && cVal.length === 3 && [...cVal].every(ch => ch in BASE_TO_BITS)) {
+    if (sel.kind === 'Input' && isCodon(cVal)) {
       sel.codon = cVal;
       sel.bits = encodeCodon(cVal, neDoc.codec);
     }
@@ -1677,11 +1720,12 @@
     sel.startActive = document.getElementById('neNodeStartActive').checked;
     renderNodeGraph();
   }
-  ['neNodeId','neNodeKind','neNodeCodon','neNodeLine','neNodeStartActive','neTargetHex','neTargetChan','neTitle'].forEach(id => {
+  ['neNodeId','neNodeKind','neNodeCodon','neNodeLine','neNodeStartActive','neTargetHex','neTargetCodon','neTargetAmino','neTargetChan','neTitle'].forEach(id => {
     document.getElementById(id).addEventListener('change', bindInspectorChange);
   });
   document.getElementById('neDeleteNode').onclick = () => {
     if (neDoc.nodes.length <= 1) return;
+    if (neDoc.victory?.targetOutputNode === neSelectedId) neDoc.victory.targetOutputNode = 'out'; // id of the next output
     neDoc.nodes = neDoc.nodes.filter(n => n.id !== neSelectedId);
     neDoc.wires = neDoc.wires.filter(w => w.from !== neSelectedId && w.to !== neSelectedId);
     neSelectedId = neDoc.nodes[0].id;
@@ -1716,29 +1760,74 @@
       document.getElementById('neJsonText').value = exportCleanCircuitJson(neDoc);
     }
   };
+  // Same checks as CircuitJsonSerializer.Validate in C#
+  function checkCircuit(doc) {
+    const fail = (key, detail = '') => { throw new Error(T(key) + detail); };
+    const ids = new Set();
+    if (String(doc.schemaVersion).split('.')[0] !== '1') fail('jsonSchema', doc.schemaVersion);
+    if (!doc.nodes.length) fail('jsonNoNodes');
+    doc.nodes.forEach(n => {
+      if (typeof n.id !== 'string' || !n.id.trim()) fail('jsonNoId');
+      if (ids.has(n.id)) fail('jsonDuplicateId', n.id);
+      ids.add(n.id);
+      if (!Object.hasOwn(KIND_SHORT_EN, n.kind)) fail('jsonKind', n.kind);
+      if (n.codon && !isCodon(n.codon)) fail('jsonCodon', n.codon);
+      if (n.kind === 'FlipLine' && !(n.lineParam >= 1 && n.lineParam <= 6)) fail('jsonLine', n.id);
+    });
+    doc.wires.forEach(w => {
+      const name = `${w.from} → ${w.to}`;
+      if (!ids.has(w.from) || !ids.has(w.to)) fail('jsonWire', name);
+      if (w.slot !== 0 && w.slot !== 1) fail('jsonSlot', name);
+    });
+    const v = doc.victory;
+    if (!v) return;
+    if (v.targetCodon && !isCodon(v.targetCodon)) fail('jsonCodon', v.targetCodon);
+    if (v.targetHexagram != null && !(v.targetHexagram >= 1 && v.targetHexagram <= 64)) fail('jsonHex', v.targetHexagram);
+    if (v.targetAminoAcid && !Object.values(AA).some(a => a[0] === v.targetAminoAcid)) fail('jsonAmino', v.targetAminoAcid);
+  }
+
+  function setFolds(n) {
+    const select = document.getElementById('foldSelect');
+    if (![...select.options].some(o => Number(o.value) === n)) select.add(new Option(n, n));
+    select.value = n;
+    folds = n;
+  }
+
   function loadCircuitJsonString(text) {
     try {
       const parsed = JSON.parse(text);
       if (!Array.isArray(parsed.nodes) || !Array.isArray(parsed.wires)) throw new Error(T('jsonMissingArrays'));
-      neDoc = {
+      const rna = s => s ? String(s).trim().toUpperCase().replace(/T/g, 'U') : null;
+      const doc = {
         schemaVersion: parsed.schemaVersion || '1.0',
         id: parsed.id || 'imported-circuit',
         title: parsed.title || T('importedTitle'),
-        codec: parsed.codec || 'biochem',
+        description: parsed.description || '',
+        codec: String(parsed.codec).toLowerCase() === 'rave' ? 'rave' : 'biochem',
         maxTicks: parsed.maxTicks || 12,
-        foldSymmetry: parsed.foldSymmetry || 12,
+        foldSymmetry: Math.max(4, Math.min(16, Math.round(Number(parsed.foldSymmetry)) || 12)),
         nodes: parsed.nodes.map((n, i) => ({
-          id: n.id || `n${i}`, kind: n.kind === 'ZongRev' ? 'ZongReverse' : (n.kind || 'Output'), codon: n.codon || null,
+          id: n.id, kind: n.kind === 'ZongRev' ? 'ZongReverse' : n.kind, codon: rna(n.codon),
           bits: n.bits || 0, lineParam: n.lineParam || 6, startActive: !!n.startActive,
           x: typeof n.x === 'number' ? n.x : 40 + (i % 4) * 130,
           y: typeof n.y === 'number' ? n.y : 50 + Math.floor(i / 4) * 110
         })),
         wires: parsed.wires.map(w => ({ from:w.from, to:w.to, slot:w.slot || 0 })),
-        victory: parsed.victory || null
+        victory: parsed.victory ? { ...parsed.victory, targetCodon: rna(parsed.victory.targetCodon) } : null
       };
+      if (doc.victory?.targetAminoAcid) { // C# accepts one or three letters in any case
+        const wanted = String(doc.victory.targetAminoAcid).trim().toUpperCase();
+        const found = Object.values(AA).find(a => a[0].toUpperCase() === wanted || a[1] === wanted);
+        doc.victory.targetAminoAcid = found ? found[0] : wanted;
+      }
+      checkCircuit(doc);
+      // A codon on a gate is its initial state, which the editor keeps as bits
+      doc.nodes.forEach(n => { if (n.codon && n.kind !== 'Input') { n.bits = encodeCodon(n.codon, doc.codec); n.codon = null; } });
+      neDoc = doc;
+      neConnectingFrom = null;
+      setFolds(doc.foldSymmetry);
       document.getElementById('neTitle').value = neDoc.title;
-      document.getElementById('neTargetHex').value = neDoc.victory?.targetHexagram || '';
-      document.getElementById('neTargetChan').value = neDoc.victory?.requiredChannel || '';
+      showVictory(neDoc.victory);
       neSelectedId = neDoc.nodes[0]?.id || null;
       renderNodeGraph();
     } catch (err) {
@@ -1751,6 +1840,7 @@
     const reader = new FileReader();
     reader.onload = () => loadCircuitJsonString(String(reader.result || ''));
     reader.readAsText(f);
+    e.target.value = ''; // lets the same file be picked again after fixing it
   };
 
   // =========================================================================
@@ -1764,35 +1854,40 @@
   function compileFastaText() {
     const raw = document.getElementById('fastaInput').value || '';
     const lines = raw.replace(/\r\n/g, '\n').split('\n');
-    let header = 'Custom DNA Sequence';
-    let rna = '';
-    let sawHeader = false;
+    const records = [];
     const table = document.getElementById('fastaCodeTable').value;
     for (const line of lines) {
       const t = line.trim();
       if (!t || t.startsWith(';')) continue;
-      if (t.startsWith('>')) {
-        if (sawHeader || rna) break; // first record only, same as the C# loom
-        sawHeader = true; header = t.slice(1).trim(); continue;
-      }
+      if (t.startsWith('>')) { records.push({ header: t.slice(1).trim() || 'Unnamed Sequence', rna: '' }); continue; }
+      if (!records.length) records.push({ header: 'Custom DNA Sequence', rna: '' });
+      let bases = '';
       for (const ch of t.toUpperCase()) {
-        if (ch === 'A' || ch === 'C' || ch === 'G') rna += ch;
-        else if (ch === 'T' || ch === 'U') rna += 'U';
-        else if ('NRYSWKMBDHV'.includes(ch)) rna += 'N'; // keep the place so the frame does not shift
+        if (ch === 'A' || ch === 'C' || ch === 'G') bases += ch;
+        else if (ch === 'T' || ch === 'U') bases += 'U';
+        else if ('NRYSWKMBDHV'.includes(ch)) bases += 'N'; // keep the place so the frame does not shift
       }
+      records[records.length - 1].rna += bases;
     }
+    const recordSelect = document.getElementById('fastaRecord');
+    const recordIndex = Math.max(0, Math.min(records.length - 1, Number(recordSelect.value) || 0));
+    recordSelect.replaceChildren(...records.map((rec, i) => new Option(`${i + 1}/${records.length} · ${rec.header} (${rec.rna.length} nt)`, i)));
+    recordSelect.value = recordIndex;
+    document.getElementById('fastaRecordRow').classList.toggle('hidden', records.length < 2);
+    const { header, rna } = records[recordIndex] || { header: 'Custom DNA Sequence', rna: '' };
     const frame = Number(document.getElementById('fastaFrame').value) || 0;
     const autoOrf = document.getElementById('fastaAutoOrf').checked;
     const winSize = Number(document.getElementById('fastaWindow').value) || 4;
     const cps = Number(document.getElementById('fastaSpeed').value) || 2.5;
 
-    let start = frame;
+    let start = frame, stopAtTerminator = false;
     if (autoOrf) {
       const aug = rna.indexOf('AUG', frame);
-      if (aug >= 0) start = aug;
+      if (aug >= 0) { start = aug; stopAtTerminator = true; }
     }
 
     const steps = [];
+    const known = rna.replace(/N/g, '').length; // GC% covers the whole sequence, like FastaRecord.GcRatio in C#
     let gcBases = 0, totalBases = 0, synCount = 0, stopCount = 0;
     const uniqueHex = new Set();
     const ignitedMap = new Map();
@@ -1836,10 +1931,11 @@
         gateAngleDeg
       });
       prevCodon = codon;
+      if (stopAtTerminator && aa[0] === 'STOP') break;
     }
 
     fastaTimeline = {
-      header, rnaLen: rna.length, gcRatio: totalBases ? gcBases / totalBases : 0,
+      header, rnaLen: rna.length, gcRatio: known ? rna.replace(/[^GC]/g, '').length / known : 0,
       uniqueHexCount: uniqueHex.size, synCount, stopCount,
       distinctChannels: [...ignitedMap.values()],
       codonsPerSecond: cps, readingFrame: frame, slidingWindowSize: winSize, table, ambiguousCodons,
@@ -1925,6 +2021,7 @@
   function startFastaPlayback() {
     if (!fastaTimeline || !fastaTimeline.steps.length) compileFastaText();
     stopFastaPlayback();
+    if (!fastaTimeline.steps.length) return;
     fastaPlaying = true;
     document.getElementById('fastaBtnPlay').textContent = T('fastaPause');
     const ms = Math.max(120, Math.round(1000 / (fastaTimeline.codonsPerSecond || 2.5)));
@@ -1945,6 +2042,7 @@
       b.onclick = () => {
         stopFastaPlayback();
         document.getElementById('fastaInput').value = p.fasta;
+        document.getElementById('fastaRecord').value = 0;
         document.getElementById('fastaCodeTable').value = p.table || 'std';
         fastaCursor = 0;
         compileFastaText();
@@ -1959,6 +2057,7 @@
 
     document.getElementById('fastaInput').oninput = () => { stopFastaPlayback(); fastaCursor = 0; compileFastaText(); };
     document.getElementById('fastaFrame').onchange = () => { stopFastaPlayback(); fastaCursor = 0; compileFastaText(); };
+    document.getElementById('fastaRecord').onchange = () => { stopFastaPlayback(); fastaCursor = 0; compileFastaText(); };
     document.getElementById('fastaCodeTable').onchange = () => compileFastaText();
     document.getElementById('fastaWindow').onchange = () => compileFastaText();
     document.getElementById('fastaAutoOrf').onchange = () => { stopFastaPlayback(); fastaCursor = 0; compileFastaText(); };
@@ -2057,8 +2156,7 @@
     document.getElementById('btnOpenPuzzleInEditor').onclick = () => {
       neDoc = buildNodeDocFromPuzzle(activePuzzle);
       document.getElementById('neTitle').value = neDoc.title;
-      document.getElementById('neTargetHex').value = neDoc.victory?.targetHexagram || '';
-      document.getElementById('neTargetChan').value = neDoc.victory?.requiredChannel || '';
+      showVictory(neDoc.victory);
       neSelectedId = neDoc.nodes[0].id;
       switchTab('nodeEditor');
     };

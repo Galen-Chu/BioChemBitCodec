@@ -41,7 +41,7 @@ Stacking bases 1→2→3 from bottom (`Line 1`, bit 0) to top (`Line 6`, bit 5) 
 
 - **Pure C# Core (`Runtime/`)**: Zero external NuGet or `UnityEngine` dependencies (`netstandard2.1`, IL2CPP-safe). Includes bilingual (`NameEn`/`NameZh`, `PromptEn`/`PromptZh`) metadata for all 64 King Wen Hexagrams, 8 progressive Sigil Circuit trials, and 4 curated aquatic biology gene presets.
 - **Visual Node Editor & Portable JSON (`Runtime/Serialization/`)**: Reflection-free `MinimalJson` + `CircuitJsonSerializer` (`schemaVersion: "1.0"`) shared identically between the Web Node Editor and Unity.
-- **DNA / FASTA Sequence Loom (`Runtime/Bio/`)**: Parses single- or multi-record FASTA / raw DNA/RNA sequences (Reading Frame `+1/+2/+3`, Auto-ORF `AUG`), tracks sliding-window Human Design channel ignition & GC%, and exports Unity shader animation keyframe JSON (`ToAnimationJson()`).
+- **DNA / FASTA Sequence Loom (`Runtime/Bio/`)**: Parses single- or multi-record FASTA / raw DNA/RNA sequences (Reading Frame `+1/+2/+3`, Auto-ORF from `AUG` to STOP, one record at a time), tracks sliding-window Human Design channel ignition & GC%, and exports Unity shader animation keyframe JSON (`ToAnimationJson()`).
 - **Unity 2D URP & Built-in Integration (`Unity/`, `Editor/`, `Samples~/`)**:
   - Native `ScriptableObject` assets (`SigilCircuitLevelAsset`, `FastaSequenceAsset`)
   - 1-click Editor menu (`Setup 2D Mandala Scene`, `Import Circuit JSON as ScriptableObject`, `Generate Built-in 8 Levels + 4 Aquatic FASTA Assets`)
