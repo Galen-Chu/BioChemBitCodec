@@ -16,6 +16,12 @@ namespace BioChemBitCodec.Circuits
         public Func<CircuitGraph> BuildReferenceSolution { get; }
         public Func<CircuitSimulationResult, bool> VerifyVictory { get; }
 
+        /// <summary>Gate kinds the player may place, including distractors.</summary>
+        public IReadOnlyList<GateKind> Palette { get; }
+
+        /// <summary>Most gates the player may place: the number used by the reference solution.</summary>
+        public int GateLimit { get; }
+
         private readonly Func<CircuitVictoryRule> _victoryRule;
 
         /// <summary>Returns a fresh, serializable victory rule so exported JSON / ScriptableObjects stay winnable and losable.</summary>
@@ -35,7 +41,8 @@ namespace BioChemBitCodec.Circuits
             Func<CircuitGraph> buildReferenceSolution,
             Func<CircuitSimulationResult, bool> verifyVictory,
             string promptEn = "",
-            Func<CircuitVictoryRule> victoryRule = null)
+            Func<CircuitVictoryRule> victoryRule = null,
+            params GateKind[] palette)
         {
             Number = number;
             Id = id;
@@ -46,6 +53,9 @@ namespace BioChemBitCodec.Circuits
             BuildReferenceSolution = buildReferenceSolution;
             VerifyVictory = verifyVictory;
             _victoryRule = victoryRule;
+            Palette = palette;
+            foreach (var node in buildReferenceSolution().Nodes.Values)
+                if (node.Kind != GateKind.Input && node.Kind != GateKind.Output) GateLimit++;
         }
     }
 
@@ -70,7 +80,8 @@ namespace BioChemBitCodec.Circuits
                 res => res.FinalSnapshot.Nodes.TryGetValue("out", out var o) &&
                        o.Codon.Rna == "UAC" && o.Hexagram.Number == 46,
                 "Invert start codon AUG (#25 Innocence) through Cuo (NOT) into its Watson-Crick complement UAC (#46 Pushing Upward, Tyr).",
-                () => new CircuitVictoryRule { TargetCodon = "UAC", TargetHexagram = 46 }
+                () => new CircuitVictoryRule { TargetCodon = "UAC", TargetHexagram = 46 },
+                GateKind.CuoNot, GateKind.ZongReverse, GateKind.FlipLine
             ),
             new PuzzleLevel(
                 2, "wobble-synonymous",
@@ -90,7 +101,8 @@ namespace BioChemBitCodec.Circuits
                        && res.FinalSnapshot.Nodes.TryGetValue("wobble", out var w) &&
                        w.MutationFromInputA == MutationKind.Synonymous,
                 "Flip the top line (Line 6) of UUU (Phe) to transform the hexagram and Mandala geometry while preserving Phe via 3rd-base Wobble.",
-                () => new CircuitVictoryRule { TargetCodon = "UUC", TargetAminoAcid = "Phe" }
+                () => new CircuitVictoryRule { TargetCodon = "UUC", TargetAminoAcid = "Phe" },
+                GateKind.FlipLine, GateKind.CuoNot, GateKind.ZongReverse
             ),
             new PuzzleLevel(
                 3, "escape-lethal-stop",
@@ -105,7 +117,8 @@ namespace BioChemBitCodec.Circuits
                 res => res.FinalSnapshot.Nodes.TryGetValue("out", out var o) &&
                        !o.AminoAcid.IsStop && o.AminoAcid.Code3 == "Trp",
                 "UGA is a STOP codon; flip only the top line (Line 6) to rescue Tryptophan (UGG, Trp).",
-                () => new CircuitVictoryRule { TargetAminoAcid = "Trp" }
+                () => new CircuitVictoryRule { TargetAminoAcid = "Trp" },
+                GateKind.FlipLine, GateKind.CuoNot, GateKind.HuNuclear
             ),
             new PuzzleLevel(
                 4, "nuclear-hexagram",
@@ -120,7 +133,8 @@ namespace BioChemBitCodec.Circuits
                 res => res.FinalSnapshot.Nodes.TryGetValue("out", out var o) &&
                        o.Hexagram.Number == 53,
                 "Extract the Nuclear Hexagram (Hu) from #25 Innocence (AUG) to reveal its hidden core #53 Development.",
-                () => new CircuitVictoryRule { TargetHexagram = 53 }
+                () => new CircuitVictoryRule { TargetHexagram = 53 },
+                GateKind.HuNuclear, GateKind.ZongReverse, GateKind.CuoNot, GateKind.FlipLine
             ),
             new PuzzleLevel(
                 5, "opposition-xor",
@@ -137,7 +151,8 @@ namespace BioChemBitCodec.Circuits
                 res => res.FinalSnapshot.Nodes.TryGetValue("out", out var o) &&
                        o.Hexagram.Number == 1 && o.Codon.Rna == "GGG",
                 "Combine complementary strands AUG and UAC via Opposition (180° XOR) to synthesize pure Yang #1 The Creative (GGG, Gly).",
-                () => new CircuitVictoryRule { TargetCodon = "GGG", TargetHexagram = 1 }
+                () => new CircuitVictoryRule { TargetCodon = "GGG", TargetHexagram = 1 },
+                GateKind.OppositionXor, GateKind.ConjunctionAnd, GateKind.SextileXnor
             ),
             new PuzzleLevel(
                 6, "zong-inversion",
@@ -152,7 +167,8 @@ namespace BioChemBitCodec.Circuits
                 res => res.FinalSnapshot.Nodes.TryGetValue("out", out var o) &&
                        o.Hexagram.Number == 12,
                 "Apply Zong (6-bit reversal) to #11 Peace to invert it into #12 Standstill.",
-                () => new CircuitVictoryRule { TargetHexagram = 12 }
+                () => new CircuitVictoryRule { TargetHexagram = 12 },
+                GateKind.ZongReverse, GateKind.HuNuclear, GateKind.FlipLine
             ),
             new PuzzleLevel(
                 7, "channel-34-57-power",
@@ -184,7 +200,8 @@ namespace BioChemBitCodec.Circuits
                            set.Contains(BodyCenter.Sacral) && set.Contains(BodyCenter.Spleen);
                 },
                 "Start from Gate 34 (Power of the Great) and XOR with a phase key to emit Gate 57 (The Gentle Wind), igniting Human Design Channel 34-57 (Sacral–Spleen).",
-                () => new CircuitVictoryRule { TargetHexagram = 57, RequiredChannel = "34-57" }
+                () => new CircuitVictoryRule { TargetHexagram = 57, RequiredChannel = "34-57" },
+                GateKind.OppositionXor, GateKind.TrineOr, GateKind.ConjunctionAnd
             ),
             new PuzzleLevel(
                 8, "tri-strand-mandala",
@@ -214,7 +231,8 @@ namespace BioChemBitCodec.Circuits
                            o.Hexagram.Number == 57;
                 },
                 "Branch AUG (#25) into Cuo (#46) and Hu (#53); merge via Trine (120° OR) to reach #57 while flipping Line 3 on #53 to emit #20, igniting Channel 20-57 (Brainwave).",
-                () => new CircuitVictoryRule { TargetHexagram = 57, RequiredChannel = "20-57" }
+                () => new CircuitVictoryRule { TargetHexagram = 57, RequiredChannel = "20-57" },
+                GateKind.CuoNot, GateKind.HuNuclear, GateKind.FlipLine, GateKind.TrineOr, GateKind.OppositionXor
             )
         };
     }

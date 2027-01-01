@@ -13,7 +13,9 @@ namespace BioChemBitCodec.Unity
         CustomCircuitJson = 1,
         FastaSequenceLoom = 2,
         ScriptableObjectLevel = 3,
-        ScriptableObjectFasta = 4
+        ScriptableObjectFasta = 4,
+        /// <summary>Driven from code through LoadSimulation.</summary>
+        Simulation = 5
     }
 
     /// <summary>
@@ -232,6 +234,18 @@ namespace BioChemBitCodec.Unity
                 $"channels={LastSimulation.FinalSnapshot.CompletedChannels.Count}");
         }
 
+        /// <summary>Shows an already simulated circuit, for example the board of a running puzzle.</summary>
+        public void LoadSimulation(CircuitSimulationResult simulation, int folds, string outputNodeId = "out")
+        {
+            if (simulation == null) throw new System.ArgumentNullException(nameof(simulation));
+            _loadedExplicitly = true;
+            playbackMode = MandalaPlaybackMode.Simulation;
+            LastFastaTimeline = null;
+            LastSimulation = simulation;
+            LastFrameSpec = MandalaFieldEmitter.Emit(simulation, folds);
+            ApplyCircuitShaderUniforms(outputNodeId);
+        }
+
         /// <summary>Compiles a DNA/RNA FASTA sequence into a frame-synced Mandala animation timeline.</summary>
         public void LoadFastaSequence(string fastaText) => LoadFastaSequence(fastaText, fastaGeneticCode);
 
@@ -269,7 +283,6 @@ namespace BioChemBitCodec.Unity
         public void StepVisual(float dt)
         {
             _elapsed += dt;
-            if (mandalaMaterial == null) return;
 
             bool isFastaMode = playbackMode == MandalaPlaybackMode.FastaSequenceLoom ||
                                playbackMode == MandalaPlaybackMode.ScriptableObjectFasta;
@@ -281,17 +294,17 @@ namespace BioChemBitCodec.Unity
                 return;
             }
 
-            if (LastFrameSpec == null) return;
+            if (LastFrameSpec == null || mandalaMaterial == null) return;
             float angleRad = (LastFrameSpec.RotationOffsetDeg + _elapsed * rotationSpeedDegPerSec) * Mathf.Deg2Rad;
             ActiveMaterial.SetFloat(PropAngleOffset, angleRad);
         }
 
-        private void ApplyCircuitShaderUniforms()
+        private void ApplyCircuitShaderUniforms(string outputNodeId = "out")
         {
             if (mandalaMaterial == null || LastFrameSpec == null || LastSimulation == null) return;
 
             byte finalBits = 0;
-            if (LastSimulation.FinalSnapshot.Nodes.TryGetValue("out", out var outState))
+            if (LastSimulation.FinalSnapshot.Nodes.TryGetValue(outputNodeId, out var outState))
                 finalBits = outState.Bits;
 
             Material material = ActiveMaterial;

@@ -10,9 +10,15 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 - Victory rules on the eight built-in puzzles when they are exported or generated as assets.
 - CI checks for warnings, the web script, manifests and sample data.
 
+- `PuzzleGameController` and the menu item **4. Setup Playable Puzzle Scene**: the eight levels can be played in Unity.
+- `PuzzleSession`, a UI-independent model of one puzzle attempt, with a gate palette and gate limit per level.
+- `MandalaStrokeRenderer` draws circuit and FASTA strokes at their gate angles.
+- `CodonMandalaController.LoadSimulation` shows a circuit simulated elsewhere.
+
 ### Changed
 - Ambiguous bases (N, R, Y, ...) keep their place in `FastaRecord.RnaSequence` as `N`. Codons containing them are skipped and counted in `AmbiguousCodonCount`. `SkippedCharacters` now counts only characters that are not nucleotide codes.
 - `CodonMandalaController` animates a runtime copy of its material during Play. Read `ActiveMaterial` for the animated values.
+- The package declares the built-in UI Toolkit and IMGUI modules it uses as dependencies.
 - The xUnit project moved to `Tests~`.
 
 ### Fixed

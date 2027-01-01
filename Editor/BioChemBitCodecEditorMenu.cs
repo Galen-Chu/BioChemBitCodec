@@ -77,6 +77,8 @@ namespace BioChemBitCodec.Editor
             controller.MandalaMaterial = mat;
             if (quad.GetComponent<MandalaRecorderHook>() == null)
                 quad.AddComponent<MandalaRecorderHook>();
+            if (quad.GetComponent<MandalaStrokeRenderer>() == null)
+                quad.AddComponent<MandalaStrokeRenderer>();
 
             EditorUtility.SetDirty(controller);
             Selection.activeGameObject = quad;
@@ -147,6 +149,26 @@ namespace BioChemBitCodec.Editor
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
             Debug.Log($"[BioChemBitCodec] Generated {levelCount} SigilCircuitLevelAssets and {fastaCount} Aquatic FastaSequenceAssets under {GeneratedRoot}/.");
+        }
+
+        [MenuItem("BioChemBitCodec/4. Setup Playable Puzzle Scene", priority = 4)]
+        public static void SetupPuzzleScene()
+        {
+            SetupMandalaScene();
+            GameObject canvas = GameObject.Find("BioChemBitCodec_MandalaCanvas");
+            if (canvas == null) return;
+
+            GameObject game = GameObject.Find("BioChemBitCodec_PuzzleGame");
+            if (game == null) game = new GameObject("BioChemBitCodec_PuzzleGame");
+            if (!game.TryGetComponent(out PuzzleGameController puzzle))
+                puzzle = game.AddComponent<PuzzleGameController>();
+
+            var serialized = new SerializedObject(puzzle);
+            serialized.FindProperty("mandala").objectReferenceValue = canvas.GetComponent<CodonMandalaController>();
+            serialized.ApplyModifiedProperties();
+            EditorUtility.SetDirty(puzzle);
+            Selection.activeGameObject = game;
+            Debug.Log("[BioChemBitCodec] Puzzle scene ready! Press Play to solve the eight levels.");
         }
 
         private static void EnsureFolder(string path)

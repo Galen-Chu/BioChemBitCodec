@@ -45,6 +45,8 @@ Stacking bases 1→2→3 from bottom (`Line 1`, bit 0) to top (`Line 6`, bit 5) 
 - **Unity 2D URP & Built-in Integration (`Unity/`, `Editor/`, `Samples~/`)**:
   - Native `ScriptableObject` assets (`SigilCircuitLevelAsset`, `FastaSequenceAsset`)
   - 1-click Editor menu (`Setup 2D Mandala Scene`, `Import Circuit JSON as ScriptableObject`, `Generate Built-in 8 Levels + 4 Aquatic FASTA Assets`)
+  - **Playable puzzles** (`PuzzleGameController`): all eight levels inside Unity with a gate palette, drag-and-wire board, saved progress and EN / 繁中 text
+  - `MandalaStrokeRenderer` draws each node or codon at its real gate angle and each completed channel as a beam
   - Custom Inspector verification & JSON export, `KaleidoscopeMandala.shader` (URP 2D & Built-in), and `MandalaRecorderHook` for deterministic 60fps MP4 capture with **Unity Recorder**.
 
 ---
@@ -63,6 +65,8 @@ BioChemBitCodec/
 ├── Unity/                                     # Unity 2D URP & Built-in integration layer
 │   ├── ScriptableObjects/                     # SigilCircuitLevelAsset & FastaSequenceAsset
 │   ├── Scripts/CodonMandalaController.cs      # Plays puzzles, ScriptableObjects, Web JSON, or FASTA timelines
+│   ├── Scripts/PuzzleGameController.cs        # Playable eight-level puzzle game (UI Toolkit)
+│   ├── Scripts/MandalaStrokeRenderer.cs       # Arcs and channel beams at real wheel angles
 │   ├── Scripts/MandalaRecorderHook.cs         # Fixed-FPS Unity Recorder stepping hook
 │   └── Resources/BioChemBitCodec/KaleidoscopeMandala.shader # 2D polar-fold copperplate etching shader
 ├── Editor/                                    # Unity Editor menu (1-click scene setup, JSON importer, Inspector QA)
@@ -89,8 +93,12 @@ dotnet test Tests~/BioChemBitCodec.Tests.csproj --configuration Release
 3. From Unity's top menu bar, click:
    - **`BioChemBitCodec → 1. Setup 2D Mandala Scene (URP & Built-in)`**
    - **`BioChemBitCodec → 3. Generate Built-in 8 Levels + 4 Aquatic FASTA Assets`**
+   - **`BioChemBitCodec → 4. Setup Playable Puzzle Scene`** to play the eight levels
    *(Or import **Mandala 2D Sample** from the Package Manager Samples tab.)*
 4. Press **Play** — or pair `MandalaRecorderHook` with **Unity Recorder** for fixed 60fps MP4 rendering.
+
+#### Playing the puzzles
+Run menu **4** and press **Play**, or add `PuzzleGameController` to an empty GameObject. Add a gate from the palette, click a right port and then a left port to connect them, and click a connected left port to unplug it. Solving a level opens the next one. WebGL has no system fonts, so assign a font with Chinese glyphs to `Ui Font` there.
 
 ### 3. Try the Interactive Web Workbench
 Launch https://galen-chu.github.io/BioChemBitCodec/?lang=en (or open `preview/index.html` locally) and switch between **English** and **繁體中文** anytime from the top bar.
