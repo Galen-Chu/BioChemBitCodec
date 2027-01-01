@@ -16,7 +16,7 @@ namespace BioChemBitCodec.Tests
         [Fact]
         public void ZebrafishCoi_HasNoFalseStops_UnderItsMitochondrialTable()
         {
-            var nuclear = FastaMandalaLoom.Compile(Coi.Fasta, autoOrf: true);
+            var nuclear = FastaMandalaLoom.Compile(Coi.Fasta); // no ORF: it would end at the first false stop
             Assert.Equal(new[] { 5, 24, 79 }, nuclear.Steps.Where(s => s.AminoAcid.IsStop).Select(s => s.Index));
 
             Assert.Equal(GeneticCodeTable.VertebrateMitochondrial, Coi.CodeTable);
@@ -96,6 +96,41 @@ namespace BioChemBitCodec.Tests
         [InlineData("{\"nodes\":[{\"id\":\"a\",\"kind\":\"99\"}]}")]
         public void CircuitJson_WithInvalidShapeOrKind_ThrowsFormatException(string json) =>
             Assert.Throws<FormatException>(() => CircuitJsonSerializer.FromJson(json));
+
+        private const string NodeA = "{\"id\":\"a\",\"kind\":\"Input\",\"codon\":\"AUG\"}";
+
+        [Theory]
+        [InlineData("{}", "no nodes")]
+        [InlineData("{\"schemaVersion\":\"2.0\",\"nodes\":[" + NodeA + "]}", "schemaVersion")]
+        [InlineData("{\"nodes\":[{\"kind\":\"Input\"}]}", "no id")]
+        [InlineData("{\"nodes\":[" + NodeA + "," + NodeA + "]}", "Duplicate")]
+        [InlineData("{\"nodes\":[{\"id\":\"a\",\"kind\":\"Input\",\"codon\":\"AXG\"}]}", "not a codon")]
+        [InlineData("{\"nodes\":[{\"id\":\"a\",\"kind\":\"FlipLine\",\"lineParam\":7}]}", "lineParam")]
+        [InlineData("{\"nodes\":[" + NodeA + "],\"wires\":[{\"from\":\"a\",\"to\":\"ghost\"}]}", "'ghost'")]
+        [InlineData("{\"nodes\":[" + NodeA + "],\"wires\":[{\"from\":\"ghost\",\"to\":\"a\"}]}", "'ghost'")]
+        [InlineData("{\"nodes\":[" + NodeA + "],\"wires\":[{\"from\":\"a\",\"to\":\"a\",\"slot\":2}]}", "slot")]
+        [InlineData("{\"nodes\":[" + NodeA + "],\"victory\":{\"targetCodon\":\"XX\"}}", "not a codon")]
+        [InlineData("{\"nodes\":[" + NodeA + "],\"victory\":{\"targetHexagram\":65}}", "targetHexagram")]
+        public void CircuitJson_ThatCannotRun_IsRejectedWithReason(string json, string reason) =>
+            Assert.Contains(reason, Assert.Throws<FormatException>(() => CircuitJsonSerializer.FromJson(json)).Message);
+
+        [Theory]
+        [InlineData("ATGAAATAAGGGCCC", "MK*")]
+        [InlineData("CCATGAAATAAGGG", "MK*")]
+        [InlineData("AAATAAGGG", "K*G")] // no AUG, so there is no ORF to cut
+        public void AutoOrf_EndsAtItsStopCodon(string dna, string peptide) =>
+            Assert.Equal(peptide, FastaMandalaLoom.Compile(dna, autoOrf: true).PeptideSequence);
+
+        [Fact]
+        public void Loom_WeavesTheSelectedRecord()
+        {
+            const string fasta = ">first\nATGAAA\n>second\nATGCCCCCC";
+            var first = FastaMandalaLoom.Compile(fasta);
+            var second = FastaMandalaLoom.Compile(fasta, recordIndex: 1);
+            Assert.Equal(("first", "MK", 0, 2), (first.Header, first.PeptideSequence, first.RecordIndex, first.RecordCount));
+            Assert.Equal(("second", "MPP", 1, 2), (second.Header, second.PeptideSequence, second.RecordIndex, second.RecordCount));
+            Assert.Throws<ArgumentOutOfRangeException>(() => FastaMandalaLoom.Compile(fasta, recordIndex: 2));
+        }
 
         [Fact]
         public void CircuitGraph_RejectsInvalidStructure()

@@ -41,7 +41,10 @@ namespace BioChemBitCodec.Unity
         [Tooltip("Drop a .fasta / .txt DNA or RNA sequence file here.")]
         [SerializeField] private TextAsset fastaSequenceAsset;
         [SerializeField] private GeneticCodeTable fastaGeneticCode = GeneticCodeTable.StandardNuclear;
+        [Tooltip("Which record to weave when the text holds several (0 = first).")]
+        [Min(0)] [SerializeField] private int fastaRecordIndex = 0;
         [Range(0, 2)] [SerializeField] private int fastaReadingFrame = 0;
+        [Tooltip("Read from the first AUG to its in-frame STOP.")]
         [SerializeField] private bool fastaAutoOrf = true;
         [Range(2, 12)] [SerializeField] private int fastaChannelWindow = 4;
         [SerializeField] private float fastaCodonsPerSecond = 2f;
@@ -116,9 +119,8 @@ namespace BioChemBitCodec.Unity
                     LoadCircuitJson(customCircuitJson.text);
                     break;
                 case MandalaPlaybackMode.FastaSequenceLoom:
-                    LoadFastaSequence(fastaSequenceAsset != null
-                        ? fastaSequenceAsset.text
-                        : AquaticGenePresets.All[0].Fasta);
+                    if (fastaSequenceAsset != null) LoadFastaSequence(fastaSequenceAsset.text, fastaGeneticCode, fastaRecordIndex);
+                    else LoadFastaSequence(AquaticGenePresets.All[0].Fasta);
                     break;
                 default:
                     RunSelectedPuzzle();
@@ -208,7 +210,7 @@ namespace BioChemBitCodec.Unity
                 ApplyFastaStepUniforms(LastFastaTimeline.Steps[0], 0f);
 
             Debug.Log(
-                $"[BioChemBitCodec] FASTA Asset '{asset.titleZh}' ({asset.species}) " +
+                $"[BioChemBitCodec] FASTA Asset '{asset.titleZh}' ({asset.species}) " + RecordInfo(LastFastaTimeline) +
                 $"codons={LastFastaTimeline.Steps.Count}, GC={LastFastaTimeline.TotalGcRatio:P1}, " +
                 $"channels={LastFastaTimeline.DistinctChannelsIgnited.Count}");
         }
@@ -250,7 +252,11 @@ namespace BioChemBitCodec.Unity
         public void LoadFastaSequence(string fastaText) => LoadFastaSequence(fastaText, fastaGeneticCode);
 
         /// <summary>Compiles a sequence with an explicit NCBI translation table (Table 2 for vertebrate mitochondrial genes).</summary>
-        public void LoadFastaSequence(string fastaText, GeneticCodeTable codeTable)
+        public void LoadFastaSequence(string fastaText, GeneticCodeTable codeTable) =>
+            LoadFastaSequence(fastaText, codeTable, 0);
+
+        /// <summary>Compiles one record (zero-based) of a FASTA text holding several.</summary>
+        public void LoadFastaSequence(string fastaText, GeneticCodeTable codeTable, int recordIndex)
         {
             _loadedExplicitly = true;
             playbackMode = MandalaPlaybackMode.FastaSequenceLoom;
@@ -267,17 +273,21 @@ namespace BioChemBitCodec.Unity
                 stopAtTerminator: false,
                 slidingWindowSize: fastaChannelWindow,
                 codonsPerSecond: fastaCodonsPerSecond,
-                codeTable: codeTable);
+                codeTable: codeTable,
+                recordIndex: recordIndex);
 
             if (LastFastaTimeline.Steps.Count > 0)
                 ApplyFastaStepUniforms(LastFastaTimeline.Steps[0], 0f);
 
             Debug.Log(
-                $"[BioChemBitCodec] FASTA '{LastFastaTimeline.Header}' " +
+                $"[BioChemBitCodec] FASTA '{LastFastaTimeline.Header}' " + RecordInfo(LastFastaTimeline) +
                 $"codons={LastFastaTimeline.Steps.Count}, GC={LastFastaTimeline.TotalGcRatio:P1}, " +
                 $"uniqueHex={LastFastaTimeline.UniqueHexagramCount}, " +
                 $"channels={LastFastaTimeline.DistinctChannelsIgnited.Count}");
         }
+
+        private static string RecordInfo(FastaMandalaTimeline timeline) =>
+            timeline.RecordCount > 1 ? $"record {timeline.RecordIndex + 1} of {timeline.RecordCount}, " : "";
 
         /// <summary>Deterministic visual step (also invoked by MandalaRecorderHook during fixed-FPS capture).</summary>
         public void StepVisual(float dt)

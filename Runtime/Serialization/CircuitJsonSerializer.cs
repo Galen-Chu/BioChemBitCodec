@@ -277,6 +277,7 @@ namespace BioChemBitCodec.Serialization
             return MinimalJson.Serialize(root, indented);
         }
 
+        /// <summary>Reads and validates a circuit. Throws <see cref="FormatException"/> naming the first problem found.</summary>
         public static CircuitDocument FromJson(string json)
         {
             var root = MinimalJson.Parse(json) as Dictionary<string, object>;
@@ -348,7 +349,46 @@ namespace BioChemBitCodec.Serialization
                 };
             }
 
+            Validate(doc);
             return doc;
+        }
+
+        // Everything here would otherwise only fail, or silently do nothing, once the circuit is simulated
+        private static void Validate(CircuitDocument doc)
+        {
+            string major = CircuitDocument.CurrentSchemaVersion.Split('.')[0];
+            if (doc.SchemaVersion.Split('.')[0] != major)
+                throw new FormatException($"Unsupported schemaVersion '{doc.SchemaVersion}', expected {CircuitDocument.CurrentSchemaVersion}.");
+            if (doc.Nodes.Count == 0) throw new FormatException("The circuit has no nodes.");
+
+            var ids = new HashSet<string>();
+            foreach (var n in doc.Nodes)
+            {
+                if (string.IsNullOrWhiteSpace(n.Id)) throw new FormatException("A node has no id.");
+                if (!ids.Add(n.Id)) throw new FormatException($"Duplicate node id '{n.Id}'.");
+                if (!string.IsNullOrWhiteSpace(n.Codon)) CheckCodon(n.Codon, $"Node '{n.Id}'");
+                if (n.Kind == GateKind.FlipLine && n.LineParam > 6)
+                    throw new FormatException($"Node '{n.Id}' has lineParam {n.LineParam}, expected 1..6.");
+            }
+
+            foreach (var w in doc.Wires)
+            {
+                if (!ids.Contains(w.From)) throw new FormatException($"A wire starts at unknown node '{w.From}'.");
+                if (!ids.Contains(w.To)) throw new FormatException($"A wire ends at unknown node '{w.To}'.");
+                if (w.Slot < 0 || w.Slot > 1)
+                    throw new FormatException($"The wire '{w.From}' -> '{w.To}' has slot {w.Slot}, expected 0 or 1.");
+            }
+
+            if (doc.Victory == null) return;
+            if (!string.IsNullOrWhiteSpace(doc.Victory.TargetCodon)) CheckCodon(doc.Victory.TargetCodon, "victory.targetCodon");
+            if (doc.Victory.TargetHexagram < 1 || doc.Victory.TargetHexagram > 64)
+                throw new FormatException($"victory.targetHexagram is {doc.Victory.TargetHexagram}, expected 1..64.");
+        }
+
+        private static void CheckCodon(string codon, string where)
+        {
+            try { Codon.Parse(codon); }
+            catch (ArgumentException) { throw new FormatException($"{where}: '{codon}' is not a codon."); }
         }
 
         private static string GetString(Dictionary<string, object> d, string key, string fallback) =>

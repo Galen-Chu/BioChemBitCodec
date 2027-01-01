@@ -41,7 +41,7 @@ $$4^3 \text{ DNA/RNA 密碼子} \;\cong\; 2^6 \text{ 易經六十四卦} \;\cong
 
 - **純 C# 核心引擎（`Runtime/`）**：零外部 NuGet 與 `UnityEngine` 相依（`netstandard2.1`、IL2CPP 安全），全 64 卦、8 道符陣試煉與 4 組水生生物基因範本皆內建 **中／英雙語欄位**。
 - **拖拉節點編輯器與 Unity JSON 序列化（`Runtime/Serialization/`）**：零 Reflection 的 `MinimalJson` 與 `CircuitJsonSerializer`（`schemaVersion: "1.0"`），網頁端設計的關卡 JSON 可無損匯入 Unity 執行。
-- **DNA / FASTA 基因序列織布機（`Runtime/Bio/`）**：解析單條／多條 FASTA 與純鹼基序列（支援 `+1/+2/+3` 讀碼框、Auto-ORF `AUG` 起算、滑動視窗通道點火與 GC% 統計），內建維多利亞水母 GFP、斑馬魚 COI、小丑魚 RH1 等水生基因範本，並可匯出 Unity Shader 動畫關鍵幀 JSON（`ToAnimationJson()`）。
+- **DNA / FASTA 基因序列織布機（`Runtime/Bio/`）**：解析單條／多條 FASTA 與純鹼基序列（支援 `+1/+2/+3` 讀碼框、Auto-ORF 自 `AUG` 讀到終止碼、多條序列可擇一播放、滑動視窗通道點火與 GC% 統計），內建維多利亞水母 GFP、斑馬魚 COI、小丑魚 RH1 等水生基因範本，並可匯出 Unity Shader 動畫關鍵幀 JSON（`ToAnimationJson()`）。
 - **Unity 2D URP / Built-in 整合（`Unity/`、`Editor/`、`Samples~/`）**：
   - 原生 `ScriptableObject` 關卡與基因資產（`SigilCircuitLevelAsset`、`FastaSequenceAsset`）
   - Unity 頂部選單一鍵建置 2D 曼陀羅場景、匯入網頁 JSON 轉 `.asset`、一鍵產出全套內建資產
