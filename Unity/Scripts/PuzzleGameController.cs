@@ -165,7 +165,7 @@ namespace BioChemBitCodec.Unity
             cam.rect = new Rect(UiShare, 0f, 1f - UiShare, 1f);
             _camera = cam;
 
-            if (mandala == null) mandala = CodonMandalaController.CreateCanvas(Shader.Find("BioChemBitCodec/KaleidoscopeMandala"));
+            if (mandala == null) mandala = CodonMandalaController.CreateCanvas(new Material(Shader.Find("BioChemBitCodec/KaleidoscopeMandala")));
         }
 
         private Camera _camera;

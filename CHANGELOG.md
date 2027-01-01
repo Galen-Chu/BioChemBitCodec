@@ -27,7 +27,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 - `MandalaRecorderHook` no longer clears the capture rate after its configured duration. Longer Unity Recorder videos changed speed from that point on.
 - The puzzle UI is English in WebGL builds without a `Ui Font`, instead of showing empty labels.
 - The line button of a Flip line gate was empty in WebGL builds without a `Ui Font`.
-- WebGL builds no longer log that `MeshCollider` does not exist.
+- WebGL builds no longer log that `MeshCollider` does not exist, and the package compiles in projects without the physics module.
 - The output node of a puzzle is no longer cut off in windows that are not 16:9.
 
 ## [0.3.0] - 2027-01-01

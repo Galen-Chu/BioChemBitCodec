@@ -60,12 +60,7 @@ namespace BioChemBitCodec.Editor
 
             // Create centered 10x10 Mandala Quad
             GameObject quad = GameObject.Find("BioChemBitCodec_MandalaCanvas");
-            if (quad == null)
-            {
-                quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
-                quad.name = "BioChemBitCodec_MandalaCanvas";
-                UnityEngine.Object.DestroyImmediate(quad.GetComponent<Collider>());
-            }
+            if (quad == null) quad = CodonMandalaController.CreateCanvas(mat).gameObject;
             quad.transform.position = Vector3.zero;
             quad.transform.localScale = new Vector3(9.2f, 9.2f, 1f);
             var renderer = quad.GetComponent<MeshRenderer>();

@@ -54,10 +54,9 @@ namespace BioChemBitCodec.Unity
         [Range(4, 16)] [SerializeField] private int foldSymmetry = 12;
         [SerializeField] private float rotationSpeedDegPerSec = 12f;
 
-        /// <summary>Creates a centered quad showing the mandala. Made without a primitive, whose collider player builds may lack.</summary>
-        public static CodonMandalaController CreateCanvas(Shader shader)
+        /// <summary>Creates a centered quad showing the mandala. Made without a primitive, which would need the physics module.</summary>
+        public static CodonMandalaController CreateCanvas(Material material)
         {
-            var material = new Material(shader);
             var quad = new GameObject("BioChemBitCodec_MandalaCanvas");
             quad.transform.localScale = new Vector3(9.2f, 9.2f, 1f);
             quad.AddComponent<MeshFilter>().sharedMesh = Resources.GetBuiltinResource<Mesh>("Quad.fbx");
