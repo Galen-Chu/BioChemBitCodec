@@ -72,7 +72,7 @@ dotnet test Tests~/BioChemBitCodec.Tests.csproj --configuration Release
 4. 按下 **Play** 即可運作；搭配 **Unity Recorder** 與 `MandalaRecorderHook` 可輸出無掉幀 60fps MP4 動畫。
 
 #### 遊玩解謎關卡
-執行選單 **4** 後按 **Play**，或把 `PuzzleGameController` 掛到空物件上。從選單加入符陣閘，先點右側的埠、再點左側的埠即可接線；點選已接線的左側埠可拔除。過關後會開啟下一關。WebGL 沒有系統字型，請在 `Ui Font` 指定含中文字的字型。
+執行選單 **4** 後按 **Play**，或把 `PuzzleGameController` 掛到空物件上。從選單加入符陣閘，先點右側的埠、再點左側的埠即可接線；點選已接線的左側埠可拔除。過關後會開啟下一關。WebGL 沒有系統字型，請在 `Ui Font` 指定含中文字的字型；未指定時，WebGL 版只顯示英文。
 
 ### 3. 直接開啟線上互動工作台
 開啟 https://galen-chu.github.io/BioChemBitCodec/?lang=zh-Hant（或本地開啟 `preview/index.html`），右上角可隨時即時切換 **繁體中文 / English**。

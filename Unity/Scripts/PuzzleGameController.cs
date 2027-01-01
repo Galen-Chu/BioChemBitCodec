@@ -28,7 +28,7 @@ namespace BioChemBitCodec.Unity
         private static readonly Color Success = new Color(0.48f, 0.80f, 0.55f);
 
         [SerializeField] private CodonMandalaController mandala;
-        [Tooltip("Optional. Assign a font with CJK glyphs for platforms without system fonts, such as WebGL.")]
+        [Tooltip("Optional. WebGL has no system fonts: without a font with CJK glyphs here, the UI there is English only.")]
         [SerializeField] private Font uiFont;
         [SerializeField] private bool useEnglish;
         [Tooltip("Lets every level be opened without solving the previous ones.")]
@@ -152,7 +152,8 @@ namespace BioChemBitCodec.Unity
             _panelSettings.name = "BioChemBitCodec Puzzle Panel";
             _panelSettings.scaleMode = PanelScaleMode.ScaleWithScreenSize;
             _panelSettings.referenceResolution = new Vector2Int(1280, 720);
-            _panelSettings.match = 0.5f;
+            // Never smaller than the reference size, otherwise the output node is cut off in windows that are not 16:9
+            _panelSettings.screenMatchMode = PanelScreenMatchMode.Expand;
 
             var document = gameObject.AddComponent<UIDocument>();
             document.panelSettings = _panelSettings;
@@ -160,7 +161,10 @@ namespace BioChemBitCodec.Unity
             root.style.flexGrow = 1f;
             root.pickingMode = PickingMode.Ignore;
 
-            if (uiFont == null)
+            // WebGL cannot read system fonts, Chinese text would stay invisible there
+            bool englishOnly = uiFont == null && Application.platform == RuntimePlatform.WebGLPlayer;
+            if (englishOnly) useEnglish = true;
+            else if (uiFont == null)
                 uiFont = Font.CreateDynamicFontFromOSFont(
                     new[] { "Microsoft JhengHei", "PingFang TC", "Noto Sans CJK TC", "Noto Sans TC", "Arial Unicode MS", "Arial" }, 16);
 
@@ -180,6 +184,7 @@ namespace BioChemBitCodec.Unity
             _title.style.flexGrow = 1f;
             _language = MakeButton("language", "", () => UseEnglish = !useEnglish);
             header.Add(_title);
+            if (englishOnly) _language.style.display = DisplayStyle.None;
             header.Add(_language);
             _ui.Add(header);
 
