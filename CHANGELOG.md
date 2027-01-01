@@ -14,6 +14,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 - `PuzzleSession`, a UI-independent model of one puzzle attempt, with a gate palette and gate limit per level.
 - `MandalaStrokeRenderer` draws circuit and FASTA strokes at their gate angles.
 - `CodonMandalaController.LoadSimulation` shows a circuit simulated elsewhere.
+- Web node editor: auto-layout, clear canvas and a dashed preview while wiring.
+- Web codon table: Model A / Model B switch, shared with the loom.
 
 ### Changed
 - Ambiguous bases (N, R, Y, ...) keep their place in `FastaRecord.RnaSequence` as `N`. Codons containing them are skipped and counted in `AmbiguousCodonCount`. `SkippedCharacters` now counts only characters that are not nucleotide codes.
@@ -22,6 +24,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 - The xUnit project moved to `Tests~`.
 
 ### Fixed
+- The web node editor exports the codec of the circuit itself instead of the codec selected in the loom.
 - Circuits containing the Zong gate can be exchanged between the web editor and Unity.
 - Content loaded in `Awake` is no longer replaced when `CodonMandalaController` starts.
 - `MandalaRecorderHook` stops at its configured duration.
