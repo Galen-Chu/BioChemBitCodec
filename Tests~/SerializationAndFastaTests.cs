@@ -219,6 +219,31 @@ ATGNNGCT
             Assert.True(timeline.Steps.Count >= 60);
         }
 
+        [Theory]
+        [InlineData("ZongRev")]     // emitted by Web Node Editor exports before the name was aligned
+        [InlineData("ZongReverse")]
+        public void CircuitJson_AcceptsBothZongKindNames(string kind)
+        {
+            string json = "{\"nodes\":[{\"id\":\"a\",\"kind\":\"Input\",\"codon\":\"AUG\"},{\"id\":\"g\",\"kind\":\"" + kind + "\"},"
+                + "{\"id\":\"out\",\"kind\":\"Output\"}],\"wires\":[{\"from\":\"a\",\"to\":\"g\",\"slot\":0},{\"from\":\"g\",\"to\":\"out\",\"slot\":0}]}";
+            CircuitDocument doc = CircuitJsonSerializer.FromJson(json);
+            byte aug = BiochemBitCodec.Instance.Encode(Codon.Parse("AUG"));
+            Assert.Equal(BitOperators.Zong(aug), doc.Simulate().FinalSnapshot.Nodes["out"].Bits);
+            Assert.Contains("\"ZongReverse\"", CircuitJsonSerializer.ToJson(doc));
+        }
+
+        [Fact]
+        public void WebNodeEditor_GateKinds_AllExistInCSharp()
+        {
+            string html = System.IO.File.ReadAllText(System.IO.Path.Combine(FindPackageRoot(), "preview", "index.html"));
+            int start = html.IndexOf("function evalGateKind", System.StringComparison.Ordinal);
+            string body = html.Substring(start, html.IndexOf("default:", start, System.StringComparison.Ordinal) - start);
+            var kinds = System.Text.RegularExpressions.Regex.Matches(body, "case '(\\w+)'");
+            Assert.Equal(System.Enum.GetNames(typeof(GateKind)).Length, kinds.Count);
+            foreach (System.Text.RegularExpressions.Match m in kinds)
+                Assert.Contains(m.Groups[1].Value, System.Enum.GetNames(typeof(GateKind)));
+        }
+
         private static string FindPackageRoot()
         {
             var dir = new System.IO.DirectoryInfo(System.AppContext.BaseDirectory);

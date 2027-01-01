@@ -300,7 +300,9 @@ namespace BioChemBitCodec.Serialization
                     var d = item as Dictionary<string, object>;
                     if (d == null) continue;
                     string kindStr = GetString(d, "kind", "Output");
-                    if (!Enum.TryParse<GateKind>(kindStr, ignoreCase: true, out var kind))
+                    if (string.Equals(kindStr, "ZongRev", StringComparison.OrdinalIgnoreCase))
+                        kindStr = nameof(GateKind.ZongReverse); // legacy Web Node Editor name
+                    if (!Enum.TryParse<GateKind>(kindStr, ignoreCase: true, out var kind) || !Enum.IsDefined(typeof(GateKind), kind))
                         throw new FormatException($"Unknown GateKind '{kindStr}'.");
 
                     doc.Nodes.Add(new CircuitNodeDto
