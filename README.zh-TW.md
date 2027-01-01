@@ -45,7 +45,7 @@ $$4^3 \text{ DNA/RNA 密碼子} \;\cong\; 2^6 \text{ 易經六十四卦} \;\cong
 - **Unity 2D URP / Built-in 整合（`Unity/`、`Editor/`、`Samples~/`）**：
   - 原生 `ScriptableObject` 關卡與基因資產（`SigilCircuitLevelAsset`、`FastaSequenceAsset`）
   - Unity 頂部選單一鍵建置 2D 曼陀羅場景、匯入網頁 JSON 轉 `.asset`、一鍵產出全套內建資產
-  - **可遊玩的解謎**（`PuzzleGameController`）：在 Unity 內玩八個關卡，含符陣閘選單、拖曳接線、進度保存與中英切換
+  - **可遊玩的解謎**（`PuzzleGameController`）：在 Unity 內玩八個關卡，含符陣閘選單、拖曳接線、復原、提示、音效、進度保存與中英切換
   - `MandalaStrokeRenderer` 將每個節點或密碼子畫在真實的閘門角度上，並以光束畫出點亮的通道
   - 自訂 Inspector 通關測試按鈕、支援 URP 2D 與 Built-in 的銅版蝕刻萬花筒 Shader（`KaleidoscopeMandala.shader`），以及搭配 **Unity Recorder** 固定 60fps 錄製 MP4 的 `MandalaRecorderHook`。
 

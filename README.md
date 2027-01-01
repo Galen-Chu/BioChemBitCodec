@@ -45,7 +45,7 @@ Stacking bases 1→2→3 from bottom (`Line 1`, bit 0) to top (`Line 6`, bit 5) 
 - **Unity 2D URP & Built-in Integration (`Unity/`, `Editor/`, `Samples~/`)**:
   - Native `ScriptableObject` assets (`SigilCircuitLevelAsset`, `FastaSequenceAsset`)
   - 1-click Editor menu (`Setup 2D Mandala Scene`, `Import Circuit JSON as ScriptableObject`, `Generate Built-in 8 Levels + 4 Aquatic FASTA Assets`)
-  - **Playable puzzles** (`PuzzleGameController`): all eight levels inside Unity with a gate palette, drag-and-wire board, saved progress and EN / 繁中 text
+  - **Playable puzzles** (`PuzzleGameController`): all eight levels inside Unity with a gate palette, drag-and-wire board, undo, hints, sounds, saved progress and EN / 繁中 text
   - `MandalaStrokeRenderer` draws each node or codon at its real gate angle and each completed channel as a beam
   - Custom Inspector verification & JSON export, `KaleidoscopeMandala.shader` (URP 2D & Built-in), and `MandalaRecorderHook` for deterministic 60fps MP4 capture with **Unity Recorder**.
 
