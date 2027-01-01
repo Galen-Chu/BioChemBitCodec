@@ -128,6 +128,116 @@ namespace BioChemBitCodec.Tests
             Rejected("start active", doc);
         }
 
+        [Fact]
+        public void Undo_TakesBackEveryChange_AndKeepsMovedGatesInPlace()
+        {
+            string State(PuzzleSession x) => CircuitJsonSerializer.ToJson(x.Board);
+            var s = Start(8);
+            Assert.False(s.CanUndo);
+            Assert.False(s.Undo());
+
+            var states = new List<string>();
+            void Do(Action change) { states.Add(State(s)); change(); }
+            string flip = null, hu = null;
+            Do(() => flip = s.PlaceGate(GateKind.FlipLine));
+            Do(() => hu = s.PlaceGate(GateKind.HuNuclear));
+            Do(() => s.SetLine(flip, 3));
+            Do(() => s.Connect("start", hu));
+            Do(() => s.Connect(hu, flip));
+            Do(() => s.Connect("start", flip)); // replaces a wire
+            Do(() => s.Disconnect(flip));
+            Do(() => s.RemoveGate(hu));
+            Do(s.Reset);
+
+            // Nothing changes, so nothing to take back
+            s.Reset();
+            Assert.False(s.Disconnect("out"));
+            for (int i = states.Count - 1; i >= 0; i--)
+            {
+                Assert.True(s.Undo());
+                Assert.Equal(states[i], State(s));
+            }
+            Assert.False(s.CanUndo);
+
+            flip = s.PlaceGate(GateKind.FlipLine);
+            s.SetLine(flip, 2);
+            s.MoveNode(flip, 300f, 200f);
+            s.Undo();
+            Assert.Equal(300f, s.Board.Nodes.Find(n => n.Id == flip).X);
+            s.SetLine(flip, 6);
+            Assert.Equal(GateKind.FlipLine, s.Board.Nodes.Find(n => n.Id == flip).Kind);
+        }
+
+        [Theory, MemberData(nameof(LevelNumbers))]
+        public void Hints_SolveTheLevel_FromAnyBoard(int number)
+        {
+            for (int seed = 0; seed < 40; seed++)
+            {
+                var random = new Random(seed);
+                var s = Start(number);
+                for (int i = 0; i < seed; i++) RandomMove(s, random);
+
+                int steps = 0;
+                for (PuzzleHint hint = s.GetHint(); hint != null; hint = s.GetHint())
+                {
+                    Assert.True(++steps < 60, $"Hints do not end (level {number}, seed {seed}).");
+                    Follow(s, hint);
+                }
+                Assert.True(s.IsSolved);
+            }
+        }
+
+        [Fact]
+        public void Hint_AcceptsGatesInAnyOrder_AndSwappedInputs()
+        {
+            var s = Start(8);
+            string flip = s.PlaceGate(GateKind.FlipLine, 3), or = s.PlaceGate(GateKind.TrineOr);
+            string hu = s.PlaceGate(GateKind.HuNuclear), cuo = s.PlaceGate(GateKind.CuoNot);
+            s.Connect("start", cuo);
+            s.Connect("start", hu);
+            s.Connect(hu, or, 0); // the solution uses slot 1
+            s.Connect(hu, flip);
+            s.Connect(or, "out");
+            PuzzleHint hint = s.GetHint();
+            Assert.Equal(PuzzleHintKind.Connect, hint.Kind);
+            Assert.Equal((cuo, or, 1), (hint.FromId, hint.NodeId, hint.Slot));
+            Follow(s, hint);
+            Assert.True(s.IsSolved);
+            Assert.Null(s.GetHint());
+        }
+
+        public static IEnumerable<object[]> LevelNumbers()
+        {
+            foreach (var level in PuzzleLevels.All) yield return new object[] { level.Number };
+        }
+
+        private static void Follow(PuzzleSession s, PuzzleHint hint)
+        {
+            switch (hint.Kind)
+            {
+                case PuzzleHintKind.PlaceGate: s.PlaceGate(hint.Gate); break;
+                case PuzzleHintKind.RemoveGate: s.RemoveGate(hint.NodeId); break;
+                case PuzzleHintKind.SetLine: s.SetLine(hint.NodeId, hint.Line); break;
+                case PuzzleHintKind.Connect: s.Connect(hint.FromId, hint.NodeId, hint.Slot); break;
+                case PuzzleHintKind.Disconnect: Assert.True(s.Disconnect(hint.NodeId, hint.Slot)); break;
+            }
+        }
+
+        private static void RandomMove(PuzzleSession s, Random random)
+        {
+            T Pick<T>(IReadOnlyList<T> items) => items[random.Next(items.Count)];
+            var gates = s.Board.Nodes.FindAll(n => n.Kind != GateKind.Input && n.Kind != GateKind.Output);
+            int move = random.Next(8);
+            if (move < 3 && s.RemainingGates > 0) s.PlaceGate(Pick(s.Level.Palette), random.Next(1, 7));
+            else if (move == 3 && gates.Count > 0) s.RemoveGate(Pick(gates).Id);
+            else
+            {
+                var from = Pick(s.Board.Nodes.FindAll(n => n.Kind != GateKind.Output));
+                var to = Pick(s.Board.Nodes.FindAll(n => n.Kind != GateKind.Input));
+                s.Connect(from.Id, to.Id, random.Next(PuzzleSession.InputSlots(to.Kind)));
+            }
+        }
+
         // Nodes given as "kind:id[:codon]", wired one after the other
         private static CircuitDocument Design(params string[] nodes)
         {

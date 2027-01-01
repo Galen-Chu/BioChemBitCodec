@@ -4,6 +4,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 
 ## [Unreleased]
 
+### Added
+- Puzzle game: **Undo**, **Hint**, sounds, a check mark on solved levels and **Clear progress**.
+- `PuzzleSession.Undo` and `PuzzleSession.GetHint`. Following the hints always solves the level.
+
 ## [0.4.0] - 2027-01-01
 
 ### Added

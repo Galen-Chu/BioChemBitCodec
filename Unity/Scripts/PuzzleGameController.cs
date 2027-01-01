@@ -16,6 +16,8 @@ namespace BioChemBitCodec.Unity
     public sealed class PuzzleGameController : MonoBehaviour
     {
         private const string ProgressKey = "BioChemBitCodec.Puzzle.Unlocked";
+        private const string SolvedKey = "BioChemBitCodec.Puzzle.Solved";
+        private const string SoundKey = "BioChemBitCodec.Puzzle.Sound";
         private const float NodeWidth = 142f, NodeHeight = 70f, PortSize = 20f;
         private const float UiShare = 0.62f; // part of the screen used by the board, the mandala gets the rest
 
@@ -26,11 +28,14 @@ namespace BioChemBitCodec.Unity
         private static readonly Color Card = new Color(0.14f, 0.13f, 0.115f);
         private static readonly Color Line = new Color(0.30f, 0.28f, 0.24f);
         private static readonly Color Success = new Color(0.48f, 0.80f, 0.55f);
+        private static readonly Color Guide = new Color(0.45f, 0.80f, 1f);
 
         [SerializeField] private CodonMandalaController mandala;
         [Tooltip("Optional. WebGL has no system fonts: without a font with CJK glyphs here, the UI there is English only.")]
         [SerializeField] private Font uiFont;
         [SerializeField] private bool useEnglish;
+        [Tooltip("Used until the player switches the sound on or off.")]
+        [SerializeField] private bool playSounds = true;
         [Tooltip("Level assets, for example imported from the web node editor. They follow the built-in levels and are always open.")]
         [SerializeField] private List<SigilCircuitLevelAsset> customLevels = new List<SigilCircuitLevelAsset>();
         [Tooltip("Turn off to play only the custom levels.")]
@@ -42,7 +47,11 @@ namespace BioChemBitCodec.Unity
         private PanelSettings _panelSettings;
         private VisualElement _ui, _board, _wires, _palette, _levels;
         private Label _title, _prompt, _status;
-        private Button _next, _language;
+        private Button _next, _language, _sound, _clear, _undo, _hintButton;
+        private PuzzleSounds _sounds;
+        private PuzzleHint _hint;
+        private int _gatesBefore, _wiresBefore;
+        private bool _confirmClear;
         private string _wireSource;
         private string _dragId;
         private Vector2 _dragOffset;
@@ -72,11 +81,57 @@ namespace BioChemBitCodec.Unity
             }
         }
 
-        public static void ClearProgress() => PlayerPrefs.DeleteKey(ProgressKey);
+        /// <summary>The player's choice, saved with the progress.</summary>
+        public bool SoundEnabled
+        {
+            get => PlayerPrefs.GetInt(SoundKey, playSounds ? 1 : 0) != 0;
+            set
+            {
+                PlayerPrefs.SetInt(SoundKey, value ? 1 : 0);
+                PlayerPrefs.Save();
+                if (Session != null) RefreshAll();
+            }
+        }
+
+        /// <summary>Forgets which levels were opened and solved.</summary>
+        public static void ClearProgress()
+        {
+            PlayerPrefs.DeleteKey(ProgressKey);
+            PlayerPrefs.DeleteKey(SolvedKey);
+            PlayerPrefs.Save();
+        }
+
+        /// <summary>True when the player has solved this level before.</summary>
+        public bool IsCompleted(int number)
+        {
+            PuzzleLevel level = Levels[number - 1];
+            // Progress saved before 0.5.0 holds only the last opened level: those before it were solved
+            return Array.IndexOf(CompletedKeys(), CompletionKey(level)) >= 0 ||
+                   (!level.IsCustom && number < PlayerPrefs.GetInt(ProgressKey, 1));
+        }
+
+        private static string[] CompletedKeys() => PlayerPrefs.GetString(SolvedKey, "").Split('\n');
+
+        private static string CompletionKey(PuzzleLevel level) =>
+            level.IsCustom ? $"custom/{level.Id}/{level.TitleEn}".Replace('\n', ' ') : level.Id;
+
+        private void SaveSolved()
+        {
+            PuzzleLevel level = Session.Level;
+            if (!IsCompleted(level.Number))
+            {
+                string saved = PlayerPrefs.GetString(SolvedKey, "");
+                PlayerPrefs.SetString(SolvedKey, saved.Length == 0 ? CompletionKey(level) : saved + "\n" + CompletionKey(level));
+            }
+            if (!level.IsCustom && level.Number >= PlayerPrefs.GetInt(ProgressKey, 1))
+                PlayerPrefs.SetInt(ProgressKey, level.Number + 1);
+            PlayerPrefs.Save();
+        }
 
         private void Start()
         {
             SetupView();
+            _sounds = new PuzzleSounds(gameObject);
             BuildUi();
             StartLevel(Levels[0].IsCustom ? 1 : UnlockedLevel);
         }
@@ -124,6 +179,7 @@ namespace BioChemBitCodec.Unity
         {
             if (Session != null) Session.Changed -= OnBoardChanged;
             if (_panelSettings != null) Destroy(_panelSettings);
+            _sounds?.Release();
         }
 
         public void StartLevel(int number)
@@ -133,19 +189,51 @@ namespace BioChemBitCodec.Unity
             Session = new PuzzleSession(Levels[number - 1]);
             Session.Changed += OnBoardChanged;
             _wireSource = null;
+            _hint = null;
             _solvedShown = false;
+            _gatesBefore = _wiresBefore = 0;
             RefreshAll();
         }
 
         private void OnBoardChanged()
         {
-            if (Session.IsSolved && !_solvedShown && !Session.Level.IsCustom && Session.Level.Number >= PlayerPrefs.GetInt(ProgressKey, 1))
-            {
-                PlayerPrefs.SetInt(ProgressKey, Mathf.Min(Session.Level.Number + 1, PuzzleLevels.All.Count));
-                PlayerPrefs.Save();
-            }
+            bool justSolved = Session.IsSolved && !_solvedShown;
+            if (justSolved) SaveSolved();
             _solvedShown = Session.IsSolved;
+            _hint = null;
+            if (SoundEnabled) PlayChange(justSolved);
+            _gatesBefore = Session.GateCount;
+            _wiresBefore = Session.Board.Wires.Count;
             RefreshAll();
+        }
+
+        private void PlayChange(bool justSolved)
+        {
+            int gates = Session.GateCount - _gatesBefore, wires = Session.Board.Wires.Count - _wiresBefore;
+            if (justSolved) _sounds.Solved();
+            else if (gates < 0 || (gates == 0 && wires < 0)) _sounds.Remove();
+            else if (gates > 0) _sounds.Place();
+            else _sounds.Connect();
+        }
+
+        private void ShowHint()
+        {
+            _wireSource = null;
+            _hint = Session.GetHint();
+            RefreshAll();
+        }
+
+        private void ClickClear()
+        {
+            if (!_confirmClear)
+            {
+                _confirmClear = true;
+                _clear.text = Tr("Click again to clear", "再按一次清除");
+                _clear.style.color = Gold;
+                return;
+            }
+            ClearProgress();
+            StartLevel(1);
         }
 
         // ---------------------------------------------------------------- scene
@@ -164,6 +252,7 @@ namespace BioChemBitCodec.Unity
             cam.backgroundColor = new Color(0.04f, 0.045f, 0.055f, 1f);
             cam.rect = new Rect(UiShare, 0f, 1f - UiShare, 1f);
             _camera = cam;
+            if (FindAnyObjectByType<AudioListener>() == null) cam.gameObject.AddComponent<AudioListener>();
 
             if (mandala == null) mandala = CodonMandalaController.CreateCanvas(new Material(Shader.Find("BioChemBitCodec/KaleidoscopeMandala")));
         }
@@ -217,8 +306,12 @@ namespace BioChemBitCodec.Unity
             _title = new Label { name = "title" };
             _title.style.fontSize = 20f;
             _title.style.flexGrow = 1f;
+            _clear = MakeButton("clear", "", ClickClear);
+            _sound = MakeButton("sound", "", () => SoundEnabled = !SoundEnabled);
             _language = MakeButton("language", "", () => UseEnglish = !useEnglish);
             header.Add(_title);
+            header.Add(_clear);
+            header.Add(_sound);
             if (englishOnly) _language.style.display = DisplayStyle.None;
             header.Add(_language);
             _ui.Add(header);
@@ -261,6 +354,10 @@ namespace BioChemBitCodec.Unity
             _status.style.flexShrink = 1f;
             _status.style.whiteSpace = WhiteSpace.Normal;
             footer.Add(_status);
+            _hintButton = MakeButton("hint", "", ShowHint);
+            footer.Add(_hintButton);
+            _undo = MakeButton("undo", "", () => { _wireSource = null; Session.Undo(); });
+            footer.Add(_undo);
             footer.Add(MakeButton("reset", "", () => { _wireSource = null; Session.Reset(); }));
             _next = MakeButton("next", "", () => StartLevel(Session.Level.Number + 1));
             footer.Add(_next);
@@ -276,6 +373,15 @@ namespace BioChemBitCodec.Unity
             _prompt.text = string.IsNullOrWhiteSpace(prompt) ? GoalText(Session.Board.Victory) : prompt;
             _language.text = Tr("繁中", "EN");
             _ui.Q<Button>("reset").text = Tr("Reset", "重設");
+            _undo.text = Tr("Undo", "復原");
+            _undo.SetEnabled(Session.CanUndo);
+            _hintButton.text = Tr("Hint", "提示");
+            _hintButton.SetEnabled(!Session.IsSolved);
+            _sound.text = SoundEnabled ? Tr("Sound: on", "音效：開") : Tr("Sound: off", "音效：關");
+            _confirmClear = false;
+            _clear.text = Tr("Clear progress", "清除進度");
+            _clear.style.color = Ink;
+            _clear.SetEnabled(PlayerPrefs.HasKey(ProgressKey) || PlayerPrefs.HasKey(SolvedKey));
 
             _levels.Clear();
             foreach (PuzzleLevel item in Levels)
@@ -284,6 +390,7 @@ namespace BioChemBitCodec.Unity
                 Button b = MakeButton("level" + number, number.ToString(), () => StartLevel(number));
                 b.SetEnabled(IsOpen(number));
                 if (number == level.Number) Highlight(b);
+                if (IsCompleted(number)) b.Add(MakeTick(number == level.Number ? Panel : Success));
                 _levels.Add(b);
             }
 
@@ -302,6 +409,7 @@ namespace BioChemBitCodec.Unity
 
             RefreshNodes();
             RefreshStatus();
+            MarkHint();
             if (mandala != null) mandala.LoadSimulation(Session.Result, Session.Board.FoldSymmetry, OutputNodeId(Session.Board));
         }
 
@@ -339,6 +447,13 @@ namespace BioChemBitCodec.Unity
                 return;
             }
 
+            if (_hint != null)
+            {
+                _status.style.color = Guide;
+                _status.text = HintText();
+                return;
+            }
+
             _status.style.color = _wireSource != null ? Gold : Muted;
             if (_wireSource != null)
                 _status.text = Tr("Now click an input port on the left side of a node.", "接著點選節點左側的輸入埠。");
@@ -348,6 +463,45 @@ namespace BioChemBitCodec.Unity
                 _status.text = Tr(
                     "Add a gate, then click a right port and a left port to connect them. Click a connected left port to unplug it.",
                     "先加入符陣閘，再依序點選右側與左側的埠來接線。點選已接線的左側埠可拔除。");
+        }
+
+        private string HintText()
+        {
+            switch (_hint.Kind)
+            {
+                case PuzzleHintKind.PlaceGate:
+                    return Tr($"Hint: add the gate {GateName(_hint.Gate)}.", $"提示：加入「{GateName(_hint.Gate)}」。");
+                case PuzzleHintKind.RemoveGate:
+                    return Tr("Hint: remove the marked gate.", "提示：移除標示的閘。");
+                case PuzzleHintKind.SetLine:
+                    return Tr($"Hint: set the marked gate to line {_hint.Line}.", $"提示：將標示的閘改為第 {_hint.Line} 爻。");
+                case PuzzleHintKind.Connect:
+                    return Tr("Hint: connect the two marked ports.", "提示：連接標示的兩個埠。");
+                default:
+                    return Tr("Hint: unplug the marked port.", "提示：拔除標示的埠。");
+            }
+        }
+
+        private void MarkHint()
+        {
+            if (_hint == null) return;
+            switch (_hint.Kind)
+            {
+                case PuzzleHintKind.PlaceGate: Mark("add-" + _hint.Gate); break;
+                case PuzzleHintKind.RemoveGate: Mark("remove-" + _hint.NodeId); break;
+                case PuzzleHintKind.SetLine: Mark("line-" + _hint.NodeId); break;
+                case PuzzleHintKind.Connect:
+                    Mark("out-" + _hint.FromId);
+                    Mark($"in-{_hint.NodeId}-{_hint.Slot}");
+                    break;
+                case PuzzleHintKind.Disconnect: Mark($"in-{_hint.NodeId}-{_hint.Slot}"); break;
+            }
+        }
+
+        private void Mark(string name)
+        {
+            VisualElement e = _ui.Q(name);
+            if (e != null) Border(e, Guide, 3f, e.style.borderTopLeftRadius.value.value);
         }
 
         private void RefreshNodes()
@@ -444,6 +598,7 @@ namespace BioChemBitCodec.Unity
                     _wireSource = _wireSource == id ? null : id;
                     RefreshNodes();
                     RefreshStatus();
+                    MarkHint();
                 }));
             return view;
         }
@@ -559,6 +714,28 @@ namespace BioChemBitCodec.Unity
             b.style.marginRight = 6f;
             Border(b, Line, 1f, 5f);
             return b;
+        }
+
+        // Drawn, because the font of WebGL builds may lack a check mark
+        private static VisualElement MakeTick(Color color)
+        {
+            var tick = new VisualElement { name = "done", pickingMode = PickingMode.Ignore };
+            tick.style.position = Position.Absolute;
+            tick.style.right = tick.style.top = 3f;
+            tick.style.width = 9f;
+            tick.style.height = 7f;
+            tick.generateVisualContent += context =>
+            {
+                Painter2D p = context.painter2D;
+                p.strokeColor = color;
+                p.lineWidth = 2f;
+                p.BeginPath();
+                p.MoveTo(new Vector2(0f, 3.5f));
+                p.LineTo(new Vector2(3f, 6.5f));
+                p.LineTo(new Vector2(9f, 0f));
+                p.Stroke();
+            };
+            return tick;
         }
 
         private static Button CornerButton(string name, string text, float right, Action onClick)
