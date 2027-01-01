@@ -1,3 +1,4 @@
+using System;
 using System.IO;
 using UnityEditor;
 using UnityEngine;
@@ -47,6 +48,18 @@ namespace BioChemBitCodec.Editor
                         File.WriteAllText(savePath, asset.ToJson(indented: true));
                         Debug.Log($"[BioChemBitCodec] Exported '{asset.title}' JSON -> {savePath}");
                     }
+                }
+            }
+
+            if (GUILayout.Button("Add to Puzzle Scene"))
+            {
+                try
+                {
+                    BioChemBitCodecEditorMenu.AddToPuzzleScene(asset);
+                }
+                catch (FormatException e)
+                {
+                    EditorUtility.DisplayDialog("Level Cannot Be Played", e.Message, "OK");
                 }
             }
         }

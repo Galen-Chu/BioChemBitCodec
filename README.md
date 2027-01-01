@@ -100,7 +100,17 @@ Requires **Unity 6 (6000.0)** or newer. Tested on 6000.5.
 4. Press **Play** — or pair `MandalaRecorderHook` with **Unity Recorder** for fixed 60fps MP4 rendering.
 
 #### Playing the puzzles
-Run menu **4** and press **Play**, or add `PuzzleGameController` to an empty GameObject. Add a gate from the palette, click a right port and then a left port to connect them, and click a connected left port to unplug it. Solving a level opens the next one. WebGL has no system fonts: assign a font with Chinese glyphs to `Ui Font` there, otherwise the WebGL build is English only.
+Run menu **4** and press **Play**, or add `PuzzleGameController` to an empty GameObject. Add a gate from the palette, click a right port and then a left port to connect them, and click a connected left port to unplug it. Solving a level opens the next one.
+
+#### Playing your own levels
+1. Draw the **solution** in the web node editor, set the victory conditions and a description, tick the gates to offer, and export the JSON.
+2. Import it in Unity with menu **2**, select the new asset and press **Add to Puzzle Scene** in its Inspector.
+3. Press **Play**. Custom levels follow the eight built-in ones and are always open. The player sees only the inputs and outputs and has to rebuild the circuit.
+
+Turn off `Show Built In Levels` on `PuzzleGameController` to play only your own. Levels that cannot be solved are rejected with the reason; gates that start active cannot be used in a level.
+
+#### WebGL font
+WebGL has no system fonts: assign a font with Chinese glyphs to `Ui Font` there, otherwise the WebGL build is English only.
 
 ### 3. Try the Interactive Web Workbench
 Launch https://galen-chu.github.io/BioChemBitCodec/?lang=en (or open `preview/index.html` locally) and switch between **English** and **繁體中文** anytime from the top bar.

@@ -22,16 +22,62 @@ namespace BioChemBitCodec.Circuits
         /// <summary>Most gates the player may place: the number used by the reference solution.</summary>
         public int GateLimit { get; }
 
+        /// <summary>True for levels made from a circuit document instead of the eight built-in ones.</summary>
+        public bool IsCustom => _document != null;
+
         private readonly Func<CircuitVictoryRule> _victoryRule;
+        private CircuitDocument _document;
 
         /// <summary>Returns a fresh, serializable victory rule so exported JSON / ScriptableObjects stay winnable and losable.</summary>
         public CircuitVictoryRule CreateVictoryRule() => _victoryRule?.Invoke();
 
         /// <summary>Converts the reference solution (including its victory rule) into a portable circuit document.</summary>
-        public CircuitDocument ToDocument(bool useEnglish = false, int maxTicks = 12, int foldSymmetry = 12) =>
-            CircuitDocument.FromGraph(
+        /// <remarks>A custom level returns a copy of its own document; the arguments apply to built-in levels.</remarks>
+        public CircuitDocument ToDocument(bool useEnglish = false, int maxTicks = 12, int foldSymmetry = 12)
+        {
+            if (_document != null) return Copy(_document);
+            CircuitDocument doc = CircuitDocument.FromGraph(
                 BuildReferenceSolution(), Id, GetTitle(useEnglish), GetPrompt(useEnglish),
                 BiochemBitCodec.Instance, maxTicks, foldSymmetry, CreateVictoryRule());
+            doc.Palette.AddRange(Palette);
+            return doc;
+        }
+
+        /// <summary>
+        /// Makes a playable level from a designed circuit. The circuit is the solution: its inputs and outputs stay on the
+        /// board, its gates set the gate limit and, together with <see cref="CircuitDocument.Palette"/>, the gates on offer.
+        /// Throws <see cref="FormatException"/> with the reason when the player could not solve it, or has nothing to solve.
+        /// </summary>
+        public static PuzzleLevel FromDocument(CircuitDocument document, int number = 1)
+        {
+            if (document == null) throw new ArgumentNullException(nameof(document));
+            CircuitDocument doc = Copy(document);
+            if (doc.Victory == null) throw new FormatException("The circuit has no victory rule.");
+
+            bool checksOutput = !string.IsNullOrWhiteSpace(doc.Victory.TargetCodon) || doc.Victory.TargetHexagram.HasValue ||
+                                !string.IsNullOrWhiteSpace(doc.Victory.TargetAminoAcid);
+            if (checksOutput && !doc.Nodes.Exists(n => n.Id == doc.Victory.TargetOutputNode && n.Kind == GateKind.Output))
+                throw new FormatException($"The victory rule reads '{doc.Victory.TargetOutputNode}', which is not an output node.");
+
+            var kinds = new SortedSet<GateKind>(doc.Palette);
+            foreach (var node in doc.Nodes)
+                if (node.Kind != GateKind.Input && node.Kind != GateKind.Output) kinds.Add(node.Kind);
+
+            var level = new PuzzleLevel(
+                number, doc.Id, doc.Title, doc.Title, doc.Description,
+                () => doc.ToGraph(), result => result.Converged && doc.Victory.Evaluate(result),
+                doc.Description, () => Copy(doc).Victory, new List<GateKind>(kinds).ToArray())
+            { _document = doc };
+
+            var session = new PuzzleSession(level);
+            if (session.IsSolved) throw new FormatException("The level is already solved before any gate is placed.");
+            session.PlaceSolution();
+            if (!session.IsSolved)
+                throw new FormatException("The circuit does not meet its own victory rule when a player builds it. Gates cannot start active.");
+            return level;
+        }
+
+        private static CircuitDocument Copy(CircuitDocument doc) => CircuitJsonSerializer.FromJson(CircuitJsonSerializer.ToJson(doc));
 
         public string GetTitle(bool useEnglish) => useEnglish ? TitleEn : TitleZh;
         public string GetPrompt(bool useEnglish) => useEnglish ? PromptEn : PromptZh;

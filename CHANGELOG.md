@@ -5,6 +5,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 ## [Unreleased]
 
 ### Added
+- Custom levels can be played in Unity: add level assets to `PuzzleGameController` with the **Add to Puzzle Scene** button in their Inspector, or call `AddLevel` at runtime. Levels that cannot be solved are rejected with the reason.
+- `PuzzleLevel.FromDocument` makes a playable level from any circuit document.
+- Circuit JSON: optional `palette`, the gates offered to the player besides those of the solution.
+- Web node editor: level description and the gates offered to the player.
 - FASTA texts with several records: choose which one to weave, in C# (`recordIndex`), on Unity components and assets, and in the web loom.
 - Web node editor: target codon and target amino acid as victory conditions.
 

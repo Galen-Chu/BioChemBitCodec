@@ -167,11 +167,29 @@ namespace BioChemBitCodec.Editor
         }
 
         [MenuItem("BioChemBitCodec/4. Setup Playable Puzzle Scene", priority = 4)]
-        public static void SetupPuzzleScene()
+        public static void SetupPuzzleScene() => CreatePuzzleScene();
+
+        /// <summary>Sets up the puzzle scene and adds a level asset to it. Throws FormatException when it cannot be played.</summary>
+        public static void AddToPuzzleScene(SigilCircuitLevelAsset level)
+        {
+            PuzzleLevel.FromDocument(level.ToDocument());
+            PuzzleGameController puzzle = CreatePuzzleScene();
+            if (puzzle == null) return;
+
+            var serialized = new SerializedObject(puzzle);
+            SerializedProperty levels = serialized.FindProperty("customLevels");
+            for (int i = 0; i < levels.arraySize; i++)
+                if (levels.GetArrayElementAtIndex(i).objectReferenceValue == level) return;
+            levels.arraySize++;
+            levels.GetArrayElementAtIndex(levels.arraySize - 1).objectReferenceValue = level;
+            serialized.ApplyModifiedProperties();
+        }
+
+        private static PuzzleGameController CreatePuzzleScene()
         {
             SetupMandalaScene();
             GameObject canvas = GameObject.Find("BioChemBitCodec_MandalaCanvas");
-            if (canvas == null) return;
+            if (canvas == null) return null;
 
             GameObject game = GameObject.Find("BioChemBitCodec_PuzzleGame");
             if (game == null) game = new GameObject("BioChemBitCodec_PuzzleGame");
@@ -183,7 +201,8 @@ namespace BioChemBitCodec.Editor
             serialized.ApplyModifiedProperties();
             EditorUtility.SetDirty(puzzle);
             Selection.activeGameObject = game;
-            Debug.Log("[BioChemBitCodec] Puzzle scene ready! Press Play to solve the eight levels.");
+            Debug.Log("[BioChemBitCodec] Puzzle scene ready! Press Play to solve the levels.");
+            return puzzle;
         }
 
         private static void EnsureFolder(string path)
