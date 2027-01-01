@@ -53,7 +53,7 @@ Stacking bases 1→2→3 from bottom (`Line 1`, bit 0) to top (`Line 6`, bit 5) 
 
 ```text
 BioChemBitCodec/
-├── package.json                               # Unity Package Manager (UPM) manifest (v0.2.0)
+├── package.json                               # Unity Package Manager (UPM) manifest (v0.3.0)
 ├── Runtime/                                   # Pure C# (netstandard2.1, zero UnityEngine dependency)
 │   ├── Core/                                  # Nucleotide, Codon, GeneticCode, HexagramTable (EN/ZH), Codecs, RaveMandala
 │   ├── Circuits/                              # BitOperators, CircuitGraph simulator, 8 QA-verified PuzzleLevels (EN/ZH)
@@ -64,7 +64,7 @@ BioChemBitCodec/
 │   ├── ScriptableObjects/                     # SigilCircuitLevelAsset & FastaSequenceAsset
 │   ├── Scripts/CodonMandalaController.cs      # Plays puzzles, ScriptableObjects, Web JSON, or FASTA timelines
 │   ├── Scripts/MandalaRecorderHook.cs         # Fixed-FPS Unity Recorder stepping hook
-│   └── Shaders/KaleidoscopeMandala.shader     # 2D polar-fold copperplate etching shader
+│   └── Resources/BioChemBitCodec/KaleidoscopeMandala.shader # 2D polar-fold copperplate etching shader
 ├── Editor/                                    # Unity Editor menu (1-click scene setup, JSON importer, Inspector QA)
 ├── Samples~/Mandala2DSample/                  # Importable UPM Sample (bilingual HUD bootstrap, Level 8 JSON, GFP FASTA)
 ├── Tests~/                                    # xUnit test suite (`dotnet test`)

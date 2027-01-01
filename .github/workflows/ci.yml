@@ -15,4 +15,6 @@ jobs:
         with:
           dotnet-version: "10.0.x"
       - name: Build & Test Pure C# Core
-        run: dotnet test Tests~/BioChemBitCodec.Tests.csproj --configuration Release --verbosity normal
+        run: dotnet test Tests~/BioChemBitCodec.Tests.csproj --configuration Release --verbosity normal -p:TreatWarningsAsErrors=true
+      - name: Validate web script, manifests and sample data
+        run: node Tests~/validate-assets.mjs
