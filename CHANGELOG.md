@@ -4,6 +4,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 
 ## [Unreleased]
 
+### Changed
+- The minimum version is now Unity 6 (6000.0). Unity 2021.3 was listed before but never tested.
+
 ### Fixed
 - `MandalaRecorderHook` no longer clears the capture rate after its configured duration. Longer Unity Recorder videos changed speed from that point on.
 - The puzzle UI is English in WebGL builds without a `Ui Font`, instead of showing empty labels.

@@ -1,7 +1,7 @@
 # BioChemBitCodec · Unity 2D URP Sample & Recorder Guide
 
-> Supports both **Unity 2D URP (Universal Render Pipeline)** and **Built-in Render Pipeline** (Unity 2021.3 LTS – Unity 6).  
-> 本範例同時支援 **Unity 2D URP** 與 **Built-in Render Pipeline**（Unity 2021.3 LTS ～ Unity 6）。
+> Supports both **Unity 2D URP (Universal Render Pipeline)** and **Built-in Render Pipeline** (Unity 6 / 6000.0 or newer; tested on 6000.5).  
+> 本範例同時支援 **Unity 2D URP** 與 **Built-in Render Pipeline**（Unity 6／6000.0 以上；實測版本為 6000.5）。
 
 ---
 

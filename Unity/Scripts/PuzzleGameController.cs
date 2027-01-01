@@ -435,7 +435,7 @@ namespace BioChemBitCodec.Unity
             }
         }
 
-        // Mesh based because Painter2D does not exist in Unity 2021.3
+        // Builds the curve as a flat ribbon mesh
         private static void DrawCurve(MeshGenerationContext context, Vector2 a, Vector2 b, Color color, float width)
         {
             const int segments = 20;

@@ -59,6 +59,8 @@ dotnet test Tests~/BioChemBitCodec.Tests.csproj --configuration Release
 ```
 
 ### 2. 在 Unity 透過 Package Manager（UPM）安裝
+需要 **Unity 6（6000.0）** 以上，實測版本為 6000.5。
+
 1. 開啟 Unity **Window → Package Manager → `+` → Add package from git URL...**
 2. 貼入：
    ```text
