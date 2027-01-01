@@ -123,6 +123,7 @@ namespace BioChemBitCodec.Samples
             var controller = quad.AddComponent<CodonMandalaController>();
             controller.MandalaMaterial = mat;
             quad.AddComponent<MandalaRecorderHook>();
+            quad.AddComponent<MandalaStrokeRenderer>();
             return controller;
         }
     }

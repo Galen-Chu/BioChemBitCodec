@@ -45,6 +45,8 @@ $$4^3 \text{ DNA/RNA 密碼子} \;\cong\; 2^6 \text{ 易經六十四卦} \;\cong
 - **Unity 2D URP / Built-in 整合（`Unity/`、`Editor/`、`Samples~/`）**：
   - 原生 `ScriptableObject` 關卡與基因資產（`SigilCircuitLevelAsset`、`FastaSequenceAsset`）
   - Unity 頂部選單一鍵建置 2D 曼陀羅場景、匯入網頁 JSON 轉 `.asset`、一鍵產出全套內建資產
+  - **可遊玩的解謎**（`PuzzleGameController`）：在 Unity 內玩八個關卡，含符陣閘選單、拖曳接線、進度保存與中英切換
+  - `MandalaStrokeRenderer` 將每個節點或密碼子畫在真實的閘門角度上，並以光束畫出點亮的通道
   - 自訂 Inspector 通關測試按鈕、支援 URP 2D 與 Built-in 的銅版蝕刻萬花筒 Shader（`KaleidoscopeMandala.shader`），以及搭配 **Unity Recorder** 固定 60fps 錄製 MP4 的 `MandalaRecorderHook`。
 
 ---
@@ -65,8 +67,12 @@ dotnet test Tests~/BioChemBitCodec.Tests.csproj --configuration Release
 3. 點選 Unity 頂部選單：
    - **`BioChemBitCodec → 1. Setup 2D Mandala Scene (URP & Built-in)`**
    - **`BioChemBitCodec → 3. Generate Built-in 8 Levels + 4 Aquatic FASTA Assets`**
+   - **`BioChemBitCodec → 4. Setup Playable Puzzle Scene`**（遊玩八個關卡）
    （或在 Package Manager 的 **Samples** 分頁點選 Import 匯入 **Mandala 2D Sample**）
 4. 按下 **Play** 即可運作；搭配 **Unity Recorder** 與 `MandalaRecorderHook` 可輸出無掉幀 60fps MP4 動畫。
+
+#### 遊玩解謎關卡
+執行選單 **4** 後按 **Play**，或把 `PuzzleGameController` 掛到空物件上。從選單加入符陣閘，先點右側的埠、再點左側的埠即可接線；點選已接線的左側埠可拔除。過關後會開啟下一關。WebGL 沒有系統字型，請在 `Ui Font` 指定含中文字的字型。
 
 ### 3. 直接開啟線上互動工作台
 開啟 https://galen-chu.github.io/BioChemBitCodec/?lang=zh-Hant（或本地開啟 `preview/index.html`），右上角可隨時即時切換 **繁體中文 / English**。
