@@ -2,6 +2,13 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+- `MandalaRecorderHook` no longer clears the capture rate after its configured duration. Longer Unity Recorder videos changed speed from that point on.
+- The puzzle UI is English in WebGL builds without a `Ui Font`, instead of showing empty labels.
+- The output node of a puzzle is no longer cut off in windows that are not 16:9.
+
 ## [0.3.0] - 2027-01-01
 
 ### Added

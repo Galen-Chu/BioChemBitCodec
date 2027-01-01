@@ -13,6 +13,7 @@ namespace BioChemBitCodec.Unity
         [SerializeField] private bool enableCaptureFramerateOnStart = false;
 
         private int _capturedFrames;
+        private bool _reportedEnd;
         private int TotalFrames => Mathf.Max(1, Mathf.RoundToInt(targetFps * durationSeconds));
 
         private void Start()
@@ -21,19 +22,21 @@ namespace BioChemBitCodec.Unity
             {
                 Time.captureFramerate = targetFps;
                 _capturedFrames = 0;
+                _reportedEnd = false;
             }
         }
 
         private void Update()
         {
-            if (!enableCaptureFramerateOnStart) return;
+            if (!enableCaptureFramerateOnStart || _reportedEnd) return;
 
             _capturedFrames++;
             if (_capturedFrames >= TotalFrames)
             {
-                Debug.Log($"[MandalaRecorderHook] Reached {TotalFrames} frames ({durationSeconds:F1}s @ {targetFps}fps).");
-                Time.captureFramerate = 0;
-                enableCaptureFramerateOnStart = false;
+                // The capture rate is global and shared with Unity Recorder: clearing it here would make the rest of a
+                // longer recording run at an uneven speed. Recorder clears it when it stops, OnDisable does otherwise.
+                Debug.Log($"[MandalaRecorderHook] Reached {TotalFrames} frames ({durationSeconds:F1}s @ {targetFps}fps). You can stop recording.");
+                _reportedEnd = true;
             }
         }
 
