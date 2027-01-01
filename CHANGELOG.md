@@ -4,6 +4,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 
 ## [Unreleased]
 
+## [0.4.0] - 2027-01-01
+
 ### Added
 - Custom levels can be played in Unity: add level assets to `PuzzleGameController` with the **Add to Puzzle Scene** button in their Inspector, or call `AddLevel` at runtime. Levels that cannot be solved are rejected with the reason.
 - `PuzzleLevel.FromDocument` makes a playable level from any circuit document.
@@ -11,6 +13,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 - Web node editor: level description and the gates offered to the player.
 - FASTA texts with several records: choose which one to weave, in C# (`recordIndex`), on Unity components and assets, and in the web loom.
 - Web node editor: target codon and target amino acid as victory conditions.
+- CI compiles the Unity and Editor code against the Unity 6 API and uses the web page in headless Chrome.
 
 ### Changed
 - Auto-ORF ends at the first in-frame STOP. It used to read on to the end of the sequence.
@@ -23,6 +26,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 - Menu **2. Import Circuit JSON** shows a dialog when a file cannot be imported.
 - `MandalaRecorderHook` no longer clears the capture rate after its configured duration. Longer Unity Recorder videos changed speed from that point on.
 - The puzzle UI is English in WebGL builds without a `Ui Font`, instead of showing empty labels.
+- The line button of a Flip line gate was empty in WebGL builds without a `Ui Font`.
+- WebGL builds no longer log that `MeshCollider` does not exist.
 - The output node of a puzzle is no longer cut off in windows that are not 16:9.
 
 ## [0.3.0] - 2027-01-01

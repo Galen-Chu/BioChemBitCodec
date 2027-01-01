@@ -18,3 +18,7 @@ jobs:
         run: dotnet test Tests~/BioChemBitCodec.Tests.csproj --configuration Release --verbosity normal -p:TreatWarningsAsErrors=true
       - name: Validate web script, manifests and sample data
         run: node Tests~/validate-assets.mjs
+      - name: Use the web page in headless Chrome
+        run: node Tests~/check-web.mjs
+      - name: Compile the Unity and Editor code against the Unity API
+        run: dotnet build Tests~/UnityCompile/BioChemBitCodec.Editor.csproj --configuration Release -p:TreatWarningsAsErrors=true
