@@ -85,6 +85,8 @@ dotnet test Tests~/BioChemBitCodec.Tests.csproj --configuration Release
 ```
 
 ### 2. Install in Unity via Package Manager (UPM)
+Requires **Unity 6 (6000.0)** or newer. Tested on 6000.5.
+
 1. Open Unity **Window → Package Manager → `+` → Add package from git URL...**
 2. Paste:
    ```text
