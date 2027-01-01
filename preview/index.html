@@ -219,7 +219,9 @@
             <button data-add-node="TrineOr" class="ne-add px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]">+ OR</button>
             <button data-add-node="ConjunctionAnd" class="ne-add px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]">+ AND</button>
             <button data-add-node="Output" data-i18n="addOutput" class="ne-add px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]">+ 輸出</button>
-            <select id="nePresetSelect" class="ml-auto bg-[var(--background)] border border-[var(--border)] rounded px-2 py-1 text-xs">
+            <button id="neAutoLayout" data-i18n="neAutoLayout" class="ml-auto px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]">⇄ 自動排版</button>
+            <button id="neClear" data-i18n="neClear" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]">清空畫布</button>
+            <select id="nePresetSelect" class="bg-[var(--background)] border border-[var(--border)] rounded px-2 py-1 text-xs">
               <option value="" data-i18n="nePresetPlaceholder">載入範本…</option>
               <option value="p8" data-i18n="nePreset8">關卡 #8：腦波通道 20-57</option>
               <option value="p7" data-i18n="nePreset7">關卡 #7：力量通道 34-57</option>
@@ -430,6 +432,10 @@
             <button id="btnView64" data-i18n="view64Btn" class="px-2.5 py-1 bg-[var(--primary)] text-[var(--primary-foreground)] font-medium">📋 64 密碼子併列 (1↔1)</button>
             <button id="btnViewGroups" data-i18n="viewGroupsBtn" class="px-2.5 py-1 bg-[var(--background)] text-[var(--foreground)]">🧬 胺基酸簡併群組 (多對一 / 一對多)</button>
           </div>
+          <select id="tableCodecSelect" class="px-2 py-1 rounded bg-[var(--background)] border border-[var(--border)] text-xs">
+            <option value="biochem" data-i18n="codecBio">BiochemBitCodec (模型 A)</option>
+            <option value="rave" data-i18n="codecRave">RaveMandalaCodec (模型 B)</option>
+          </select>
           <select id="geneticCodeSelect" class="px-2 py-1 rounded bg-[var(--background)] border border-[var(--border)] text-xs">
             <option value="std" data-i18n="gcTable1">NCBI Table 1 · 標準核基因</option>
             <option value="mito" data-i18n="gcTable2">NCBI Table 2 · 脊椎動物粒線體 (如斑馬魚 COI)</option>
@@ -535,6 +541,7 @@
       loomStep3: '③ 演化鏈（每步即時織入曼陀羅環）',
       neTitleHeading: '🎛️ 符陣拖拉節點編輯器',
       neSubtitle: '拖曳節點排版｜點右側 <span class="font-mono text-[var(--primary)]">●OUT</span> 再點目標 <span class="font-mono">A/B</span> 接線｜點擊連線即可移除',
+      neAutoLayout: '⇄ 自動排版', neClear: '清空畫布', neClearConfirm: '清空畫布上的所有節點與連線？此動作無法復原。', neCustomTitle: '自訂符陣',
       addInput: '+ 輸入', addCuo: '+ 錯卦 NOT', addZong: '+ 綜卦 REV', addHu: '+ 互卦 HU', addFlip: '+ 動爻', addOutput: '+ 輸出',
       nePresetPlaceholder: '載入範本…', nePreset8: '關卡 #8：腦波通道 20-57', nePreset7: '關卡 #7：力量通道 34-57',
       nePreset5: '關卡 #5：對相乾坤融合', nePreset1: '關卡 #1：錯卦互補鏈', nePresetOsc: '回饋振盪迴路 (無窮織紋)',
@@ -603,6 +610,7 @@
       loomStep3: '③ Evolution Chain (woven live into Mandala rings)',
       neTitleHeading: '🎛️ Visual Sigil Circuit Node Editor',
       neSubtitle: 'Drag nodes to arrange | Click <span class="font-mono text-[var(--primary)]">●OUT</span> then target <span class="font-mono">A/B</span> to wire | Click wire to remove',
+      neAutoLayout: '⇄ Auto-layout', neClear: 'Clear canvas', neClearConfirm: 'Remove every node and wire from the canvas? This cannot be undone.', neCustomTitle: 'Custom circuit',
       addInput: '+ Input', addCuo: '+ Cuo NOT', addZong: '+ Zong REV', addHu: '+ Hu Nuclear', addFlip: '+ FlipLine', addOutput: '+ Output',
       nePresetPlaceholder: 'Load preset…', nePreset8: 'Level #8: Brainwave 20-57', nePreset7: 'Level #7: Power 34-57',
       nePreset5: 'Level #5: Opposition XOR', nePreset1: 'Level #1: Mirror Strand', nePresetOsc: 'Feedback Oscillator (Endless Weave)',
@@ -892,7 +900,13 @@
 
   function applySimToMandalaReadout(sim, summaryText) {
     lastSim = sim;
-    if (!sim || !sim.steps.length) return;
+    if (!sim) return;
+    if (!sim.steps.length) {
+      ['canvasBadge', 'mutationSummary', 'hdReadout'].forEach(id => { document.getElementById(id).textContent = '—'; });
+      document.getElementById('channelBadge').textContent = `${T('channelsPrefix')}0`;
+      document.getElementById('bitBar').innerHTML = '';
+      return;
+    }
     const last = sim.steps[sim.steps.length - 1];
     document.getElementById('canvasBadge').textContent =
       `#${last.hex.num} ${last.hex.glyph} ${hexName(last.hex)} · ${last.codon} · ${last.aa[0]} (${polName(last.aa[2])})`;
@@ -932,7 +946,7 @@
   }
 
   function drawMandala() {
-    if (!lastSim || !lastSim.steps.length) return;
+    if (!lastSim) return;
     const W = canvas.width, H = canvas.height, cx = W / 2, cy = H / 2, R = W * 0.45;
     const pal = getThemeColors();
     ctx.fillStyle = pal.bg;
@@ -963,8 +977,9 @@
       }
     }
 
-    const sector = (Math.PI * 2) / folds;
     const steps = lastSim.steps;
+    if (!steps.length) { ctx.restore(); return; } // empty canvas: only the gate wheel
+    const sector = (Math.PI * 2) / folds;
     const nSteps = Math.max(1, steps.length);
 
     for (let f = 0; f < folds; f++) {
@@ -1130,6 +1145,8 @@
   let neSelectedId = 'g3';
   let neConnectingFrom = null;
   let neDrag = null;
+  let nePointer = null; // last pointer position in canvas units, for the wire preview
+  const neView = { w: 600, h: 330 };
   let neNodeStates = {};
 
   function buildNodeDocFromPuzzle(pz) {
@@ -1253,7 +1270,7 @@
       id: doc.id || 'custom-circuit',
       title: document.getElementById('neTitle').value || doc.title || 'Custom Sigil Circuit',
       description: '',
-      codec: codecMode,
+      codec: doc.codec === 'rave' ? 'rave' : 'biochem',
       maxTicks: doc.maxTicks || 12,
       foldSymmetry: folds,
       nodes: doc.nodes.map(n => {
@@ -1326,6 +1343,12 @@
     const pal = getThemeColors();
     const ns = 'http://www.w3.org/2000/svg';
     svg.innerHTML = '';
+    if (!neDrag) {
+      // Grow the canvas when nodes sit outside the default area, as in large or imported circuits
+      neView.w = Math.max(600, ...neDoc.nodes.map(n => n.x + NODE_W + 8));
+      neView.h = Math.max(330, ...neDoc.nodes.map(n => n.y + NODE_H + 8));
+      svg.setAttribute('viewBox', `0 0 ${neView.w} ${neView.h}`);
+    }
 
     // Subtle dot grid
     const defs = document.createElementNS(ns, 'defs');
@@ -1338,7 +1361,7 @@
     pat.appendChild(dot); defs.appendChild(pat); svg.appendChild(defs);
 
     const bgRect = document.createElementNS(ns, 'rect');
-    bgRect.setAttribute('width', '600'); bgRect.setAttribute('height', '330');
+    bgRect.setAttribute('width', neView.w); bgRect.setAttribute('height', neView.h);
     bgRect.setAttribute('fill', 'url(#dotGrid)');
     bgRect.addEventListener('pointerdown', () => { neConnectingFrom = null; renderNodeGraph(); });
     svg.appendChild(bgRect);
@@ -1353,9 +1376,8 @@
       const x1 = a.x + NODE_W, y1 = a.y + NODE_H / 2;
       const isBin = BINARY_KINDS.has(b.kind);
       const x2 = b.x, y2 = b.y + (isBin ? (w.slot === 1 ? NODE_H * 0.72 : NODE_H * 0.28) : NODE_H / 2);
-      const dx = Math.max(40, Math.abs(x2 - x1) * 0.48);
       const path = document.createElementNS(ns, 'path');
-      path.setAttribute('d', `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`);
+      path.setAttribute('d', wirePath(x1, y1, x2, y2));
       path.setAttribute('fill', 'none');
       path.setAttribute('stroke', neNodeStates[w.from] ? pal.gold : pal.sub);
       path.setAttribute('stroke-width', '2.2');
@@ -1454,12 +1476,87 @@
         outC.addEventListener('pointerdown', (e) => {
           e.stopPropagation();
           neConnectingFrom = (neConnectingFrom === n.id) ? null : n.id;
+          nePointer = svgPoint(svg, e);
           renderNodeGraph();
         });
         g.appendChild(outC);
       }
 
       svg.appendChild(g);
+    });
+    drawWirePreview();
+  }
+
+  function wirePath(x1, y1, x2, y2) {
+    const dx = Math.max(40, Math.abs(x2 - x1) * 0.48);
+    return `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
+  }
+
+  // Dashed line from the chosen output port to the pointer
+  function drawWirePreview() {
+    const svg = document.getElementById('nodeGraphSvg');
+    let path = document.getElementById('neWirePreview');
+    const from = neDoc.nodes.find(n => n.id === neConnectingFrom);
+    if (!from || !nePointer) { if (path) path.remove(); return; }
+    if (!path) {
+      path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.id = 'neWirePreview';
+      path.setAttribute('fill', 'none');
+      path.setAttribute('stroke', getThemeColors().gold);
+      path.setAttribute('stroke-width', '2');
+      path.setAttribute('stroke-dasharray', '6 5');
+      path.style.pointerEvents = 'none';
+      svg.appendChild(path);
+    }
+    path.setAttribute('d', wirePath(from.x + NODE_W, from.y + NODE_H / 2, nePointer.x, nePointer.y));
+  }
+
+  // Columns follow the signal: a node goes one column after its furthest source. Feedback wires are ignored.
+  function autoLayout(doc) {
+    const byId = new Map(doc.nodes.map(n => [n.id, n]));
+    const sources = new Map(doc.nodes.map(n => [n.id, []]));
+    [...doc.wires].sort((a, b) => a.slot - b.slot).forEach(w => {
+      if (byId.has(w.from) && sources.has(w.to)) sources.get(w.to).push(w.from);
+    });
+    // Depth-first from the inputs; a wire back to a node still being visited closes a loop and is skipped
+    const state = new Map(), sorted = [], feedback = new Set();
+    const visit = id => {
+      state.set(id, 'open');
+      doc.wires.forEach(w => {
+        if (w.from !== id || !byId.has(w.to)) return;
+        if (state.get(w.to) === 'open') feedback.add(w);
+        else if (!state.has(w.to)) visit(w.to);
+      });
+      state.set(id, 'done');
+      sorted.unshift(id);
+    };
+    [...doc.nodes].sort((a, b) => (b.kind === 'Input') - (a.kind === 'Input')).forEach(n => { if (!state.has(n.id)) visit(n.id); });
+    const column = new Map(doc.nodes.map(n => [n.id, 0]));
+    sorted.forEach(id => doc.wires.forEach(w => {
+      if (w.from === id && byId.has(w.to) && !feedback.has(w)) column.set(w.to, Math.max(column.get(w.to), column.get(id) + 1));
+    }));
+
+    const last = Math.max(0, ...column.values());
+    doc.nodes.forEach(n => { if (n.kind === 'Output') column.set(n.id, last); });
+    const columns = Array.from({ length: last + 1 }, () => []);
+    doc.nodes.forEach(n => columns[column.get(n.id)].push(n));
+
+    const stepX = Math.max(NODE_W + 30, last ? (600 - NODE_W - 48) / last : 0);
+    const rowH = NODE_H + 30;
+    const height = Math.max(330, Math.max(...columns.map(c => c.length)) * rowH + 20);
+    const order = new Map();
+    columns.forEach((nodes, c) => {
+      // Order by the average row of the sources to keep wires from crossing
+      const rank = n => {
+        const ys = sources.get(n.id).filter(s => order.has(s)).map(s => order.get(s));
+        return ys.length ? ys.reduce((a, b) => a + b, 0) / ys.length : height / 2;
+      };
+      const ranked = nodes.map(n => [rank(n), n]).sort((a, b) => a[0] - b[0]);
+      ranked.forEach(([, n], i) => {
+        n.x = Math.round(24 + c * stepX);
+        n.y = Math.round(height / 2 + (i - (nodes.length - 1) / 2) * rowH - NODE_H / 2);
+        order.set(n.id, n.y + NODE_H / 2);
+      });
     });
   }
 
@@ -1471,13 +1568,22 @@
 
   const neSvg = document.getElementById('nodeGraphSvg');
   window.addEventListener('pointermove', (e) => {
+    if (neConnectingFrom && activeTab === 'nodeEditor') {
+      nePointer = svgPoint(neSvg, e);
+      drawWirePreview();
+    }
     if (!neDrag) return;
     const pt = svgPoint(neSvg, e);
-    neDrag.node.x = Math.max(8, Math.min(600 - NODE_W - 8, pt.x - neDrag.ox));
-    neDrag.node.y = Math.max(8, Math.min(330 - NODE_H - 8, pt.y - neDrag.oy));
+    neDrag.node.x = Math.max(8, Math.min(neView.w - NODE_W - 8, pt.x - neDrag.ox));
+    neDrag.node.y = Math.max(8, Math.min(neView.h - NODE_H - 8, pt.y - neDrag.oy));
     renderNodeGraph();
   });
   window.addEventListener('pointerup', () => { neDrag = null; });
+  window.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !neConnectingFrom) return;
+    neConnectingFrom = null;
+    renderNodeGraph();
+  });
 
   // Node Editor toolbar events
   document.querySelectorAll('.ne-add').forEach(btn => {
@@ -1485,6 +1591,7 @@
       const kind = btn.dataset.addNode;
       let idx = neDoc.nodes.length + 1;
       let id = (kind === 'Input' ? 'in' : kind === 'Output' ? 'out' : 'g') + idx;
+      if (kind === 'Output' && !neDoc.nodes.some(n => n.id === 'out')) id = 'out'; // the victory rule reads this id
       while (neDoc.nodes.some(n => n.id === id)) { idx++; id = 'n' + idx; }
       const x = 40 + ((neDoc.nodes.length * 75) % 420);
       const y = 36 + ((neDoc.nodes.length * 52) % 210);
@@ -1500,6 +1607,22 @@
       renderNodeGraph();
     };
   });
+
+  document.getElementById('neAutoLayout').onclick = () => {
+    if (!neDoc.nodes.length) return;
+    autoLayout(neDoc);
+    renderNodeGraph();
+  };
+  document.getElementById('neClear').onclick = () => {
+    if (!neDoc.nodes.length || !window.confirm(T('neClearConfirm'))) return;
+    neDoc = { schemaVersion:'1.0', id:'custom-circuit', title:T('neCustomTitle'), codec:codecMode, maxTicks:12, foldSymmetry:folds, nodes:[], wires:[], victory:null };
+    document.getElementById('neTitle').value = neDoc.title;
+    document.getElementById('neTargetHex').value = '';
+    document.getElementById('neTargetChan').value = '';
+    neSelectedId = null;
+    neConnectingFrom = null;
+    renderNodeGraph();
+  };
 
   document.getElementById('nePresetSelect').onchange = (e) => {
     const v = e.target.value;
@@ -1548,7 +1671,7 @@
     const cVal = document.getElementById('neNodeCodon').value.toUpperCase().replace(/T/g, 'U');
     if (sel.kind === 'Input' && cVal.length === 3 && [...cVal].every(ch => ch in BASE_TO_BITS)) {
       sel.codon = cVal;
-      sel.bits = encodeCodon(cVal, codecMode);
+      sel.bits = encodeCodon(cVal, neDoc.codec);
     }
     sel.lineParam = Math.max(1, Math.min(6, Number(document.getElementById('neNodeLine').value) || 6));
     sel.startActive = document.getElementById('neNodeStartActive').checked;
@@ -1924,8 +2047,7 @@
   function initPuzzles() {
     renderPuzzleList();
     document.getElementById('btnSolvePuzzle').onclick = () => {
-      codecMode = 'biochem';
-      document.getElementById('codecSelect').value = 'biochem';
+      setCodec('biochem');
       document.getElementById('inputCodonA').value = activePuzzle.a;
       document.getElementById('inputCodonB').value = activePuzzle.b;
       chain = [...activePuzzle.ops];
@@ -1968,7 +2090,7 @@
     if (rna === 'AGA' || rna === 'AGG') return T('ctxAgaAgg');
     if (rna === 'UAG') return T('ctxUag');
     // Otherwise indicate whether F6 top-line Wobble flip stays synonymous
-    const wobbleCodon = decodeBitsBiochem((bits ^ 32) & 63);
+    const wobbleCodon = decodeBits((bits ^ 32) & 63, codecMode);
     const sameAa = getAAForTable(rna, geneticCodeMode)[0] === getAAForTable(wobbleCodon, geneticCodeMode)[0];
     return sameAa ? T('wobbleSyn') : T('wobbleShift');
   }
@@ -1996,7 +2118,7 @@
     const rows = [];
     for (let num = 1; num <= 64; num++) {
       const h = HEX_BY_NUM[num];
-      const rna = decodeBitsBiochem(h.bits);
+      const rna = decodeBits(h.bits, codecMode);
       const dna = rnaToDna(rna);
       const aa = getAAForTable(rna, geneticCodeMode);
       degCounts[aa[0]] = (degCounts[aa[0]] || 0) + 1;
@@ -2008,7 +2130,7 @@
     rows.forEach(({ num, h, rna, dna, aa }) => {
       const deg = degCounts[aa[0]];
       const cuoHex = HEX_BY_BITS[(~h.bits) & 63];
-      const cuoRna = decodeBitsBiochem(cuoHex.bits);
+      const cuoRna = decodeBits(cuoHex.bits, codecMode);
       const cuoDna = rnaToDna(cuoRna);
       const center = GATE_CENTER[num];
       const bin = [0,1,2,3,4,5].map(b => (h.bits >> b) & 1).join('');
@@ -2136,7 +2258,15 @@
   document.getElementById('btnClearChain').onclick = () => { chain = []; refreshLoom(); };
   document.getElementById('inputCodonA').oninput = refreshLoom;
   document.getElementById('inputCodonB').oninput = refreshLoom;
-  document.getElementById('codecSelect').onchange = e => { codecMode = e.target.value; refreshLoom(); if (fastaTimeline) compileFastaText(); };
+  const CODEC_SELECTS = ['codecSelect', 'tableCodecSelect'];
+  function setCodec(mode) {
+    codecMode = mode;
+    CODEC_SELECTS.forEach(id => { document.getElementById(id).value = mode; });
+    renderTable(document.getElementById('tableFilter').value);
+  }
+  CODEC_SELECTS.forEach(id => {
+    document.getElementById(id).onchange = e => { setCodec(e.target.value); refreshLoom(); if (fastaTimeline) compileFastaText(); };
+  });
   document.getElementById('foldSelect').onchange = e => { folds = Number(e.target.value); };
   document.getElementById('speedRange').oninput = e => { rotSpeed = Number(e.target.value); };
   document.getElementById('btnRandA').onclick = () => {
@@ -2156,7 +2286,7 @@
   document.getElementById('btnAudio').onclick = e => {
     audioOn = !audioOn;
     e.target.textContent = audioOn ? T('audioOn') : T('audioOff');
-    if (audioOn && lastSim) playNote(lastSim.steps[lastSim.steps.length - 1].bits);
+    if (audioOn && lastSim && lastSim.steps.length) playNote(lastSim.steps[lastSim.steps.length - 1].bits);
   };
 
   function applyLanguage() {
@@ -2211,6 +2341,7 @@
     applyLanguage();
   };
   document.getElementById('btnExport').onclick = () => {
+    if (!lastSim.steps.length) return;
     const link = document.createElement('a');
     link.download = `codon-mandala-${lastSim.steps[lastSim.steps.length - 1].codon}.png`;
     link.href = canvas.toDataURL('image/png');
