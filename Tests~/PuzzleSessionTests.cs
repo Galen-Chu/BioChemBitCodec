@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using BioChemBitCodec.Circuits;
+using BioChemBitCodec.Serialization;
 using Xunit;
 
 namespace BioChemBitCodec.Tests
@@ -57,6 +58,87 @@ namespace BioChemBitCodec.Tests
                 }
             }
             Assert.Single(winners);
+        }
+
+        [Fact]
+        public void EveryBuiltInLevel_IsStillPlayable_AfterTravellingAsJson()
+        {
+            foreach (var builtIn in PuzzleLevels.All)
+            {
+                var doc = CircuitJsonSerializer.FromJson(CircuitJsonSerializer.ToJson(builtIn.ToDocument()));
+                var level = PuzzleLevel.FromDocument(doc, 9);
+                Assert.True(level.IsCustom);
+                Assert.Equal(9, level.Number);
+                Assert.Equal(builtIn.GateLimit, level.GateLimit);
+                Assert.Equal(builtIn.Palette.OrderBy(k => k), level.Palette);
+                Assert.Equal(builtIn.TitleZh, level.GetTitle(true));
+
+                var session = new PuzzleSession(level);
+                Assert.False(session.IsSolved);
+                Assert.Empty(session.Board.Wires);
+                Assert.DoesNotContain(session.Board.Nodes, n => n.Kind != GateKind.Input && n.Kind != GateKind.Output);
+            }
+        }
+
+        [Fact]
+        public void CustomLevel_KeepsItsCodec_AndOffersUsedAndListedGates()
+        {
+            var doc = Design("Input:gate1:AUG", "CuoNot:g", "Output:out");
+            doc.Codec = "rave";
+            doc.Palette.Add(GateKind.HuNuclear);
+            doc.Victory = new CircuitVictoryRule { TargetCodon = doc.Simulate().FinalSnapshot.Nodes["out"].Codon.Rna };
+            var level = PuzzleLevel.FromDocument(doc);
+            Assert.Equal(new[] { GateKind.CuoNot, GateKind.HuNuclear }, level.Palette);
+
+            var session = new PuzzleSession(level);
+            string gate = session.PlaceGate(GateKind.CuoNot);
+            session.Connect("gate1", gate);
+            session.Connect(gate, "out");
+            Assert.True(session.IsSolved);
+        }
+
+        [Fact]
+        public void CustomLevel_ThatCannotBePlayed_IsRejectedWithReason()
+        {
+            void Rejected(string reason, CircuitDocument doc) =>
+                Assert.Contains(reason, Assert.Throws<FormatException>(() => PuzzleLevel.FromDocument(doc)).Message);
+
+            Rejected("no victory rule", Design("Input:a:AUG", "CuoNot:g", "Output:out"));
+
+            var doc = Design("Input:a:AUG", "CuoNot:g", "Output:out");
+            doc.Victory = new CircuitVictoryRule { TargetCodon = "AAA" };
+            Rejected("does not meet", doc);
+
+            doc.Victory = new CircuitVictoryRule { TargetCodon = "UAC", TargetOutputNode = "g" };
+            Rejected("not an output node", doc);
+
+            doc = Design("Input:a:GGG", "Input:b:CCC");
+            doc.Nodes[0].Codon = BioChemBitCodec.Core.BiochemBitCodec.Instance.ToCodon(20).Rna;
+            doc.Nodes[1].Codon = BioChemBitCodec.Core.BiochemBitCodec.Instance.ToCodon(57).Rna;
+            doc.Wires.Clear();
+            doc.Victory = new CircuitVictoryRule { RequiredChannel = "20-57" };
+            Rejected("already solved", doc);
+
+            doc = Design("Input:a:AUG", "CuoNot:g", "Output:out"); // works only because the gate starts active
+            doc.Wires.RemoveAt(0);
+            doc.Nodes[1].StartActive = true;
+            doc.Nodes[1].Bits = BioChemBitCodec.Core.Codon.Parse("UAC").ToBits();
+            doc.Victory = new CircuitVictoryRule { TargetCodon = "UAC" };
+            Assert.True(doc.Victory.Evaluate(doc.Simulate()));
+            Rejected("start active", doc);
+        }
+
+        // Nodes given as "kind:id[:codon]", wired one after the other
+        private static CircuitDocument Design(params string[] nodes)
+        {
+            var doc = new CircuitDocument();
+            foreach (string text in nodes)
+            {
+                string[] p = text.Split(':');
+                doc.Nodes.Add(new CircuitNodeDto { Kind = Enum.Parse<GateKind>(p[0]), Id = p[1], Codon = p.Length > 2 ? p[2] : null });
+                if (doc.Nodes.Count > 1) doc.Wires.Add(new CircuitWireDto { From = doc.Nodes[doc.Nodes.Count - 2].Id, To = p[1] });
+            }
+            return doc;
         }
 
         [Fact]

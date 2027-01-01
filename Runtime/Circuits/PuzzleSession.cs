@@ -38,11 +38,16 @@ namespace BioChemBitCodec.Circuits
             Board = Level.ToDocument();
             Board.Nodes.RemoveAll(n => !IsFixed(n.Kind));
             Board.Wires.Clear();
-            int inputs = 0;
+            int inputs = 0, outputs = 0;
+            bool singleOutput = Board.Nodes.FindAll(n => n.Kind == GateKind.Output).Count == 1;
             foreach (var node in Board.Nodes)
             {
-                node.X = node.Kind == GateKind.Input ? 30f : 590f;
-                node.Y = node.Kind == GateKind.Input ? 40f + 100f * inputs++ : 140f;
+                // Four rows fit on the board; further nodes go in a shifted column
+                bool isInput = node.Kind == GateKind.Input;
+                int index = isInput ? inputs++ : outputs++;
+                float shift = index / 4 * 40f;
+                node.X = isInput ? 30f + shift : 590f - shift;
+                node.Y = !isInput && singleOutput ? 140f : 40f + index % 4 * 100f + shift * 0.5f;
             }
             _nextGateNumber = 1;
             Refresh();
@@ -57,18 +62,40 @@ namespace BioChemBitCodec.Circuits
                 throw new InvalidOperationException($"Level {Level.Number} allows at most {GateLimit} gate(s).");
             ValidateLine(lineParam);
 
+            // Nodes of a custom level may be named the same way
+            while (Board.Nodes.Exists(n => n.Id == "gate" + _nextGateNumber)) _nextGateNumber++;
             int slot = _nextGateNumber - 1;
             var node = new CircuitNodeDto
             {
                 Id = "gate" + _nextGateNumber++,
                 Kind = kind,
                 LineParam = lineParam,
-                X = 215f + slot % 2 * 185f,
-                Y = 40f + slot / 2 % 3 * 100f
+                X = 215f + slot % 2 * 185f + slot / 6 * 20f,
+                Y = 40f + slot / 2 % 3 * 100f + slot / 6 * 20f
             };
             Board.Nodes.Add(node);
             Refresh();
             return node.Id;
+        }
+
+        /// <summary>Clears the board and builds the level's own solution with the moves a player has.</summary>
+        internal void PlaceSolution()
+        {
+            Reset();
+            CircuitDocument solution = Level.ToDocument();
+            var ids = new Dictionary<string, string>();
+            foreach (var node in solution.Nodes)
+                ids[node.Id] = IsFixed(node.Kind) ? node.Id
+                    : PlaceGate(node.Kind, node.Kind == GateKind.FlipLine && node.LineParam > 0 ? node.LineParam : 6);
+
+            foreach (var wire in solution.Wires)
+            {
+                // Designed circuits may hold wires without effect: a second one into a slot, or into a slot the gate lacks
+                string to = ids[wire.To];
+                if (Find(ids[wire.From]).Kind == GateKind.Output || wire.Slot >= InputSlots(Find(to).Kind) ||
+                    Board.Wires.Exists(w => w.To == to && w.Slot == wire.Slot)) continue;
+                Connect(ids[wire.From], to, wire.Slot);
+            }
         }
 
         /// <summary>Removes a placed gate together with its wires. Inputs and the output cannot be removed.</summary>

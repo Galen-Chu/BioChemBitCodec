@@ -99,6 +99,8 @@ namespace BioChemBitCodec.Serialization
         public List<CircuitNodeDto> Nodes { get; set; } = new List<CircuitNodeDto>();
         public List<CircuitWireDto> Wires { get; set; } = new List<CircuitWireDto>();
         public CircuitVictoryRule Victory { get; set; }
+        /// <summary>Gates offered to the player besides those of the solution. Optional.</summary>
+        public List<GateKind> Palette { get; set; } = new List<GateKind>();
 
         public ICodonHexagramCodec ResolveCodec() =>
             string.Equals(Codec, "rave", StringComparison.OrdinalIgnoreCase)
@@ -261,6 +263,13 @@ namespace BioChemBitCodec.Serialization
                 ["wires"] = wiresList
             };
 
+            if (doc.Palette.Count > 0)
+            {
+                var palette = new List<object>(doc.Palette.Count);
+                foreach (var kind in doc.Palette) palette.Add(kind.ToString());
+                root["palette"] = palette;
+            }
+
             if (doc.Victory != null && !doc.Victory.IsEmpty)
             {
                 var v = new Dictionary<string, object>
@@ -300,11 +309,7 @@ namespace BioChemBitCodec.Serialization
                 {
                     var d = item as Dictionary<string, object>;
                     if (d == null) continue;
-                    string kindStr = GetString(d, "kind", "Output");
-                    if (string.Equals(kindStr, "ZongRev", StringComparison.OrdinalIgnoreCase))
-                        kindStr = nameof(GateKind.ZongReverse); // legacy Web Node Editor name
-                    if (!Enum.TryParse<GateKind>(kindStr, ignoreCase: true, out var kind) || !Enum.IsDefined(typeof(GateKind), kind))
-                        throw new FormatException($"Unknown GateKind '{kindStr}'.");
+                    GateKind kind = ParseKind(GetString(d, "kind", "Output"));
 
                     doc.Nodes.Add(new CircuitNodeDto
                     {
@@ -334,6 +339,9 @@ namespace BioChemBitCodec.Serialization
                     });
                 }
             }
+
+            if (root.TryGetValue("palette", out var paletteObj) && paletteObj is List<object> paletteList)
+                foreach (var item in paletteList) doc.Palette.Add(ParseKind(item as string));
 
             if (root.TryGetValue("victory", out var vObj) && vObj is Dictionary<string, object> vd)
             {
@@ -379,10 +387,22 @@ namespace BioChemBitCodec.Serialization
                     throw new FormatException($"The wire '{w.From}' -> '{w.To}' has slot {w.Slot}, expected 0 or 1.");
             }
 
+            foreach (var kind in doc.Palette)
+                if (kind == GateKind.Input || kind == GateKind.Output)
+                    throw new FormatException($"The palette contains '{kind}', which is not a gate.");
+
             if (doc.Victory == null) return;
             if (!string.IsNullOrWhiteSpace(doc.Victory.TargetCodon)) CheckCodon(doc.Victory.TargetCodon, "victory.targetCodon");
             if (doc.Victory.TargetHexagram < 1 || doc.Victory.TargetHexagram > 64)
                 throw new FormatException($"victory.targetHexagram is {doc.Victory.TargetHexagram}, expected 1..64.");
+        }
+
+        private static GateKind ParseKind(string text)
+        {
+            if (string.Equals(text, "ZongRev", StringComparison.OrdinalIgnoreCase)) return GateKind.ZongReverse; // legacy Web Node Editor name
+            if (!Enum.TryParse<GateKind>(text, ignoreCase: true, out var kind) || !Enum.IsDefined(typeof(GateKind), kind))
+                throw new FormatException($"Unknown GateKind '{text}'.");
+            return kind;
         }
 
         private static void CheckCodon(string codon, string where)

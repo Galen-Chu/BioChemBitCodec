@@ -62,7 +62,11 @@ namespace BioChemBitCodec.Unity
         public List<UnityCircuitNode> nodes = new List<UnityCircuitNode>();
         public List<UnityCircuitWire> wires = new List<UnityCircuitWire>();
 
-        [Header("Victory Rule (Optional)")]
+        [Header("Puzzle")]
+        [Tooltip("Gates offered to the player besides those used by the circuit above, which is the solution.")]
+        public List<GateKind> palette = new List<GateKind>();
+
+        [Header("Victory Rule (needed to play the circuit as a puzzle)")]
         public UnityVictoryRule victory = new UnityVictoryRule { targetOutputNode = "out" };
 
         public ICodonHexagramCodec ResolveCodec() => useRaveMandalaCodec
@@ -106,6 +110,8 @@ namespace BioChemBitCodec.Unity
                     Slot = Mathf.Clamp(w.inputSlot, 0, 1)
                 });
             }
+
+            doc.Palette.AddRange(palette);
 
             if (victory.enabled)
             {
@@ -157,6 +163,8 @@ namespace BioChemBitCodec.Unity
                     inputSlot = w.Slot
                 });
             }
+
+            palette = new List<GateKind>(doc.Palette);
 
             if (doc.Victory != null && !doc.Victory.IsEmpty)
             {

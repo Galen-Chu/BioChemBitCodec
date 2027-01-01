@@ -9,7 +9,7 @@ using BioChemBitCodec.Serialization;
 namespace BioChemBitCodec.Unity
 {
     /// <summary>
-    /// Playable version of the eight built-in puzzles: place gates, wire them, and light up the mandala.
+    /// Playable version of the eight built-in puzzles and of custom levels: place gates, wire them, and light up the mandala.
     /// Add it to an empty GameObject and press Play; camera, mandala and UI are created when missing.
     /// UI Toolkit is used so input works with both the Input Manager and the Input System package.
     /// </summary>
@@ -31,6 +31,10 @@ namespace BioChemBitCodec.Unity
         [Tooltip("Optional. WebGL has no system fonts: without a font with CJK glyphs here, the UI there is English only.")]
         [SerializeField] private Font uiFont;
         [SerializeField] private bool useEnglish;
+        [Tooltip("Level assets, for example imported from the web node editor. They follow the built-in levels and are always open.")]
+        [SerializeField] private List<SigilCircuitLevelAsset> customLevels = new List<SigilCircuitLevelAsset>();
+        [Tooltip("Turn off to play only the custom levels.")]
+        [SerializeField] private bool showBuiltInLevels = true;
         [Tooltip("Lets every level be opened without solving the previous ones.")]
         [SerializeField] private bool unlockAllLevels;
 
@@ -43,13 +47,17 @@ namespace BioChemBitCodec.Unity
         private string _dragId;
         private Vector2 _dragOffset;
         private bool _solvedShown;
+        private List<PuzzleLevel> _levelList;
 
         public PuzzleSession Session { get; private set; }
         public VisualElement Root => _ui;
         public PanelSettings PanelSettings => _panelSettings;
         public CodonMandalaController Mandala => mandala;
 
-        /// <summary>Highest level number the player may open.</summary>
+        /// <summary>Built-in levels followed by the custom ones. A level's number is its position, starting at 1.</summary>
+        public IReadOnlyList<PuzzleLevel> Levels => _levelList ?? (_levelList = CollectLevels());
+
+        /// <summary>Highest built-in level the player may open. Custom levels are always open.</summary>
         public int UnlockedLevel => unlockAllLevels
             ? PuzzleLevels.All.Count
             : Mathf.Clamp(PlayerPrefs.GetInt(ProgressKey, 1), 1, PuzzleLevels.All.Count);
@@ -70,8 +78,47 @@ namespace BioChemBitCodec.Unity
         {
             SetupView();
             BuildUi();
-            StartLevel(UnlockedLevel);
+            StartLevel(Levels[0].IsCustom ? 1 : UnlockedLevel);
         }
+
+        private List<PuzzleLevel> CollectLevels()
+        {
+            var levels = new List<PuzzleLevel>();
+            if (showBuiltInLevels) levels.AddRange(PuzzleLevels.All);
+            foreach (SigilCircuitLevelAsset asset in customLevels)
+            {
+                if (asset == null) continue;
+                try
+                {
+                    levels.Add(PuzzleLevel.FromDocument(asset.ToDocument(), levels.Count + 1));
+                }
+                catch (FormatException e)
+                {
+                    Debug.LogError($"[BioChemBitCodec] Level '{asset.name}' cannot be played: {e.Message}", asset);
+                }
+            }
+            if (levels.Count == 0)
+            {
+                Debug.LogWarning("[BioChemBitCodec] No playable custom level, showing the built-in ones.", this);
+                levels.AddRange(PuzzleLevels.All);
+            }
+            return levels;
+        }
+
+        /// <summary>
+        /// Adds a level at runtime, for example from <see cref="CircuitJsonSerializer.FromJson"/>, and returns its number
+        /// for <see cref="StartLevel"/>. Throws <see cref="FormatException"/> when it cannot be solved.
+        /// </summary>
+        public int AddLevel(CircuitDocument document)
+        {
+            int number = Levels.Count + 1;
+            _levelList.Add(PuzzleLevel.FromDocument(document, number));
+            if (Session != null) RefreshAll();
+            return number;
+        }
+
+        private bool IsOpen(int number) =>
+            number >= 1 && number <= Levels.Count && (Levels[number - 1].IsCustom || number <= UnlockedLevel);
 
         private void OnDestroy()
         {
@@ -81,9 +128,9 @@ namespace BioChemBitCodec.Unity
 
         public void StartLevel(int number)
         {
-            if (number < 1 || number > UnlockedLevel) return;
+            if (!IsOpen(number)) return;
             if (Session != null) Session.Changed -= OnBoardChanged;
-            Session = new PuzzleSession(PuzzleLevels.All[number - 1]);
+            Session = new PuzzleSession(Levels[number - 1]);
             Session.Changed += OnBoardChanged;
             _wireSource = null;
             _solvedShown = false;
@@ -92,7 +139,7 @@ namespace BioChemBitCodec.Unity
 
         private void OnBoardChanged()
         {
-            if (Session.IsSolved && !_solvedShown && Session.Level.Number >= PlayerPrefs.GetInt(ProgressKey, 1))
+            if (Session.IsSolved && !_solvedShown && !Session.Level.IsCustom && Session.Level.Number >= PlayerPrefs.GetInt(ProgressKey, 1))
             {
                 PlayerPrefs.SetInt(ProgressKey, Mathf.Min(Session.Level.Number + 1, PuzzleLevels.All.Count));
                 PlayerPrefs.Save();
@@ -190,6 +237,7 @@ namespace BioChemBitCodec.Unity
 
             _levels = Row();
             _levels.name = "levels";
+            _levels.style.flexWrap = Wrap.Wrap;
             _ui.Add(_levels);
 
             _prompt = new Label { name = "prompt" };
@@ -236,16 +284,17 @@ namespace BioChemBitCodec.Unity
             if (_ui == null) return;
             PuzzleLevel level = Session.Level;
             _title.text = $"{level.Number}. {level.GetTitle(useEnglish)}";
-            _prompt.text = level.GetPrompt(useEnglish);
+            string prompt = level.GetPrompt(useEnglish);
+            _prompt.text = string.IsNullOrWhiteSpace(prompt) ? GoalText(Session.Board.Victory) : prompt;
             _language.text = Tr("繁中", "EN");
             _ui.Q<Button>("reset").text = Tr("Reset", "重設");
 
             _levels.Clear();
-            foreach (PuzzleLevel item in PuzzleLevels.All)
+            foreach (PuzzleLevel item in Levels)
             {
                 int number = item.Number;
                 Button b = MakeButton("level" + number, number.ToString(), () => StartLevel(number));
-                b.SetEnabled(number <= UnlockedLevel);
+                b.SetEnabled(IsOpen(number));
                 if (number == level.Number) Highlight(b);
                 _levels.Add(b);
             }
@@ -265,20 +314,39 @@ namespace BioChemBitCodec.Unity
 
             RefreshNodes();
             RefreshStatus();
-            if (mandala != null) mandala.LoadSimulation(Session.Result, Session.Board.FoldSymmetry, "out");
+            if (mandala != null) mandala.LoadSimulation(Session.Result, Session.Board.FoldSymmetry, OutputNodeId(Session.Board));
+        }
+
+        private static string OutputNodeId(CircuitDocument board)
+        {
+            bool IsOutput(CircuitNodeDto node) => node.Kind == GateKind.Output;
+            CircuitNodeDto output = board.Nodes.Find(n => IsOutput(n) && n.Id == board.Victory.TargetOutputNode) ?? board.Nodes.Find(IsOutput);
+            return output?.Id ?? "out";
+        }
+
+        // Shown for levels without a description
+        private string GoalText(CircuitVictoryRule rule)
+        {
+            var goals = new List<string>();
+            if (rule.TargetHexagram.HasValue)
+                goals.Add($"#{rule.TargetHexagram} {HexagramTable.FromNumber(rule.TargetHexagram.Value).GetName(useEnglish)}");
+            if (!string.IsNullOrWhiteSpace(rule.TargetCodon)) goals.Add(Tr("codon ", "密碼子 ") + rule.TargetCodon);
+            if (!string.IsNullOrWhiteSpace(rule.TargetAminoAcid)) goals.Add(Tr("amino acid ", "胺基酸 ") + rule.TargetAminoAcid);
+            if (!string.IsNullOrWhiteSpace(rule.RequiredChannel)) goals.Add(Tr("channel ", "通道 ") + rule.RequiredChannel);
+            return Tr("Goal: ", "目標：") + string.Join(Tr(", ", "、"), goals);
         }
 
         private void RefreshStatus()
         {
-            bool last = Session.Level.Number == PuzzleLevels.All.Count;
+            bool last = Session.Level.Number == Levels.Count;
             _next.text = Tr("Next level", "下一關");
-            _next.SetEnabled(!last && Session.Level.Number < UnlockedLevel);
+            _next.SetEnabled(IsOpen(Session.Level.Number + 1));
 
             if (Session.IsSolved)
             {
                 _status.style.color = Success;
                 _status.text = last
-                    ? Tr("Solved. All eight levels are complete.", "過關！八關全部完成。")
+                    ? Tr("Solved. This was the last level.", "過關！這是最後一關。")
                     : Tr("Solved. The next level is open.", "過關！已開啟下一關。");
                 return;
             }
