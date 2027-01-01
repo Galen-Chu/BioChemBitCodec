@@ -355,6 +355,13 @@
               </select>
             </label>
             <label class="space-y-0.5">
+              <span data-i18n="fastaLblCode" class="text-[var(--muted-foreground)] block">密碼表</span>
+              <select id="fastaCodeTable" class="w-full bg-[var(--background)] border border-[var(--border)] rounded px-2 py-1">
+                <option value="std" data-i18n="gcTable1">NCBI Table 1 · 標準核基因</option>
+                <option value="mito" data-i18n="gcTable2">NCBI Table 2 · 脊椎動物粒線體 (如斑馬魚 COI)</option>
+              </select>
+            </label>
+            <label class="space-y-0.5">
               <span data-i18n="fastaLblWindow" class="text-[var(--muted-foreground)] block">通道共振視窗</span>
               <select id="fastaWindow" class="w-full bg-[var(--background)] border border-[var(--border)] rounded px-2 py-1">
                 <option value="3">3</option>
@@ -541,7 +548,7 @@
       fastaSubtitle: '貼上任意 DNA / RNA / FASTA 序列或選用水生生物基因，逐密碼子織出圖騰並匯出 Unity 動畫軌',
       fastaExportAnim: '⬇ 匯出 Unity 動畫 JSON',
       fastaInputHint: 'FASTA 或純鹼基序列（自動忽略空白、數字並轉 T→U）',
-      fastaLblFrame: '讀碼框 Frame', fastaLblWindow: '通道共振視窗', fastaLblSpeed: '速度',
+      fastaLblCode: '密碼表', fastaAmbiguous: '略過不明密碼子', fastaLblFrame: '讀碼框 Frame', fastaLblWindow: '通道共振視窗', fastaLblSpeed: '速度',
       fastaPlay: '▶ 播放基因織紋', fastaPause: '⏸ 暫停播放', fastaBtnReset: '⏮ 重頭',
       fastaPeptideHeading: '轉譯胜肽帶（點擊任一胺基酸跳至該密碼子幀）',
       puzzleHeading: '🧩 8 關符陣試煉', btnSolvePuzzle: '▶ 載入標準解法並織圖', btnOpenInEditor: '🎛️ 在節點編輯器打開',
@@ -609,7 +616,7 @@
       fastaSubtitle: 'Paste any DNA / RNA / FASTA sequence or pick an aquatic biology gene to weave animated Mandalas & export Unity keyframes',
       fastaExportAnim: '⬇ Export Unity Anim JSON',
       fastaInputHint: 'FASTA or raw nucleotide string (ignores whitespace/digits, maps T→U)',
-      fastaLblFrame: 'Reading Frame', fastaLblWindow: 'Channel Window', fastaLblSpeed: 'Tempo',
+      fastaLblCode: 'Genetic Code', fastaAmbiguous: 'ambiguous codons skipped', fastaLblFrame: 'Reading Frame', fastaLblWindow: 'Channel Window', fastaLblSpeed: 'Tempo',
       fastaPlay: '▶ Play Sequence', fastaPause: '⏸ Pause', fastaBtnReset: '⏮ Reset',
       fastaPeptideHeading: 'Translated Peptide Ribbon (click any residue to scrub)',
       puzzleHeading: '🧩 8 Progressive Circuit Trials', btnSolvePuzzle: '▶ Load Reference Solution', btnOpenInEditor: '🎛️ Open in Node Editor',
@@ -811,10 +818,11 @@
   };
   const opLabel = (k) => lang === 'en' ? OPS[k].labelEn : OPS[k].label;
 
-  function classifyMutation(cA, cB) {
+  function classifyMutation(cA, cB, table = 'std') {
     if (cA === cB) return lang === 'en' ? 'Identical' : '無變化';
-    const a1 = AA[cA][0], a2 = AA[cB][0];
-    if (cA === 'AUG' && cB !== 'AUG') return a2 === 'STOP' ? (lang === 'en' ? 'Nonsense STOP' : '無義突變 STOP') : (lang === 'en' ? 'Start Loss' : '起始喪失');
+    const a1 = getAAForTable(cA, table)[0], a2 = getAAForTable(cB, table)[0];
+    const isStart = c => c === 'AUG' || (table === 'mito' && c === 'AUA');
+    if (isStart(cA) && !isStart(cB)) return a2 === 'STOP' ? (lang === 'en' ? 'Nonsense STOP' : '無義突變 STOP') : (lang === 'en' ? 'Start Loss' : '起始喪失');
     if (a1 !== 'STOP' && a2 === 'STOP') return lang === 'en' ? '⚠ Nonsense STOP' : '⚠ 無義突變 STOP';
     if (a1 === 'STOP' && a2 !== 'STOP') return lang === 'en' ? '✨ Stop Rescue' : '✨ 讀穿救援';
     return a1 === a2 ? (lang === 'en' ? '✦ Synonymous (Wobble)' : '✦ 同義突變 (Wobble)') : (lang === 'en' ? 'Missense' : '錯義突變');
@@ -838,7 +846,7 @@
       fasta:'>Aequorea_victoria_GFP_chromophore_region\nATGAGTAAAGGAGAAGAACTTTTCACTGGAGTTGTCCCAATTCTTGTTGAATTAGATGGT\nGATGTTAATGGGCACAAATTTTCTGTCAGTGGAGAGGGTGAAGGTGATGCAACATACGGA\nAAACTTACCCTTAAATTTATTTGCACTACTGGAAAACTACCTGTTCCATGGCCAACACTT\nGTCACTACTTTCACTTATGGTGTTCAATGCTTTTCAAGATACCCAGATCATATGAAATAA'
     },
     {
-      id:'zebrafish-coi', label:'🐟 斑馬魚 COI 條碼', labelEn:'🐟 Zebrafish COI Barcode', species:'Danio rerio',
+      id:'zebrafish-coi', label:'🐟 斑馬魚 COI 條碼', labelEn:'🐟 Zebrafish COI Barcode', species:'Danio rerio', table:'mito',
       fasta:'>Danio_rerio_COI_barcode_fragment\nATGACAATTACCCGATGATTCTTTTCTACCAATCACAAAGATATCGGCACCCTTTATCTA\nGTATTTGGTGCCTGAGCCGGAATAGTAGGAACCGCCCTAAGCCTCCTCATTCGAGCTGAA\nCTTAGCCAACCCGGAGCACTTCTAGGAGATGATCAAATTTATAATGTAATCGTCACTGCC\nCACGCCTTCGTAATAATTTTCTTTATAGTAATACCAATTATGATTGGAGGCTTTGGATGA'
     },
     {
@@ -1635,13 +1643,19 @@
     const lines = raw.replace(/\r\n/g, '\n').split('\n');
     let header = 'Custom DNA Sequence';
     let rna = '';
+    let sawHeader = false;
+    const table = document.getElementById('fastaCodeTable').value;
     for (const line of lines) {
       const t = line.trim();
       if (!t || t.startsWith(';')) continue;
-      if (t.startsWith('>')) { if (!rna) header = t.slice(1).trim(); continue; }
+      if (t.startsWith('>')) {
+        if (sawHeader || rna) break; // first record only, same as the C# loom
+        sawHeader = true; header = t.slice(1).trim(); continue;
+      }
       for (const ch of t.toUpperCase()) {
         if (ch === 'A' || ch === 'C' || ch === 'G') rna += ch;
         else if (ch === 'T' || ch === 'U') rna += 'U';
+        else if ('NRYSWKMBDHV'.includes(ch)) rna += 'N'; // keep the place so the frame does not shift
       }
     }
     const frame = Number(document.getElementById('fastaFrame').value) || 0;
@@ -1660,17 +1674,18 @@
     const uniqueHex = new Set();
     const ignitedMap = new Map();
     const winQueue = [];
-    let prevCodon = null;
+    let prevCodon = null, ambiguousCodons = 0;
 
     for (let i = start; i + 2 < rna.length; i += 3) {
       const codon = rna.slice(i, i + 3);
+      if (codon.includes('N')) { ambiguousCodons++; prevCodon = null; continue; }
       const bits = encodeCodon(codon, codecMode);
       const hex = HEX_BY_BITS[bits];
-      const aa = AA[codon];
+      const aa = getAAForTable(codon, table);
       uniqueHex.add(hex.num);
       if (aa[0] === 'STOP') stopCount++;
       for (const b of codon) { totalBases++; if (b === 'G' || b === 'C') gcBases++; }
-      const mut = prevCodon ? classifyMutation(prevCodon, codon) : T('startFrame');
+      const mut = prevCodon ? classifyMutation(prevCodon, codon, table) : T('startFrame');
       if (prevCodon && (mut.includes('同義') || mut.includes('Synonymous'))) synCount++;
 
       winQueue.push(hex.num);
@@ -1704,7 +1719,7 @@
       header, rnaLen: rna.length, gcRatio: totalBases ? gcBases / totalBases : 0,
       uniqueHexCount: uniqueHex.size, synCount, stopCount,
       distinctChannels: [...ignitedMap.values()],
-      codonsPerSecond: cps, readingFrame: frame, slidingWindowSize: winSize,
+      codonsPerSecond: cps, readingFrame: frame, slidingWindowSize: winSize, table, ambiguousCodons,
       steps
     };
 
@@ -1713,7 +1728,7 @@
     if (fastaCursor >= steps.length) fastaCursor = 0;
     scrub.value = fastaCursor;
 
-    document.getElementById('fastaMetaBadge').textContent = `${rna.length} nt → ${steps.length} codons`;
+    document.getElementById('fastaMetaBadge').textContent = `${rna.length} nt → ${steps.length} codons${ambiguousCodons ? ` · ${T('fastaAmbiguous')} ${ambiguousCodons}` : ''}`;
     document.getElementById('fastaChannelsSummary').textContent =
       fastaTimeline.distinctChannels.length
         ? `${T('channelsPrefix')}${fastaTimeline.distinctChannels.map(c => c.join('-')).join(lang === 'en' ? ', ' : '、')}`
@@ -1807,6 +1822,7 @@
       b.onclick = () => {
         stopFastaPlayback();
         document.getElementById('fastaInput').value = p.fasta;
+        document.getElementById('fastaCodeTable').value = p.table || 'std';
         fastaCursor = 0;
         compileFastaText();
       };
@@ -1820,6 +1836,7 @@
 
     document.getElementById('fastaInput').oninput = () => { stopFastaPlayback(); fastaCursor = 0; compileFastaText(); };
     document.getElementById('fastaFrame').onchange = () => { stopFastaPlayback(); fastaCursor = 0; compileFastaText(); };
+    document.getElementById('fastaCodeTable').onchange = () => compileFastaText();
     document.getElementById('fastaWindow').onchange = () => compileFastaText();
     document.getElementById('fastaAutoOrf').onchange = () => { stopFastaPlayback(); fastaCursor = 0; compileFastaText(); };
     document.getElementById('fastaSpeed').oninput = (e) => {
@@ -1846,6 +1863,8 @@
         header: fastaTimeline.header,
         codec: codecMode,
         readingFrame: fastaTimeline.readingFrame,
+        geneticCodeTable: fastaTimeline.table === 'mito' ? 2 : 1,
+        ambiguousCodons: fastaTimeline.ambiguousCodons,
         slidingWindowSize: fastaTimeline.slidingWindowSize,
         codonsPerSecond: fastaTimeline.codonsPerSecond,
         totalDurationSec: Number((fastaTimeline.steps.length / fastaTimeline.codonsPerSecond).toFixed(3)),

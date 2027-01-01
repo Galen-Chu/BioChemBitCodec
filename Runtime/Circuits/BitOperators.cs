@@ -148,7 +148,9 @@ namespace BioChemBitCodec.Circuits
         }
 
         /// <summary>Classifies the biochemical mutation produced when state transitions from before → after.</summary>
-        public static MutationKind ClassifyMutation(byte beforeBits, byte afterBits, ICodonHexagramCodec codec = null)
+        public static MutationKind ClassifyMutation(
+            byte beforeBits, byte afterBits, ICodonHexagramCodec codec = null,
+            GeneticCodeTable table = GeneticCodeTable.StandardNuclear)
         {
             byte a = (byte)(beforeBits & Mask6);
             byte b = (byte)(afterBits & Mask6);
@@ -157,10 +159,10 @@ namespace BioChemBitCodec.Circuits
             codec = codec ?? BiochemBitCodec.Instance;
             Codon cBefore = codec.Decode(a);
             Codon cAfter = codec.Decode(b);
-            AminoAcidInfo aaBefore = GeneticCode.Translate(cBefore);
-            AminoAcidInfo aaAfter = GeneticCode.Translate(cAfter);
+            AminoAcidInfo aaBefore = GeneticCode.Translate(cBefore, table);
+            AminoAcidInfo aaAfter = GeneticCode.Translate(cAfter, table);
 
-            if (GeneticCode.IsStartCodon(cBefore) && !GeneticCode.IsStartCodon(cAfter))
+            if (GeneticCode.IsStartCodon(cBefore, table) && !GeneticCode.IsStartCodon(cAfter, table))
                 return aaAfter.IsStop ? MutationKind.Nonsense : MutationKind.StartLoss;
             if (!aaBefore.IsStop && aaAfter.IsStop)
                 return MutationKind.Nonsense;

@@ -38,6 +38,7 @@ namespace BioChemBitCodec.Unity
         [SerializeField] private TextAsset customCircuitJson;
         [Tooltip("Drop a .fasta / .txt DNA or RNA sequence file here.")]
         [SerializeField] private TextAsset fastaSequenceAsset;
+        [SerializeField] private GeneticCodeTable fastaGeneticCode = GeneticCodeTable.StandardNuclear;
         [Range(0, 2)] [SerializeField] private int fastaReadingFrame = 0;
         [SerializeField] private bool fastaAutoOrf = true;
         [Range(2, 12)] [SerializeField] private int fastaChannelWindow = 4;
@@ -197,7 +198,10 @@ namespace BioChemBitCodec.Unity
         }
 
         /// <summary>Compiles a DNA/RNA FASTA sequence into a frame-synced Mandala animation timeline.</summary>
-        public void LoadFastaSequence(string fastaText)
+        public void LoadFastaSequence(string fastaText) => LoadFastaSequence(fastaText, fastaGeneticCode);
+
+        /// <summary>Compiles a sequence with an explicit NCBI translation table (Table 2 for vertebrate mitochondrial genes).</summary>
+        public void LoadFastaSequence(string fastaText, GeneticCodeTable codeTable)
         {
             _loadedExplicitly = true;
             playbackMode = MandalaPlaybackMode.FastaSequenceLoom;
@@ -213,7 +217,8 @@ namespace BioChemBitCodec.Unity
                 fastaAutoOrf,
                 stopAtTerminator: false,
                 slidingWindowSize: fastaChannelWindow,
-                codonsPerSecond: fastaCodonsPerSecond);
+                codonsPerSecond: fastaCodonsPerSecond,
+                codeTable: codeTable);
 
             if (LastFastaTimeline.Steps.Count > 0)
                 ApplyFastaStepUniforms(LastFastaTimeline.Steps[0], 0f);

@@ -39,7 +39,7 @@ namespace BioChemBitCodec.Samples
                     _controller.LoadFastaSequence(sampleFastaFile != null ? sampleFastaFile.text : AquaticGenePresets.All[0].Fasta);
                     break;
                 case 2:
-                    _controller.LoadFastaSequence(AquaticGenePresets.All[1].Fasta);
+                    _controller.LoadFastaSequence(AquaticGenePresets.All[1].Fasta, AquaticGenePresets.All[1].CodeTable);
                     break;
                 case 3:
                     _controller.LoadFastaSequence(AquaticGenePresets.All[3].Fasta);
