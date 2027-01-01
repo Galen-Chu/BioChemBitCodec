@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="UnityApi.props" />
+  <ItemGroup>
+    <Compile Include="../../Editor/**/*.cs" />
+    <Compile Include="UnityEditorStubs.cs" />
+    <ProjectReference Include="BioChemBitCodec.Unity.csproj" />
+  </ItemGroup>
+</Project>

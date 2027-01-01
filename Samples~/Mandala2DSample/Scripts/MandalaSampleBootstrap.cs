@@ -111,19 +111,8 @@ namespace BioChemBitCodec.Samples
 
         private static CodonMandalaController SetupMandalaQuad(Shader shader)
         {
-            GameObject quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
-            quad.name = "BioChemBitCodec_MandalaCanvas";
-            Destroy(quad.GetComponent<Collider>());
-            quad.transform.position = Vector3.zero;
-            quad.transform.localScale = new Vector3(9.2f, 9.2f, 1f);
-
-            Material mat = new Material(shader);
-            quad.GetComponent<MeshRenderer>().sharedMaterial = mat;
-
-            var controller = quad.AddComponent<CodonMandalaController>();
-            controller.MandalaMaterial = mat;
-            quad.AddComponent<MandalaRecorderHook>();
-            quad.AddComponent<MandalaStrokeRenderer>();
+            CodonMandalaController controller = CodonMandalaController.CreateCanvas(new Material(shader));
+            controller.gameObject.AddComponent<MandalaRecorderHook>();
             return controller;
         }
     }

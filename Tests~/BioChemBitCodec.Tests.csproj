@@ -3,6 +3,7 @@
     <!-- Override for older SDKs, e.g. the .NET 8 SDK bundled with Unity 6: -p:TestTfm=net8.0 -->
     <TestTfm Condition="'$(TestTfm)' == ''">net10.0</TestTfm>
     <TargetFramework>$(TestTfm)</TargetFramework>
+    <DefaultItemExcludes>$(DefaultItemExcludes);UnityCompile/**</DefaultItemExcludes>
     <IsPackable>false</IsPackable>
     <Nullable>disable</Nullable>
   </PropertyGroup>

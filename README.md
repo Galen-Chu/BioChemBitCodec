@@ -55,7 +55,7 @@ Stacking bases 1→2→3 from bottom (`Line 1`, bit 0) to top (`Line 6`, bit 5) 
 
 ```text
 BioChemBitCodec/
-├── package.json                               # Unity Package Manager (UPM) manifest (v0.3.0)
+├── package.json                               # Unity Package Manager (UPM) manifest
 ├── Runtime/                                   # Pure C# (netstandard2.1, zero UnityEngine dependency)
 │   ├── Core/                                  # Nucleotide, Codon, GeneticCode, HexagramTable (EN/ZH), Codecs, RaveMandala
 │   ├── Circuits/                              # BitOperators, CircuitGraph simulator, 8 QA-verified PuzzleLevels (EN/ZH)
@@ -71,7 +71,7 @@ BioChemBitCodec/
 │   └── Resources/BioChemBitCodec/KaleidoscopeMandala.shader # 2D polar-fold copperplate etching shader
 ├── Editor/                                    # Unity Editor menu (1-click scene setup, JSON importer, Inspector QA)
 ├── Samples~/Mandala2DSample/                  # Importable UPM Sample (bilingual HUD bootstrap, Level 8 JSON, GFP FASTA)
-├── Tests~/                                    # xUnit test suite (`dotnet test`)
+├── Tests~/                                    # xUnit tests, web page check, Unity API compile check
 └── preview/index.html                         # Bilingual Copperplate Mandala + Node Editor + DNA/FASTA Loom
 ```
 
@@ -83,6 +83,11 @@ BioChemBitCodec/
 ```bash
 dotnet test Tests~/BioChemBitCodec.Tests.csproj --configuration Release
 ```
+CI also runs these, neither needs Unity:
+```bash
+node Tests~/check-web.mjs    # uses the web page in headless Chrome
+dotnet build Tests~/UnityCompile/BioChemBitCodec.Editor.csproj    # compiles Unity/ and Editor/ against the Unity API
+```
 
 ### 2. Install in Unity via Package Manager (UPM)
 Requires **Unity 6 (6000.0)** or newer. Tested on 6000.5.
@@ -92,6 +97,7 @@ Requires **Unity 6 (6000.0)** or newer. Tested on 6000.5.
    ```text
    https://github.com/Galen-Chu/BioChemBitCodec.git
    ```
+   Add `#v0.4.0` to the end to stay on that version.
 3. From Unity's top menu bar, click:
    - **`BioChemBitCodec → 1. Setup 2D Mandala Scene (URP & Built-in)`**
    - **`BioChemBitCodec → 3. Generate Built-in 8 Levels + 4 Aquatic FASTA Assets`**

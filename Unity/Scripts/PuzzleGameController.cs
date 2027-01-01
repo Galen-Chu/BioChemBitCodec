@@ -165,19 +165,7 @@ namespace BioChemBitCodec.Unity
             cam.rect = new Rect(UiShare, 0f, 1f - UiShare, 1f);
             _camera = cam;
 
-            if (mandala == null)
-            {
-                Shader shader = Shader.Find("BioChemBitCodec/KaleidoscopeMandala");
-                GameObject quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
-                quad.name = "BioChemBitCodec_MandalaCanvas";
-                Destroy(quad.GetComponent<Collider>());
-                quad.transform.localScale = new Vector3(9.2f, 9.2f, 1f);
-                var material = new Material(shader);
-                quad.GetComponent<MeshRenderer>().sharedMaterial = material;
-                mandala = quad.AddComponent<CodonMandalaController>();
-                mandala.MandalaMaterial = material;
-                quad.AddComponent<MandalaStrokeRenderer>();
-            }
+            if (mandala == null) mandala = CodonMandalaController.CreateCanvas(new Material(Shader.Find("BioChemBitCodec/KaleidoscopeMandala")));
         }
 
         private Camera _camera;
@@ -441,7 +429,7 @@ namespace BioChemBitCodec.Unity
                 view.Add(remove);
             }
             if (node.Kind == GateKind.FlipLine)
-                view.Add(CornerButton("line-" + id, "↻", 24f, () => Session.SetLine(id, node.LineParam % 6 + 1)));
+                view.Add(CornerButton("line-" + id, "+", 24f, () => Session.SetLine(id, node.LineParam % 6 + 1)));
 
             int slots = PuzzleSession.InputSlots(node.Kind);
             for (int i = 0; i < slots; i++)

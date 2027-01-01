@@ -1,0 +1,19 @@
+<Project>
+  <!-- Compiles the Unity-side code without a Unity installation or license. Nothing here is executed or shipped.
+       To use an installed Unity instead of the NuGet package: -p:UnityManaged="<Unity>/Editor/Data/Managed/UnityEngine" -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <!-- 0649: fields that only the Unity Inspector assigns. Unity hides this warning too. -->
+    <NoWarn>$(NoWarn);0649</NoWarn>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(UnityManaged)' == ''">
+    <!-- Oldest supported editor line, see "unity" in package.json -->
+    <PackageReference Include="UnityEngine.Modules" Version="[6000.0.60]" IncludeAssets="compile" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(UnityManaged)' != ''">
+    <Reference Include="$(UnityManaged)/UnityEngine*.dll" Private="false" />
+  </ItemGroup>
+</Project>

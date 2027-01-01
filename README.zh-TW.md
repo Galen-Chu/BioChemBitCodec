@@ -57,6 +57,11 @@ $$4^3 \text{ DNA/RNA 密碼子} \;\cong\; 2^6 \text{ 易經六十四卦} \;\cong
 ```bash
 dotnet test Tests~/BioChemBitCodec.Tests.csproj --configuration Release
 ```
+CI 另外執行以下兩項，都不需要安裝 Unity：
+```bash
+node Tests~/check-web.mjs    # 在無頭 Chrome 操作網頁
+dotnet build Tests~/UnityCompile/BioChemBitCodec.Editor.csproj    # 對照 Unity API 編譯 Unity/ 與 Editor/
+```
 
 ### 2. 在 Unity 透過 Package Manager（UPM）安裝
 需要 **Unity 6（6000.0）** 以上，實測版本為 6000.5。
@@ -66,6 +71,7 @@ dotnet test Tests~/BioChemBitCodec.Tests.csproj --configuration Release
    ```text
    https://github.com/Galen-Chu/BioChemBitCodec.git
    ```
+   在網址結尾加上 `#v0.4.0` 可固定在該版本。
 3. 點選 Unity 頂部選單：
    - **`BioChemBitCodec → 1. Setup 2D Mandala Scene (URP & Built-in)`**
    - **`BioChemBitCodec → 3. Generate Built-in 8 Levels + 4 Aquatic FASTA Assets`**
