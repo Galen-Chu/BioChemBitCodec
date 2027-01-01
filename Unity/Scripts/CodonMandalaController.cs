@@ -60,6 +60,7 @@ namespace BioChemBitCodec.Unity
         public int CurrentFastaStepIndex { get; private set; }
 
         private float _elapsed;
+        private bool _loadedExplicitly;
 
         private static readonly int PropFolds = Shader.PropertyToID("_Folds");
         private static readonly int PropEnergy = Shader.PropertyToID("_Energy");
@@ -73,6 +74,9 @@ namespace BioChemBitCodec.Unity
 
         private void Start()
         {
+            // Content loaded from another component's Awake() must not be replaced by the Inspector defaults
+            if (_loadedExplicitly) return;
+
             switch (playbackMode)
             {
                 case MandalaPlaybackMode.ScriptableObjectLevel when levelAsset != null:
@@ -104,6 +108,7 @@ namespace BioChemBitCodec.Unity
         [ContextMenu("Run Selected Puzzle")]
         public void RunSelectedPuzzle()
         {
+            _loadedExplicitly = true;
             playbackMode = MandalaPlaybackMode.BuiltInPuzzle;
             LastFastaTimeline = null;
             _elapsed = 0f;
@@ -112,7 +117,8 @@ namespace BioChemBitCodec.Unity
             PuzzleLevel level = PuzzleLevels.All[idx];
             CircuitGraph graph = level.BuildReferenceSolution();
 
-            LastSimulation = graph.Simulate(maxTicks, ActiveCodec);
+            // Built-in puzzles are authored and verified in the biochem codec; the Rave toggle applies to FASTA playback
+            LastSimulation = graph.Simulate(Mathf.Max(1, maxTicks), BiochemBitCodec.Instance);
             LastFrameSpec = MandalaFieldEmitter.Emit(LastSimulation, foldSymmetry);
             ApplyCircuitShaderUniforms();
 
@@ -128,6 +134,7 @@ namespace BioChemBitCodec.Unity
         public void LoadLevelAsset(SigilCircuitLevelAsset asset)
         {
             if (asset == null) return;
+            _loadedExplicitly = true;
             levelAsset = asset;
             playbackMode = MandalaPlaybackMode.ScriptableObjectLevel;
             LastFastaTimeline = null;
@@ -150,6 +157,7 @@ namespace BioChemBitCodec.Unity
         public void LoadFastaAsset(FastaSequenceAsset asset)
         {
             if (asset == null) return;
+            _loadedExplicitly = true;
             fastaAsset = asset;
             playbackMode = MandalaPlaybackMode.ScriptableObjectFasta;
             LastSimulation = null;
@@ -170,6 +178,7 @@ namespace BioChemBitCodec.Unity
         /// <summary>Loads and executes a portable CircuitDocument JSON exported from the Web Node Editor.</summary>
         public void LoadCircuitJson(string json)
         {
+            _loadedExplicitly = true;
             playbackMode = MandalaPlaybackMode.CustomCircuitJson;
             LastFastaTimeline = null;
             _elapsed = 0f;
@@ -190,6 +199,7 @@ namespace BioChemBitCodec.Unity
         /// <summary>Compiles a DNA/RNA FASTA sequence into a frame-synced Mandala animation timeline.</summary>
         public void LoadFastaSequence(string fastaText)
         {
+            _loadedExplicitly = true;
             playbackMode = MandalaPlaybackMode.FastaSequenceLoom;
             LastSimulation = null;
             LastFrameSpec = null;

@@ -71,7 +71,9 @@ namespace BioChemBitCodec.Editor
             renderer.sharedMaterial = mat;
 
             // Attach Controller + Fixed-FPS Recorder Hook
-            var controller = quad.GetComponent<CodonMandalaController>() ?? quad.AddComponent<CodonMandalaController>();
+            // TryGetComponent instead of '??': UnityEngine.Object's fake-null bypasses the C# null-coalescing operator
+            if (!quad.TryGetComponent(out CodonMandalaController controller))
+                controller = quad.AddComponent<CodonMandalaController>();
             controller.MandalaMaterial = mat;
             if (quad.GetComponent<MandalaRecorderHook>() == null)
                 quad.AddComponent<MandalaRecorderHook>();
@@ -122,16 +124,7 @@ namespace BioChemBitCodec.Editor
                 bool isNew = asset == null;
                 if (isNew) asset = ScriptableObject.CreateInstance<SigilCircuitLevelAsset>();
 
-                var doc = CircuitDocument.FromGraph(
-                    level.BuildReferenceSolution(),
-                    id: level.Id,
-                    title: level.TitleZh,
-                    description: level.PromptZh,
-                    codec: BiochemBitCodec.Instance,
-                    maxTicks: 12,
-                    foldSymmetry: 12);
-
-                asset.PopulateFromDocument(doc);
+                asset.PopulateFromDocument(level.ToDocument());
                 if (isNew) AssetDatabase.CreateAsset(asset, path);
                 else EditorUtility.SetDirty(asset);
                 levelCount++;
