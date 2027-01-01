@@ -15,14 +15,26 @@ namespace BioChemBitCodec.Samples
         [SerializeField] private bool useEnglish = false;
         [SerializeField] private TextAsset sampleLevelJson;
         [SerializeField] private TextAsset sampleFastaFile;
+        [Tooltip("Optional override. When empty, the package shader is used.")]
+        [SerializeField] private Shader mandalaShader;
+
+        private const string ShaderName = "BioChemBitCodec/KaleidoscopeMandala";
 
         private CodonMandalaController _controller;
         private int _activePresetIndex = 0;
 
         private void Awake()
         {
+            if (mandalaShader == null) mandalaShader = Shader.Find(ShaderName);
+            if (mandalaShader == null)
+            {
+                Debug.LogError($"[BioChemBitCodec] Shader '{ShaderName}' is missing from this build. Assign it to 'Mandala Shader' on {name}.", this);
+                enabled = false;
+                return;
+            }
+
             SetupCamera();
-            _controller = SetupMandalaQuad();
+            _controller = SetupMandalaQuad(mandalaShader);
             SelectPreset(0);
         }
 
@@ -97,7 +109,7 @@ namespace BioChemBitCodec.Samples
             cam.transform.position = new Vector3(0f, 0f, -10f);
         }
 
-        private static CodonMandalaController SetupMandalaQuad()
+        private static CodonMandalaController SetupMandalaQuad(Shader shader)
         {
             GameObject quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
             quad.name = "BioChemBitCodec_MandalaCanvas";
@@ -105,7 +117,6 @@ namespace BioChemBitCodec.Samples
             quad.transform.position = Vector3.zero;
             quad.transform.localScale = new Vector3(9.2f, 9.2f, 1f);
 
-            Shader shader = Shader.Find("BioChemBitCodec/KaleidoscopeMandala");
             Material mat = new Material(shader);
             quad.GetComponent<MeshRenderer>().sharedMaterial = mat;
 

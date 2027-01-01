@@ -49,10 +49,33 @@ namespace BioChemBitCodec.Unity
         [Range(4, 16)] [SerializeField] private int foldSymmetry = 12;
         [SerializeField] private float rotationSpeedDegPerSec = 12f;
 
+        /// <summary>Source material. During Play the controller animates a private copy, see <see cref="ActiveMaterial"/>.</summary>
         public Material MandalaMaterial
         {
             get => mandalaMaterial;
-            set => mandalaMaterial = value;
+            set
+            {
+                ReleaseRuntimeMaterial();
+                mandalaMaterial = value;
+            }
+        }
+
+        /// <summary>
+        /// Material that receives the animated uniforms. In Play mode this is a runtime copy, so the shared .mat asset
+        /// stays unchanged on disk. Without a Renderer on this GameObject using the material, the source itself is driven.
+        /// </summary>
+        public Material ActiveMaterial
+        {
+            get
+            {
+                if (!Application.isPlaying || mandalaMaterial == null) return mandalaMaterial;
+                if (_runtimeMaterial == null && TryGetComponent(out Renderer target) && target.sharedMaterial == mandalaMaterial)
+                {
+                    _runtimeMaterial = new Material(mandalaMaterial) { name = mandalaMaterial.name + " (Runtime)" };
+                    target.sharedMaterial = _runtimeMaterial;
+                }
+                return _runtimeMaterial != null ? _runtimeMaterial : mandalaMaterial;
+            }
         }
 
         public CircuitSimulationResult LastSimulation { get; private set; }
@@ -62,6 +85,7 @@ namespace BioChemBitCodec.Unity
 
         private float _elapsed;
         private bool _loadedExplicitly;
+        private Material _runtimeMaterial;
 
         private static readonly int PropFolds = Shader.PropertyToID("_Folds");
         private static readonly int PropEnergy = Shader.PropertyToID("_Energy");
@@ -103,6 +127,17 @@ namespace BioChemBitCodec.Unity
         private void Update()
         {
             StepVisual(Time.deltaTime);
+        }
+
+        private void OnDestroy() => ReleaseRuntimeMaterial();
+
+        private void ReleaseRuntimeMaterial()
+        {
+            if (_runtimeMaterial == null) return;
+            if (TryGetComponent(out Renderer target) && target.sharedMaterial == _runtimeMaterial)
+                target.sharedMaterial = mandalaMaterial;
+            Destroy(_runtimeMaterial);
+            _runtimeMaterial = null;
         }
 
         /// <summary>Executes the configured built-in puzzle level and pushes its Mandala parameters to the shader.</summary>
@@ -248,7 +283,7 @@ namespace BioChemBitCodec.Unity
 
             if (LastFrameSpec == null) return;
             float angleRad = (LastFrameSpec.RotationOffsetDeg + _elapsed * rotationSpeedDegPerSec) * Mathf.Deg2Rad;
-            mandalaMaterial.SetFloat(PropAngleOffset, angleRad);
+            ActiveMaterial.SetFloat(PropAngleOffset, angleRad);
         }
 
         private void ApplyCircuitShaderUniforms()
@@ -259,21 +294,23 @@ namespace BioChemBitCodec.Unity
             if (LastSimulation.FinalSnapshot.Nodes.TryGetValue("out", out var outState))
                 finalBits = outState.Bits;
 
-            mandalaMaterial.SetFloat(PropFolds, LastFrameSpec.FoldSymmetry);
-            mandalaMaterial.SetFloat(PropEnergy, LastFrameSpec.EnergyLevel);
-            mandalaMaterial.SetFloat(PropActiveBits, finalBits);
-            mandalaMaterial.SetFloat(PropChannelCount, LastSimulation.FinalSnapshot.CompletedChannels.Count);
+            Material material = ActiveMaterial;
+            material.SetFloat(PropFolds, LastFrameSpec.FoldSymmetry);
+            material.SetFloat(PropEnergy, LastFrameSpec.EnergyLevel);
+            material.SetFloat(PropActiveBits, finalBits);
+            material.SetFloat(PropChannelCount, LastSimulation.FinalSnapshot.CompletedChannels.Count);
         }
 
         private void ApplyFastaStepUniforms(CodonTimelineStep step, float elapsedSec)
         {
             if (mandalaMaterial == null) return;
             float angleRad = ((float)step.GateAngleDeg + elapsedSec * rotationSpeedDegPerSec) * Mathf.Deg2Rad;
-            mandalaMaterial.SetFloat(PropFolds, step.FoldSymmetry);
-            mandalaMaterial.SetFloat(PropEnergy, step.Energy);
-            mandalaMaterial.SetFloat(PropAngleOffset, angleRad);
-            mandalaMaterial.SetFloat(PropActiveBits, step.Bits);
-            mandalaMaterial.SetFloat(PropChannelCount, step.WindowChannels.Count);
+            Material material = ActiveMaterial;
+            material.SetFloat(PropFolds, step.FoldSymmetry);
+            material.SetFloat(PropEnergy, step.Energy);
+            material.SetFloat(PropAngleOffset, angleRad);
+            material.SetFloat(PropActiveBits, step.Bits);
+            material.SetFloat(PropChannelCount, step.WindowChannels.Count);
         }
     }
 }
