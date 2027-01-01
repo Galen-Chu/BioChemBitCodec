@@ -157,9 +157,10 @@ ATGNNGCT
             Assert.Equal("UUU", orf[2].Rna);
             Assert.Equal("UAA", orf[3].Rna);
 
-            // Record 2 skipped two 'N' bases
-            Assert.Equal("AUGGCU", records[1].RnaSequence);
-            Assert.Equal(2, records[1].SkippedCharacters);
+            // Ambiguous bases keep their place, so the frame after them does not shift
+            Assert.Equal("AUGNNGCU", records[1].RnaSequence);
+            Assert.Equal(0, records[1].SkippedCharacters);
+            Assert.Equal(2, records[1].AmbiguousBases);
         }
 
         [Fact]

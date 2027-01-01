@@ -8,25 +8,33 @@ namespace BioChemBitCodec.Bio
     public sealed class FastaRecord
     {
         public string Header { get; }
+        /// <summary>Normalized bases A/C/G/U, with 'N' holding the place of every IUPAC ambiguity code.</summary>
         public string RnaSequence { get; }
+        /// <summary>Characters that are not nucleotide codes at all and were dropped.</summary>
         public int SkippedCharacters { get; }
+        /// <summary>Ambiguous bases (N, R, Y, ...) kept as 'N' so the reading frame does not shift.</summary>
+        public int AmbiguousBases { get; }
+        public bool HasKnownBases => RnaSequence.Length > AmbiguousBases;
 
         public FastaRecord(string header, string rnaSequence, int skippedCharacters)
         {
             Header = string.IsNullOrWhiteSpace(header) ? "Unnamed Sequence" : header.Trim();
             RnaSequence = rnaSequence ?? string.Empty;
             SkippedCharacters = skippedCharacters;
+            foreach (char c in RnaSequence)
+                if (c == 'N') AmbiguousBases++;
         }
 
         public double GcRatio
         {
             get
             {
-                if (RnaSequence.Length == 0) return 0.0;
+                int known = RnaSequence.Length - AmbiguousBases;
+                if (known == 0) return 0.0;
                 int gc = 0;
                 foreach (char c in RnaSequence)
                     if (c == 'G' || c == 'C') gc++;
-                return (double)gc / RnaSequence.Length;
+                return (double)gc / known;
             }
         }
     }
@@ -40,13 +48,16 @@ namespace BioChemBitCodec.Bio
         public string Note { get; }
         public string NoteEn { get; }
         public string Fasta { get; }
+        /// <summary>NCBI translation table this gene must be read with.</summary>
+        public GeneticCodeTable CodeTable { get; }
 
         public string GetName(bool useEnglish) => useEnglish ? NameEn : NameZh;
         public string GetNote(bool useEnglish) => useEnglish ? NoteEn : Note;
 
         public AquaticGenePreset(
             string id, string nameZh, string species, string note, string fasta,
-            string nameEn = "", string noteEn = "")
+            string nameEn = "", string noteEn = "",
+            GeneticCodeTable codeTable = GeneticCodeTable.StandardNuclear)
         {
             Id = id;
             NameZh = nameZh;
@@ -55,6 +66,7 @@ namespace BioChemBitCodec.Bio
             Note = note;
             NoteEn = string.IsNullOrEmpty(noteEn) ? note : noteEn;
             Fasta = fasta;
+            CodeTable = codeTable;
         }
     }
 
@@ -106,6 +118,9 @@ namespace BioChemBitCodec.Bio
                         case 'G': seq.Append('G'); break;
                         case 'U':
                         case 'T': seq.Append('U'); break;
+                        case 'N': case 'R': case 'Y': case 'S': case 'W': case 'K':
+                        case 'M': case 'B': case 'D': case 'H': case 'V':
+                            seq.Append('N'); break;
                         default:
                             skipped++;
                             break;
@@ -121,11 +136,23 @@ namespace BioChemBitCodec.Bio
             return records;
         }
 
+        /// <summary>Reads codons in frame. Codons containing an ambiguous base are omitted without shifting the frame.</summary>
         public static IReadOnlyList<Codon> ExtractCodons(
             FastaRecord record,
             int readingFrame = 0,
             bool autoOrf = false,
-            bool stopAtTerminator = false)
+            bool stopAtTerminator = false,
+            GeneticCodeTable table = GeneticCodeTable.StandardNuclear)
+        {
+            var codons = new List<Codon>();
+            foreach (var c in ReadFrame(record, readingFrame, autoOrf, stopAtTerminator, table))
+                if (c.HasValue) codons.Add(c.Value);
+            return codons;
+        }
+
+        /// <summary>In-frame codons where null marks a codon that cannot be resolved because of an ambiguous base.</summary>
+        internal static List<Codon?> ReadFrame(
+            FastaRecord record, int readingFrame, bool autoOrf, bool stopAtTerminator, GeneticCodeTable table)
         {
             if (record == null) throw new ArgumentNullException(nameof(record));
             if (readingFrame < 0 || readingFrame > 2)
@@ -140,12 +167,19 @@ namespace BioChemBitCodec.Bio
                 if (augIdx >= 0) start = augIdx;
             }
 
-            var codons = new List<Codon>();
+            var codons = new List<Codon?>();
             for (int i = start; i + 2 < rna.Length; i += 3)
             {
-                Codon c = Codon.Parse(rna.Substring(i, 3));
+                string triplet = rna.Substring(i, 3);
+                if (triplet.IndexOf('N') >= 0)
+                {
+                    codons.Add(null);
+                    continue;
+                }
+
+                Codon c = Codon.Parse(triplet);
                 codons.Add(c);
-                if (stopAtTerminator && GeneticCode.Translate(c).IsStop)
+                if (stopAtTerminator && GeneticCode.IsStopCodon(c, table))
                     break;
             }
 
@@ -184,7 +218,8 @@ namespace BioChemBitCodec.Bio
                 "CTTAGCCAACCCGGAGCACTTCTAGGAGATGATCAAATTTATAATGTAATCGTCACTGCC\n" +
                 "CACGCCTTCGTAATAATTTTCTTTATAGTAATACCAATTATGATTGGAGGCTTTGGATGA",
                 "Zebrafish COI Mitochondrial Barcode",
-                "Classic aquatic DNA barcoding marker rich in hydrophobic transmembrane helix codons."
+                "Classic aquatic DNA barcoding marker rich in hydrophobic transmembrane helix codons.",
+                GeneticCodeTable.VertebrateMitochondrial
             ),
             new AquaticGenePreset(
                 "clownfish-rh1",

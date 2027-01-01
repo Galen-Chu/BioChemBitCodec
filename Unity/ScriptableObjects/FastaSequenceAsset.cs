@@ -24,6 +24,8 @@ namespace BioChemBitCodec.Unity
 
         [Header("Loom Parameters")]
         public bool useRaveMandalaCodec = false;
+        [Tooltip("Use VertebrateMitochondrial (NCBI Table 2) for genes such as fish COI.")]
+        public GeneticCodeTable geneticCodeTable = GeneticCodeTable.StandardNuclear;
         [Range(0, 2)] public int readingFrame = 0;
         public bool autoOrf = true;
         public bool stopAtTerminator = false;
@@ -43,7 +45,8 @@ namespace BioChemBitCodec.Unity
                 autoOrf,
                 stopAtTerminator,
                 slidingWindowSize,
-                codonsPerSecond);
+                codonsPerSecond,
+                geneticCodeTable);
         }
 
         public void PopulateFromPreset(AquaticGenePreset preset)
@@ -54,6 +57,7 @@ namespace BioChemBitCodec.Unity
             species = preset.Species;
             notes = preset.Note;
             fastaText = preset.Fasta;
+            geneticCodeTable = preset.CodeTable;
             readingFrame = 0;
             autoOrf = true;
             slidingWindowSize = 4;

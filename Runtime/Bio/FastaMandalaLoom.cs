@@ -63,6 +63,9 @@ namespace BioChemBitCodec.Bio
         public int StopCodonCount { get; }
         public IReadOnlyList<HdChannel> DistinctChannelsIgnited { get; }
         public IReadOnlyList<CodonTimelineStep> Steps { get; }
+        public GeneticCodeTable CodeTable { get; }
+        /// <summary>In-frame codons left out because they contain an ambiguous base such as N.</summary>
+        public int AmbiguousCodonCount { get; }
 
         public float TotalDurationSec => Steps.Count == 0 ? 0f : Steps[Steps.Count - 1].TimeSec + (1f / Math.Max(0.1f, CodonsPerSecond));
 
@@ -70,7 +73,8 @@ namespace BioChemBitCodec.Bio
             string header, string codecName, int readingFrame, int slidingWindowSize,
             float codonsPerSecond, double totalGcRatio, string peptideSequence,
             int uniqueHexagramCount, int synonymousTransitionCount, int stopCodonCount,
-            IReadOnlyList<HdChannel> distinctChannelsIgnited, IReadOnlyList<CodonTimelineStep> steps)
+            IReadOnlyList<HdChannel> distinctChannelsIgnited, IReadOnlyList<CodonTimelineStep> steps,
+            GeneticCodeTable codeTable = GeneticCodeTable.StandardNuclear, int ambiguousCodonCount = 0)
         {
             Header = header;
             CodecName = codecName;
@@ -84,6 +88,8 @@ namespace BioChemBitCodec.Bio
             StopCodonCount = stopCodonCount;
             DistinctChannelsIgnited = distinctChannelsIgnited;
             Steps = steps;
+            CodeTable = codeTable;
+            AmbiguousCodonCount = ambiguousCodonCount;
         }
 
         /// <summary>
@@ -132,6 +138,8 @@ namespace BioChemBitCodec.Bio
                 ["header"] = Header,
                 ["codec"] = CodecName,
                 ["readingFrame"] = ReadingFrame,
+                ["geneticCodeTable"] = (int)CodeTable,
+                ["ambiguousCodons"] = AmbiguousCodonCount,
                 ["slidingWindowSize"] = SlidingWindowSize,
                 ["codonsPerSecond"] = Math.Round(CodonsPerSecond, 3),
                 ["totalDurationSec"] = Math.Round(TotalDurationSec, 3),
@@ -163,13 +171,14 @@ namespace BioChemBitCodec.Bio
             bool autoOrf = false,
             bool stopAtTerminator = false,
             int slidingWindowSize = 4,
-            float codonsPerSecond = 2.0f)
+            float codonsPerSecond = 2.0f,
+            GeneticCodeTable codeTable = GeneticCodeTable.StandardNuclear)
         {
             var records = FastaParser.Parse(fastaText);
-            if (records.Count == 0)
+            if (records.Count == 0 || !records[0].HasKnownBases)
                 throw new ArgumentException("Input does not contain any valid DNA/RNA bases.", nameof(fastaText));
 
-            return CompileRecord(records[0], codec, readingFrame, autoOrf, stopAtTerminator, slidingWindowSize, codonsPerSecond);
+            return CompileRecord(records[0], codec, readingFrame, autoOrf, stopAtTerminator, slidingWindowSize, codonsPerSecond, codeTable);
         }
 
         public static FastaMandalaTimeline CompileRecord(
@@ -179,14 +188,26 @@ namespace BioChemBitCodec.Bio
             bool autoOrf = false,
             bool stopAtTerminator = false,
             int slidingWindowSize = 4,
-            float codonsPerSecond = 2.0f)
+            float codonsPerSecond = 2.0f,
+            GeneticCodeTable codeTable = GeneticCodeTable.StandardNuclear)
         {
             if (record == null) throw new ArgumentNullException(nameof(record));
             codec = codec ?? BiochemBitCodec.Instance;
             slidingWindowSize = Math.Max(2, Math.Min(16, slidingWindowSize));
             codonsPerSecond = Math.Max(0.1f, codonsPerSecond);
 
-            var codons = FastaParser.ExtractCodons(record, readingFrame, autoOrf, stopAtTerminator);
+            var frame = FastaParser.ReadFrame(record, readingFrame, autoOrf, stopAtTerminator, codeTable);
+            var codons = new List<Codon>(frame.Count);
+            var followsGap = new List<bool>(frame.Count);
+            int ambiguousCodons = 0;
+            bool gap = false;
+            foreach (var slot in frame)
+            {
+                if (!slot.HasValue) { ambiguousCodons++; gap = true; continue; }
+                codons.Add(slot.Value);
+                followsGap.Add(gap);
+                gap = false;
+            }
             var steps = new List<CodonTimelineStep>(codons.Count);
             var peptide = new StringBuilder(codons.Count);
             var uniqueHex = new HashSet<int>();
@@ -204,9 +225,10 @@ namespace BioChemBitCodec.Bio
             for (int i = 0; i < codons.Count; i++)
             {
                 Codon c = codons[i];
+                if (followsGap[i]) hasPrev = false; // the neighbour is unknown, so there is no transition to classify
                 byte bits = codec.Encode(c);
                 HexagramInfo hex = HexagramTable.FromBits(bits);
-                AminoAcidInfo aa = GeneticCode.Translate(c);
+                AminoAcidInfo aa = GeneticCode.Translate(c, codeTable);
                 double angle = RaveMandala.GateCenterAngleDegrees(hex.Number);
 
                 peptide.Append(aa.Code1);
@@ -221,7 +243,7 @@ namespace BioChemBitCodec.Bio
                 float cumGc = basesSoFar > 0 ? (float)gcSoFar / basesSoFar : 0f;
 
                 int hamming = hasPrev ? BitOperators.HammingDistance(prevBits, bits) : 0;
-                MutationKind trans = hasPrev ? BitOperators.ClassifyMutation(prevBits, bits, codec) : MutationKind.Identical;
+                MutationKind trans = hasPrev ? BitOperators.ClassifyMutation(prevBits, bits, codec, codeTable) : MutationKind.Identical;
                 if (hasPrev && trans == MutationKind.Synonymous) synCount++;
 
                 windowQueue.Enqueue(hex.Number);
@@ -286,7 +308,9 @@ namespace BioChemBitCodec.Bio
                 synCount,
                 stopCount,
                 distinctChannels,
-                steps);
+                steps,
+                codeTable,
+                ambiguousCodons);
         }
     }
 }
